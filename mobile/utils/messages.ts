@@ -1,0 +1,24 @@
+// Mensagens de E-mail
+export const EMAIL_INVALID = "Opa, esse e-mail parece inválido. 😕";
+export const EMAIL_REQUIRED = "Ei, não esqueça de preencher o e-mail! ✉️";
+
+// Mensagens de Senha
+export const PASSWORD_INVALID = "Ops, essa senha não é válida. 😬";
+export const PASSWORD_REQUIRED = "Por favor, insira sua senha. 🔐";
+export const PASSWORD_SHORT = "A senha está curtinha, deve ter pelo menos 8 caracteres. 🤏";
+export const CONFIRM_PASSWORD_REQUIRED = "Confirme sua senha, por favor! ✨";
+export const PASSWORDS_DO_NOT_MATCH = "As senhas não estão batendo! Tente novamente. 🔄";
+export const NEW_PASSWORD_MUST_BE_DIFFERENT = "A nova senha precisa ser diferente da atual. 🔑";
+
+// Mensagens de Nome de Usuário
+export const USERNAME_INVALID = "Esse nome de usuário não parece certo. 🤔";
+export const USERNAME_REQUIRED = "Por favor, insira um nome de usuário. 🙋‍♂️";
+export const USERNAME_TAKEN = "Ah, esse nome de usuário já foi escolhido. 😅";
+export const USERNAME_UNAVAILABLE = "Esse nome de usuário não está disponível. 🚫";
+
+// Mensagens de CNH
+export const CNH_REQUIRED = "A CNH é obrigatória. 🛂";
+export const CNH_INVALID = "Hmm, essa CNH parece inválida! 😕";
+
+// Mensagens de Redefinição de Senha
+export const RESET_PASSWORD_SENT = "Enviamos um e-mail para redefinir sua senha. 📧";
