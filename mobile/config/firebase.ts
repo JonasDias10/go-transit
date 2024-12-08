@@ -7,14 +7,12 @@ import { initializeAuth } from "firebase/auth";
 
 import ReactNativeAsyncStorage from "@react-native-async-storage/async-storage";
 
-import { API_KEY, APP_ID, AUTH_DOMAIN, MEASUREMENT_ID, MESSAGING_SENDER_ID, STORAGE_BUCKET } from "@env";
-
-const apiKey = API_KEY;
-const authDomain = AUTH_DOMAIN;
-const storageBucket = STORAGE_BUCKET;
-const messagingSenderId = MESSAGING_SENDER_ID;
-const appId = APP_ID;
-const measurementId = MEASUREMENT_ID;
+const apiKey = process.env.EXPO_PUBLIC_API_KEY;
+const authDomain = process.env.EXPO_PUBLIC_AUTH_DOMAIN;
+const storageBucket = process.env.EXPO_PUBLIC_STORAGE_BUCKET;
+const messagingSenderId = process.env.EXPO_PUBLIC_MESSAGING_SENDER_ID;
+const appId = process.env.EXPO_PUBLIC_APP_ID;
+const measurementId = process.env.EXPO_PUBLIC_MEASUREMENT_ID;
 
 const firebaseConfig = {
   apiKey,
