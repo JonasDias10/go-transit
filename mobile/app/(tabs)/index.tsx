@@ -4,25 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import { Loading } from "@/components/Loading";
 import { StopMarker } from "@/components/StopMarker";
 import { BusMarker } from "@/components/BusMarker";
-import MapView, { AnimatedRegion, Polyline } from "react-native-maps";
 import { StopInfo } from "@/components/StopInfo";
+import MapView, { AnimatedRegion, Polyline } from "react-native-maps";
 
 import * as Location from "expo-location";
 
 import { BUS_STOP_MARKS_IRECE } from "@/mock/marks.mock";
 
-// import { useStops } from "@/hooks/useStops";
+import { useStops } from "@/hooks/useStops";
+import { useBuses } from "@/hooks/useBuses";
+import { StopBookmark } from "@/types/bookmark";
 
 export default function HomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // const { error, stops, loading } = useStops();
+  const { buses, loading: loadingBuses } = useBuses();
+  const { stops, loading: loadingStops } = useStops();
 
   const [stopInfo, setStopInfo] = useState({
     open: false,
     stopId: "",
-    stopName: "",
   });
 
   const [busRoute, setBusRoute] = useState([
@@ -101,8 +103,6 @@ export default function HomeScreen() {
 
       return () => subscription.remove();
     })();
-
-    console.log("Log to see if this is in infinite loop!");
   }, []);
 
   if (errorMsg) {
@@ -113,14 +113,14 @@ export default function HomeScreen() {
     );
   }
 
-  if (!location) return <Loading />;
+  if (!location || loadingStops || loadingBuses) return <Loading />;
 
-  const onPresStopMarker = (stopId: string) => {
-    setStopInfo({ open: true, stopId, stopName: stopId });
+  const onPresStopMarker = (stop: StopBookmark) => {
+    setStopInfo({ open: true, stopId: stop.stopId });
   };
 
   const onDismissStopInfo = () => {
-    setStopInfo({ open: false, stopId: "", stopName: "" });
+    setStopInfo({ open: false, stopId: "" });
   };
 
   return (
@@ -138,10 +138,10 @@ export default function HomeScreen() {
           longitudeDelta: 0.0421,
         }}
       >
-        {BUS_STOP_MARKS_IRECE.map((mark, index) => (
+        {stops.map((mark, index) => (
           <StopMarker
-            onPress={() => onPresStopMarker(mark.title)}
             key={index}
+            onPress={() => onPresStopMarker({ stopId: mark.id })}
             coordinate={{
               latitude: mark.latitude,
               longitude: mark.longitude,
@@ -151,17 +151,17 @@ export default function HomeScreen() {
         ))}
 
         <BusMarker
-          title={BUS_STOP_MARKS_IRECE[busIndex].title}
+          title="Posição do ônibus"
           coordinate={{
             latitude: busPosition.latitude,
             longitude: busPosition.longitude,
           }}
         />
 
-        <Polyline coordinates={busRoute} strokeColor="#FF0000" strokeWidth={3} />
+        <Polyline coordinates={busRoute} strokeColor="#00F" strokeWidth={3} />
       </MapView>
 
-      <StopInfo open={stopInfo.open} stop={stopInfo} onDismiss={onDismissStopInfo} />
+      <StopInfo open={stopInfo.open} stopId={stopInfo.stopId} onDismiss={onDismissStopInfo} />
     </ThemedView>
   );
 }

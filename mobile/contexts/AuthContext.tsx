@@ -2,7 +2,8 @@ import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { onAuthStateChanged, User, signOut as signOutFirebase } from "firebase/auth";
 
-import React, { createContext, useState, ReactNode, useEffect, useMemo } from "react";
+import React, { createContext, useState, useEffect, useMemo } from "react";
+import { ContextProps } from "./contextTypes";
 
 export interface AuthContextType {
   authenticated: boolean;
@@ -13,11 +14,7 @@ export interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
-type Props = {
-  children: ReactNode;
-};
-
-export const AuthProvider: React.FC<Props> = ({ children }) => {
+export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 

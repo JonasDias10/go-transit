@@ -2,22 +2,23 @@ import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { Stop } from "@/types/stop";
 import { doc, onSnapshot } from "firebase/firestore";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useMemo, useState } from "react";
+import { ContextProps } from "./contextTypes";
 
 const COLLECTION_NAME = "stops";
 
 type StopContextType = {
-  stops: Stop[] | null;
+  stops: Stop[];
   loading: boolean;
   error: string | null;
 };
 
 export const StopContext = createContext<StopContextType | null>(null);
 
-export const StopProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const StopProvider: React.FC<ContextProps> = ({ children }) => {
   const { authenticated } = useAuth();
 
-  const [stops, setStops] = useState<Stop[] | null>(null);
+  const [stops, setStops] = useState<Stop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,13 +29,16 @@ export const StopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const unsubscribe = onSnapshot(
         docRef,
         (docSnap) => {
-          const data = docSnap.exists() ? (docSnap.data() as Stop[]) : [];
-          setStops(data);
+          const data = docSnap.exists() ? docSnap.data() : [];
+
+          const array = Object.values(data) as Stop[] | [];
+
+          setStops(array);
 
           setLoading(false);
         },
         (err) => {
-          console.error(`Erro ao escutar paradas: ${err}`);
+          console.error(`Erro ao escutar stops: ${err}`);
           setError(err.message);
           setLoading(false);
         },
@@ -42,7 +46,15 @@ export const StopProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return () => unsubscribe();
     }
-  }, []);
+  }, [authenticated]);
 
-  return <StopContext.Provider value={{ stops, loading, error }}>{children}</StopContext.Provider>;
+  const memorizedValue = useMemo(() => {
+    return {
+      stops: stops && stops.length > 0 ? stops : [],
+      loading,
+      error,
+    };
+  }, [stops, loading, error]);
+
+  return <StopContext.Provider value={memorizedValue}>{children}</StopContext.Provider>;
 };

@@ -1,6 +1,7 @@
-import { createContext, useState, ReactNode, useEffect } from "react";
+import { createContext, useState, useEffect } from "react";
 import { MD3DarkTheme, MD3Theme, MD3LightTheme } from "react-native-paper";
 import { setAsyncStorage, getAsyncStorage } from "@/services/localStorageService";
+import { ContextProps } from "./contextTypes";
 
 const THEME_KEY = "theme";
 
@@ -12,11 +13,7 @@ export interface ThemeContextType {
 
 export const ThemeContext = createContext<ThemeContextType | null>(null);
 
-interface ThemeProviderProps {
-  children: ReactNode;
-}
-
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
+export const ThemeProvider: React.FC<ContextProps> = ({ children }) => {
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
 
   const theme = isDarkTheme ? MD3DarkTheme : MD3LightTheme;

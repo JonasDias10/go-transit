@@ -6,13 +6,13 @@ import { removeBusBookmark, removeStopBookmark } from "@/services/bookmarkServic
 import { IconButton, List } from "react-native-paper";
 
 export default function BookmarksScreen() {
-  const { bookmarks, loading } = useBookmarks();
+  const { bookmarks, loading: loadingBookmarks } = useBookmarks();
   const { user } = useAuth();
 
-  if (loading) return <Loading />;
+  if (loadingBookmarks) return <Loading />;
 
-  const stopBookmarks = bookmarks?.stopBookmarks || [];
-  const busBookmarks = bookmarks?.busBookmarks || [];
+  const stopBookmarks = bookmarks.stops || [];
+  const busBookmarks = bookmarks.buses || [];
 
   return (
     <ThemedView>
@@ -20,10 +20,10 @@ export default function BookmarksScreen() {
         <List.Accordion title="Rotas" left={(props) => <List.Icon {...props} icon="directions" />}>
           {stopBookmarks.map((stop) => (
             <List.Item
-              key={stop.stopId}
-              title={stop.stopName}
+              key={stop.id}
+              title={stop.title}
               right={(props) => (
-                <IconButton {...props} icon="delete" onPress={() => removeStopBookmark(user!.uid, stop.stopId)} />
+                <IconButton {...props} icon="delete" onPress={() => removeStopBookmark(user!.uid, stop.id)} />
               )}
             />
           ))}
@@ -32,10 +32,10 @@ export default function BookmarksScreen() {
         <List.Accordion title="Ônibus" left={(props) => <List.Icon {...props} icon="bus" />}>
           {busBookmarks.map((bus) => (
             <List.Item
-              key={bus.busId}
-              title={bus.busName}
+              key={bus.id}
+              title={bus.name}
               right={(props) => (
-                <IconButton {...props} icon="delete" onPress={() => removeBusBookmark(user!.uid, bus.busId)} />
+                <IconButton {...props} icon="delete" onPress={() => removeBusBookmark(user!.uid, bus.id)} />
               )}
             />
           ))}

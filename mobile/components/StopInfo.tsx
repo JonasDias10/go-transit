@@ -1,54 +1,89 @@
 import { useTheme } from "@/hooks/useTheme";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { IconButton, Modal, Portal, Text } from "react-native-paper";
 import { addStopBookmark, removeStopBookmark } from "@/services/bookmarkService";
+import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { useMemo } from "react";
 import { useNotifications } from "@/hooks/useNotification";
+import { useStops } from "@/hooks/useStops";
+import { useBuses } from "@/hooks/useBuses";
+import { Bus } from "@/types/bus";
+import { BusCard } from "./BusCard";
+import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
   open: boolean;
-  stop: { stopId: string; stopName: string };
+  stopId: string;
   onDismiss: () => void;
 };
 
-export function StopInfo({ open, stop, onDismiss }: Props) {
+export function StopInfo({ open, stopId, onDismiss }: Props) {
   const { theme } = useTheme();
   const { user } = useAuth();
+  const { stops, loading: loadingStops } = useStops();
+  const { buses, loading: loadingBuses } = useBuses();
   const { bookmarks } = useBookmarks();
   const { enqueueNotification } = useNotifications();
 
-  const favorite = useMemo(() => {
-    if (!bookmarks?.stopBookmarks) return false;
+  const busesMap = useMemo(() => {
+    return new Map(buses.map((bus) => [bus.id, bus]));
+  }, [buses]);
 
-    return bookmarks.stopBookmarks.some((s) => s.stopId === stop.stopId);
-  }, [bookmarks?.stopBookmarks, stop]);
+  const completeStop = useMemo(() => {
+    const stop = stops.find((stop) => stop.id === stopId);
+
+    if (!stop) return null;
+
+    const stopBuses = stop.buses.filter(({ id }) => busesMap.has(id)).map(({ id }) => busesMap.get(id) as Bus);
+
+    return {
+      ...stop,
+      buses: stopBuses,
+    };
+  }, [stops, busesMap, stopId]);
+
+  const favorite = useMemo(() => {
+    const stopsIds = new Set(bookmarks.stops.map((s) => s.id));
+
+    return stopsIds.has(stopId);
+  }, [bookmarks.stops, stopId]);
 
   const handleFavorite = async () => {
-    if (!favorite) {
-      await addStopBookmark(user!.uid, {
-        stopId: stop.stopId,
-        stopName: stop.stopName,
-      }).then(() => enqueueNotification("Adicionado aos favoritos!"));
-    } else {
-      await removeStopBookmark(user!.uid, stop.stopId).then(() => enqueueNotification("Removido dos favoritos!"));
+    if (favorite) {
+      await removeStopBookmark(user!.uid, stopId).then(() => enqueueNotification("Removido dos favoritos!"));
+      return;
     }
+
+    await addStopBookmark(user!.uid, stopId).then(() => enqueueNotification("Adicionado aos favoritos!"));
   };
+
+  if (loadingStops || loadingBuses || !completeStop) {
+    return (
+      <Portal>
+        <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
+          <Loading />
+        </Modal>
+      </Portal>
+    );
+  }
 
   return (
     <Portal>
       <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
-        <View
+        <ScrollView
           style={{
             ...styles.content,
             backgroundColor: theme.colors.background,
           }}
         >
           <View style={styles.header}>
-            <View>
-              <Text>{stop.stopName}</Text>
+            <View style={styles.headerTitle}>
+              <Ionicons name="location-sharp" size={24} color="black" />
+              <Text variant="titleMedium">{completeStop.title}</Text>
             </View>
+
             <View>
               <IconButton
                 iconColor={favorite ? "red" : "black"}
@@ -57,7 +92,13 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
               />
             </View>
           </View>
-        </View>
+
+          <View style={styles.buses}>
+            {completeStop.buses.map((bus, index) => (
+              <BusCard key={index + bus.id} bus={bus} />
+            ))}
+          </View>
+        </ScrollView>
       </Modal>
     </Portal>
   );
@@ -71,15 +112,25 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   content: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     elevation: 4,
     height: 300,
+    paddingBottom: 10,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  headerTitle: {
+    flexDirection: "row",
+    gap: 5,
+  },
+  buses: {
+    flexDirection: "column",
+    gap: 5,
   },
 });

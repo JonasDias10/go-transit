@@ -11,6 +11,7 @@ import { NotificationProvider } from "@/contexts/NotificationContext";
 import { ErrorBoundaryComponent } from "@/components/ErrorComponent";
 import { BookmarkProvider } from "@/contexts/BookmarkContext";
 import { StopProvider } from "@/contexts/StopContext";
+import { BusProvider } from "@/contexts/BusContext";
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -41,17 +42,19 @@ function RootLayoutNav() {
 
   return (
     <PaperProvider theme={theme}>
-      <NotificationProvider>
-        <AuthProvider>
-          <StopProvider>
-            <BookmarkProvider>
-              <ErrorBoundaryComponent>
-                <Slot />
-              </ErrorBoundaryComponent>
-            </BookmarkProvider>
-          </StopProvider>
-        </AuthProvider>
-      </NotificationProvider>
+      <ErrorBoundaryComponent>
+        <NotificationProvider>
+          <AuthProvider>
+            <BusProvider>
+              <StopProvider>
+                <BookmarkProvider>
+                  <Slot />
+                </BookmarkProvider>
+              </StopProvider>
+            </BusProvider>
+          </AuthProvider>
+        </NotificationProvider>
+      </ErrorBoundaryComponent>
     </PaperProvider>
   );
 }

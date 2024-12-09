@@ -1,5 +1,6 @@
 import { NotificationSnackbar } from "@/components/NotificationSnackbar";
-import React, { createContext, useState, ReactNode, useEffect } from "react";
+import React, { createContext, useState, useEffect } from "react";
+import { ContextProps } from "./contextTypes";
 
 const NOTIFICATION_TIMEOUT = 3000;
 
@@ -14,7 +15,7 @@ interface NotificationContextType {
 
 export const NotificationContext = createContext<NotificationContextType | null>(null);
 
-export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const NotificationProvider: React.FC<ContextProps> = ({ children }) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [currNotification, setCurrNotification] = useState<Notification | null>(null);
 
