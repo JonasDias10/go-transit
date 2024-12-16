@@ -17,7 +17,7 @@ import {
 } from "@/utils/messages";
 import { CNH_PATTERN } from "@/utils/validationPatterns";
 import { useNotifications } from "@/hooks/useNotification";
-import { addDriverData } from "@/services/userService";
+import { addUserData } from "@/services/userService";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { Link, router } from "expo-router";
 import { FirebaseError } from "firebase/app";
@@ -93,9 +93,12 @@ export default function SignUpScreen() {
           displayName: name,
         });
 
-        await addDriverData(user.uid, {
+        await addUserData(user.uid, {
           isDriver,
           driverLicense: isDriver ? driverLicense! : "",
+          name,
+          email,
+          role: isDriver ? "driver" : "user",
         });
       }
 

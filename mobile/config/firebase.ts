@@ -13,6 +13,7 @@ const storageBucket = process.env.EXPO_PUBLIC_STORAGE_BUCKET;
 const messagingSenderId = process.env.EXPO_PUBLIC_MESSAGING_SENDER_ID;
 const appId = process.env.EXPO_PUBLIC_APP_ID;
 const measurementId = process.env.EXPO_PUBLIC_MEASUREMENT_ID;
+const databaseURL = process.env.EXPO_PUBLIC_DATA_BASE_URL;
 
 const firebaseConfig = {
   apiKey,
@@ -22,6 +23,7 @@ const firebaseConfig = {
   messagingSenderId,
   appId,
   measurementId,
+  databaseURL,
 };
 
 export const app = initializeApp(firebaseConfig);

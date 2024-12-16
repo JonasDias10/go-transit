@@ -1,40 +1,87 @@
+import React, { createContext, useState, useEffect, useMemo, useCallback } from "react";
+
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
+import { getUserData } from "@/services/userService";
+import { User as UserType } from "@/types/user";
 import { onAuthStateChanged, User, signOut as signOutFirebase } from "firebase/auth";
 
-import React, { createContext, useState, useEffect, useMemo } from "react";
 import { ContextProps } from "./contextTypes";
 
 export interface AuthContextType {
   authenticated: boolean;
   loading: boolean;
   user: User | null;
+  isDriver: boolean;
+  isAdmin: boolean;
+  isUser: boolean;
   signOut: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+
+  const [loadingFirebaseUser, setLoadingFirebaseUser] = useState<boolean>(true);
+  const [loadingUserData, setLoadingUserData] = useState<boolean>(true);
+
+  const [userData, setUserData] = useState<UserType | null>(null);
 
   const signOut = async () => {
     await clearAsyncStorage();
     await signOutFirebase(auth);
   };
 
+  const fetchUser = useCallback(async () => {
+    if (!firebaseUser) {
+      setLoadingUserData(false);
+      return;
+    }
+
+    try {
+      const userData = await getUserData(firebaseUser!.uid);
+
+      setUserData(userData);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingUserData(false);
+    }
+  }, [firebaseUser]);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
+      setFirebaseUser(user);
+
+      setLoadingFirebaseUser(false);
+
+      if (user) return fetchUser();
+
+      setUserData(null);
+      setLoadingUserData(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [fetchUser]);
 
-  const authenticated = useMemo(() => {
-    return !!user;
-  }, [user]);
+  const memorizedValue = useMemo(() => {
+    const isDriver = userData?.isDriver || false;
+    const isAdmin = userData?.role === "admin" || false;
+    const isUser = userData?.role === "user" || false;
 
-  return <AuthContext.Provider value={{ authenticated, loading, signOut, user }}>{children}</AuthContext.Provider>;
+    const loading = loadingFirebaseUser || loadingUserData;
+
+    return {
+      user: firebaseUser,
+      authenticated: !!firebaseUser,
+      loading,
+      isDriver,
+      isAdmin,
+      isUser,
+      signOut,
+    };
+  }, [firebaseUser, loadingFirebaseUser, signOut, loadingUserData, userData]);
+
+  return <AuthContext.Provider value={memorizedValue}>{children}</AuthContext.Provider>;
 };

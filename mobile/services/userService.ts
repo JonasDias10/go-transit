@@ -1,31 +1,46 @@
 import { db } from "@/config/firebase";
-import { DriverData } from "@/types/driver";
-import { collection, doc, getDoc, setDoc } from "firebase/firestore";
+import { User } from "@/types/user";
+import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 
 const COLLECTION_NAME = "users";
 
-export const addDriverData = async (userId: string, data: DriverData): Promise<void> => {
+export const addUserData = async (userId: string, data: Partial<User>): Promise<void> => {
   try {
     const collectionRef = collection(db, COLLECTION_NAME);
     await setDoc(doc(collectionRef, userId), {
+      name: data.name,
+      email: data.email,
       isDriver: data.isDriver,
       driverLicense: data.driverLicense,
+      role: data.role,
     });
   } catch (error) {
-    console.error(`Erro ao salvar dados do motorista: ${error}`);
+    console.error(`Erro ao salvar dados do usuário: ${error}`);
     throw error;
   }
 };
 
-export const getDriverData = async (userId: string): Promise<DriverData | null> => {
+export const getUserData = async (userId: string): Promise<User | null> => {
   try {
     const collectionRef = collection(db, COLLECTION_NAME);
     const docRef = doc(collectionRef, userId);
     const docSnap = await getDoc(docRef);
 
-    return docSnap.exists() ? (docSnap.data() as DriverData) : null;
+    return docSnap.exists() ? (docSnap.data() as User) : null;
   } catch (error) {
-    console.error(`Erro ao recuperar dados do motorista: ${error}`);
+    console.error(`Erro ao recuperar dados do usuário: ${error}`);
     throw error;
+  }
+};
+
+export const getAllUsers = async (): Promise<User[]> => {
+  try {
+    const collectionRef = collection(db, COLLECTION_NAME);
+    const querySnapshot = await getDocs(collectionRef);
+
+    return querySnapshot.docs.map((doc) => doc.data() as User);
+  } catch (error) {
+    console.error(`Erro ao recuperar todos os usuários: ${error}`);
+    return [];
   }
 };

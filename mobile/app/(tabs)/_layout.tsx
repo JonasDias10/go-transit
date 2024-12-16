@@ -5,8 +5,10 @@ import { TabBarIcon } from "@/components/navigation/TabBarIcon";
 import { BottomNavigation } from "react-native-paper";
 import { CommonActions } from "@react-navigation/native";
 
+const adminTabs = ["users", "buses", "stops"];
+
 export default function TabsLayout() {
-  const { authenticated, loading } = useAuth();
+  const { authenticated, loading, isAdmin } = useAuth();
 
   if (loading) return <Loading />;
 
@@ -16,42 +18,51 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={({ navigation, state, descriptors, insets }) => (
-        <BottomNavigation.Bar
-          navigationState={state}
-          safeAreaInsets={insets}
-          onTabPress={({ route, preventDefault }) => {
-            const event = navigation.emit({
-              type: "tabPress",
-              target: route.key,
-              canPreventDefault: true,
-            });
+      tabBar={({ navigation, state, descriptors, insets }) => {
+        const filteredRoutes = state.routes.filter(({ name }) => {
+          if (adminTabs.includes(name)) return isAdmin;
 
-            if (event.defaultPrevented) {
-              preventDefault();
-            } else {
-              navigation.dispatch({
-                ...CommonActions.navigate(route.name, route.params),
-                target: state.key,
+          return true;
+        });
+
+        const filteredState = {
+          ...state,
+          routes: filteredRoutes,
+          index: Math.min(state.index, filteredRoutes.length - 1),
+        };
+
+        return (
+          <BottomNavigation.Bar
+            shifting
+            navigationState={filteredState}
+            safeAreaInsets={insets}
+            onTabPress={({ route }) => {
+              const event = navigation.emit({
+                type: "tabPress",
+                target: route.key,
+                canPreventDefault: true,
               });
-            }
-          }}
-          renderIcon={({ route, focused, color }) => {
-            const { options } = descriptors[route.key];
-            if (options.tabBarIcon) {
-              return options.tabBarIcon({ focused, color, size: 24 });
-            }
 
-            return null;
-          }}
-          getLabelText={({ route }) => {
-            const { options } = descriptors[route.key];
-            const label = options.title ? options.title : route.name;
+              if (!event.defaultPrevented) {
+                navigation.dispatch({
+                  ...CommonActions.navigate(route.name, route.params),
+                  target: state.key,
+                });
+              }
+            }}
+            renderIcon={({ route, focused, color }) => {
+              const { options } = descriptors[route.key];
 
-            return label;
-          }}
-        />
-      )}
+              if (options.tabBarIcon) {
+                return options.tabBarIcon({ focused, color, size: 24 });
+              }
+
+              return null;
+            }}
+            getLabelText={({ route }) => descriptors[route.key].options.title}
+          />
+        );
+      }}
     >
       <Tabs.Screen
         name="index"
@@ -61,10 +72,40 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "home" : "home-outline"} color={color} />,
         }}
       />
+
+      <Tabs.Screen
+        name="users"
+        options={{
+          title: "Usuários",
+          headerShown: false,
+          tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "people" : "people-outline"} color={color} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="stops"
+        options={{
+          title: "Paradas",
+          headerShown: false,
+          tabBarIcon: ({ color, focused }) => (
+            <TabBarIcon name={focused ? "close-circle" : "close-circle-outline"} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="buses"
+        options={{
+          title: "Ônibus",
+          headerShown: false,
+          tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "bus" : "bus-outline"} color={color} />,
+        }}
+      />
+
       <Tabs.Screen
         name="(settings)"
         options={{
-          title: "Configurações",
+          title: "Definições",
           headerShown: false,
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon name={focused ? "settings" : "settings-outline"} color={color} />
