@@ -1,5 +1,5 @@
 import { useTheme } from "@/hooks/useTheme";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View, FlatList } from "react-native";
 import { IconButton, Modal, Portal, Text } from "react-native-paper";
 import { addStopBookmark, removeStopBookmark } from "@/services/bookmarkService";
 import { Loading } from "@/components/Loading";
@@ -46,7 +46,6 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
 
   const favorite = useMemo(() => {
     const stopsIds = new Set(bookmarks.stops.map((s) => s.id));
-
     return stopsIds.has(stopId);
   }, [bookmarks.stops, stopId]);
 
@@ -72,33 +71,32 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
   return (
     <Portal>
       <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
-        <ScrollView
+        <FlatList
           style={{
             ...styles.content,
             backgroundColor: theme.colors.background,
           }}
-        >
-          <View style={styles.header}>
-            <View style={styles.headerTitle}>
-              <Ionicons name="location-sharp" size={24} color="black" />
-              <Text variant="titleMedium">{completeStop.title}</Text>
-            </View>
+          data={completeStop.buses}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => <BusCard bus={item} />}
+          ListHeaderComponent={() => (
+            <View style={styles.header}>
+              <View style={styles.headerTitle}>
+                <Ionicons name="location-sharp" size={24} color="black" />
+                <Text variant="titleMedium">{completeStop.title}</Text>
+              </View>
 
-            <View>
-              <IconButton
-                iconColor={favorite ? "red" : "black"}
-                icon={favorite ? "heart" : "heart-outline"}
-                onPress={handleFavorite}
-              />
+              <View>
+                <IconButton
+                  iconColor={favorite ? "red" : "black"}
+                  icon={favorite ? "heart" : "heart-outline"}
+                  onPress={handleFavorite}
+                />
+              </View>
             </View>
-          </View>
-
-          <View style={styles.buses}>
-            {completeStop.buses.map((bus, index) => (
-              <BusCard key={index + bus.id} bus={bus} />
-            ))}
-          </View>
-        </ScrollView>
+          )}
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+        />
       </Modal>
     </Portal>
   );
@@ -127,10 +125,6 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flexDirection: "row",
-    gap: 5,
-  },
-  buses: {
-    flexDirection: "column",
     gap: 5,
   },
 });
