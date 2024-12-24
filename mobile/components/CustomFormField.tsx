@@ -47,7 +47,7 @@ export const CustomFormField: React.FC<CustomFormFieldProps> = ({
               error={!!error}
               style={{ flex: 1, marginBottom: 10 }}
               outlineStyle={{ borderRadius: 10 }}
-              left={icon ? <TextInput.Icon icon={icon} /> : <></>}
+              left={icon ? <TextInput.Icon icon={icon} /> : null}
               right={
                 secureTextEntry ? (
                   <TextInput.Icon icon={showPassword ? "eye" : "eye-off"} onPress={togglePasswordVisibility} />
