@@ -1,3 +1,4 @@
+import { useState } from "react";
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Link, router } from "expo-router";
@@ -6,14 +7,14 @@ import { Text } from "react-native-paper";
 import { View } from "react-native";
 import { ThemedButton } from "@/components/ThemedButton";
 import { EMAIL_INVALID, EMAIL_REQUIRED, RESET_PASSWORD_SENT } from "@/utils/messages";
-import { useNotifications } from "@/hooks/useNotification";
 import { FirebaseError } from "firebase/app";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { CustomFormField } from "@/components/CustomFormField";
 import { auth } from "@/config/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { ThemedView } from "@/components/ThemedView";
-import { useState } from "react";
+
+import Toast from "react-native-toast-message";
 
 type Inputs = {
   email: string;
@@ -24,8 +25,6 @@ const ForgotPasswordSchema = Yup.object().shape({
 });
 
 export default function ForgotPasswordScreen() {
-  const { enqueueNotification } = useNotifications();
-
   const [loading, setLoading] = useState(false);
 
   const {
@@ -48,14 +47,22 @@ export default function ForgotPasswordScreen() {
 
       await sendPasswordResetEmail(auth, email);
 
-      enqueueNotification(RESET_PASSWORD_SENT, 5000);
+      Toast.show({
+        type: "success",
+        text1: RESET_PASSWORD_SENT,
+        visibilityTime: 5000,
+      });
 
       router.navigate("/(auth)/sign-in");
     } catch (error) {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;
         const errorMessage = getAuthErrorMessage(errorCode);
-        enqueueNotification(errorMessage);
+
+        Toast.show({
+          type: "error",
+          text1: errorMessage,
+        });
       }
     } finally {
       setLoading(false);

@@ -1,6 +1,5 @@
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotification";
 import { useTheme } from "@/hooks/useTheme";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { router } from "expo-router";
@@ -9,10 +8,11 @@ import { updateProfile } from "firebase/auth";
 import { useMemo, useState } from "react";
 import { Avatar, Button, Card, List, TextInput } from "react-native-paper";
 
+import Toast from "react-native-toast-message";
+
 export default function AccountScreen() {
   const { theme } = useTheme();
   const { signOut, user } = useAuth();
-  const { enqueueNotification } = useNotifications();
 
   const [loading, setLoading] = useState(false);
   const [displayName, setDisplayName] = useState(user?.displayName || "");
@@ -29,7 +29,11 @@ export default function AccountScreen() {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;
         const errorMessage = getAuthErrorMessage(errorCode);
-        enqueueNotification(errorMessage);
+
+        Toast.show({
+          type: "error",
+          text1: errorMessage,
+        });
       }
       console.error(error);
     } finally {

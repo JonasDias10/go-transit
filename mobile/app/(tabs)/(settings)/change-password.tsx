@@ -1,3 +1,4 @@
+import { useState } from "react";
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { CustomFormField } from "@/components/CustomFormField";
@@ -11,14 +12,14 @@ import {
   PASSWORDS_DO_NOT_MATCH,
 } from "@/utils/messages";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotification";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { router } from "expo-router";
 import { FirebaseError } from "firebase/app";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
+
+import Toast from "react-native-toast-message";
 
 type Inputs = {
   password: string;
@@ -39,7 +40,6 @@ const ChangePasswordSchema = Yup.object().shape({
 
 export default function ChangePasswordScreen() {
   const { user } = useAuth();
-  const { enqueueNotification } = useNotifications();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -69,13 +69,21 @@ export default function ChangePasswordScreen() {
       await reauthenticateWithCredential(user!, credential);
       await updatePassword(user!, newPassword);
 
-      enqueueNotification("Senha alterada com sucesso!");
+      Toast.show({
+        type: "success",
+        text1: "Senha alterada com sucesso!",
+      });
+
       router.back();
     } catch (error) {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;
         const errorMessage = getAuthErrorMessage(errorCode);
-        enqueueNotification(errorMessage);
+
+        Toast.show({
+          type: "error",
+          text1: errorMessage,
+        });
       }
     } finally {
       reset();

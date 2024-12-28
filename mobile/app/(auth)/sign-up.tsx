@@ -16,7 +16,6 @@ import {
   CNH_INVALID,
 } from "@/utils/messages";
 import { CNH_PATTERN } from "@/utils/validationPatterns";
-import { useNotifications } from "@/hooks/useNotification";
 import { addUserData } from "@/services/userService";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { Link, router } from "expo-router";
@@ -26,6 +25,8 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 import { Switch, Text } from "react-native-paper";
+
+import Toast from "react-native-toast-message";
 
 type Inputs = {
   name: string;
@@ -54,8 +55,6 @@ const SignSchema = Yup.object().shape({
 });
 
 export default function SignUpScreen() {
-  const { enqueueNotification } = useNotifications();
-
   const [loading, setLoading] = useState(false);
 
   const {
@@ -107,8 +106,11 @@ export default function SignUpScreen() {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;
         const errorMessage = getAuthErrorMessage(errorCode);
-        enqueueNotification(errorMessage);
-        console.log(errorMessage);
+
+        Toast.show({
+          type: "error",
+          text1: errorMessage,
+        });
       }
     } finally {
       setLoading(false);
