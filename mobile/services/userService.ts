@@ -44,3 +44,13 @@ export const getAllUsers = async (): Promise<User[]> => {
     return [];
   }
 };
+
+export const updateUser = async (userId: string, data: Partial<User>): Promise<void> => {
+  try {
+    const collectionRef = collection(db, COLLECTION_NAME);
+    await setDoc(doc(collectionRef, userId), data, { merge: true });
+  } catch (error) {
+    console.error(`Erro ao atualizar usuário: ${error}`);
+    throw error;
+  }
+};

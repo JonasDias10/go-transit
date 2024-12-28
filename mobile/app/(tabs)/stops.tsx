@@ -6,7 +6,11 @@ import { Loading } from "@/components/Loading";
 import { useStops } from "@/hooks/useStops";
 import { Stop } from "@/types/stop";
 import { useBuses } from "@/hooks/useBuses";
+import { deleteStop } from "@/services/stopService";
+import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
+
 import StopForm from "@/components/stopForm";
+import Toast from "react-native-toast-message";
 
 export default function StopsScreen() {
   const { stops, loading: loadingStops } = useStops();
@@ -56,7 +60,18 @@ export default function StopsScreen() {
       {
         text: "Excluir",
         onPress: async () => {
-          console.log("Excluindo parada:", stopId);
+          try {
+            await deleteStop(stopId);
+            Toast.show({
+              type: "success",
+              text1: STOP_DELETED_SUCCESS,
+            });
+          } catch (error) {
+            Toast.show({
+              type: "error",
+              text1: STOP_DELETED_ERROR,
+            });
+          }
         },
         style: "destructive",
       },

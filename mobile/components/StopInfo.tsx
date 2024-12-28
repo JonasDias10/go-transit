@@ -6,12 +6,13 @@ import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { useMemo } from "react";
-import { useNotifications } from "@/hooks/useNotification";
 import { useStops } from "@/hooks/useStops";
 import { useBuses } from "@/hooks/useBuses";
 import { Bus } from "@/types/bus";
 import { BusCard } from "./BusCard";
 import { Ionicons } from "@expo/vector-icons";
+
+import Toast from "react-native-toast-message";
 
 type Props = {
   open: boolean;
@@ -25,7 +26,6 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
   const { stops, loading: loadingStops } = useStops();
   const { buses, loading: loadingBuses } = useBuses();
   const { bookmarks } = useBookmarks();
-  const { enqueueNotification } = useNotifications();
 
   const busesMap = useMemo(() => {
     return new Map(buses.map((bus) => [bus.id, bus]));
@@ -51,11 +51,15 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
 
   const handleFavorite = async () => {
     if (favorite) {
-      await removeStopBookmark(user!.uid, stopId).then(() => enqueueNotification("Removido dos favoritos!"));
+      await removeStopBookmark(user!.uid, stopId).then(() =>
+        Toast.show({ type: "success", text1: "Removido dos favoritos!" }),
+      );
       return;
     }
 
-    await addStopBookmark(user!.uid, stopId).then(() => enqueueNotification("Adicionado aos favoritos!"));
+    await addStopBookmark(user!.uid, stopId).then(() =>
+      Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }),
+    );
   };
 
   if (loadingStops || loadingBuses || !completeStop) {

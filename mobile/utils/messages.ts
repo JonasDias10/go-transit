@@ -22,3 +22,15 @@ export const CNH_INVALID = "Hmm, essa CNH parece inválida! 😕";
 
 // Mensagens de Redefinição de Senha
 export const RESET_PASSWORD_SENT = "Enviamos um e-mail para redefinir sua senha. 📧";
+
+// Mensagens do formulário de ônibus
+export const BUS_SAVED_SUCCESS = "Ônibus salvo com sucesso! 🎉";
+export const BUS_SAVED_ERROR = "Ops, ocorreu um erro ao salvar o ônibus. 😕";
+export const BUS_DELETED_SUCCESS = "Ônibus excluído com sucesso! 🎉";
+export const BUS_DELETED_ERROR = "Ops, ocorreu um erro ao excluir o ônibus. 😕";
+
+// Mensagens do formulário de paradas
+export const STOP_SAVED_SUCCESS = "Parada salva com sucesso! 🎉";
+export const STOP_SAVED_ERROR = "Ops, ocorreu um erro ao salvar a parada. 😕";
+export const STOP_DELETED_SUCCESS = "Parada excluída com sucesso! 🎉";
+export const STOP_DELETED_ERROR = "Ops, ocorreu um erro ao excluir a parada. 😕";

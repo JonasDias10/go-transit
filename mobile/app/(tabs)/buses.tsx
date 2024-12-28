@@ -5,6 +5,10 @@ import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
 import { useBuses } from "@/hooks/useBuses";
 import { Bus } from "@/types/bus";
+import { deleteBus } from "@/services/busService";
+import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
+
+import Toast from "react-native-toast-message";
 import BusForm from "@/components/busForm";
 
 export default function BusScreen() {
@@ -53,7 +57,18 @@ export default function BusScreen() {
       {
         text: "Excluir",
         onPress: async () => {
-          console.log("Excluindo ônibus:", busId);
+          try {
+            await deleteBus(busId);
+            Toast.show({
+              type: "success",
+              text1: BUS_DELETED_SUCCESS,
+            });
+          } catch (error) {
+            Toast.show({
+              type: "error",
+              text1: BUS_DELETED_ERROR,
+            });
+          }
         },
         style: "destructive",
       },
@@ -103,7 +118,7 @@ export default function BusScreen() {
 
       <Portal>
         <Dialog visible={modalVisible} onDismiss={handleCloseModal}>
-          <Dialog.Title>{selectedBus ? "Editar ônibus" : "Novo ônibus"}</Dialog.Title>
+          <Dialog.Title>{selectedBus ? "Editar Ônibus" : "Novo Ônibus"}</Dialog.Title>
           <Dialog.Content>
             <BusForm bus={selectedBus} onCloseForm={handleCloseModal} />
           </Dialog.Content>
