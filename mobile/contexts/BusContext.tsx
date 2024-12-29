@@ -1,8 +1,8 @@
+import { createContext, useEffect, useMemo, useState } from "react";
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { Bus } from "@/types/bus";
-import { doc, onSnapshot } from "firebase/firestore";
-import { createContext, useEffect, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
 import { ContextProps } from "./contextTypes";
 
 const COLLECTION_NAME = "buses";
@@ -24,21 +24,26 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
 
   useEffect(() => {
     if (authenticated) {
-      const docRef = doc(db, COLLECTION_NAME, "all");
+      setLoading(true);
+
+      const collectionRef = collection(db, COLLECTION_NAME);
 
       const unsubscribe = onSnapshot(
-        docRef,
-        (docSnap) => {
-          const data = docSnap.exists() ? docSnap.data() : [];
-
-          const array = Object.values(data) as Bus[] | [];
+        collectionRef,
+        (snapshot) => {
+          const array = snapshot.docs.map(
+            (doc) =>
+              ({
+                id: doc.id,
+                ...doc.data(),
+              }) as Bus,
+          );
 
           setBuses(array);
 
           setLoading(false);
         },
         (err) => {
-          console.error(`Erro ao escutar buses: ${err}`);
           setError(err.message);
           setLoading(false);
         },
@@ -48,5 +53,9 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
     }
   }, [authenticated]);
 
-  return <BusContext.Provider value={{ buses, loading, error }}>{children}</BusContext.Provider>;
+  const memorizedValue = useMemo(() => {
+    return { buses, loading, error };
+  }, [buses, loading, error]);
+
+  return <BusContext.Provider value={memorizedValue}>{children}</BusContext.Provider>;
 };

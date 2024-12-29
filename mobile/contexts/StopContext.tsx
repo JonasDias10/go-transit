@@ -1,8 +1,8 @@
+import { createContext, useEffect, useMemo, useState } from "react";
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { Stop } from "@/types/stop";
-import { doc, onSnapshot } from "firebase/firestore";
-import { createContext, useEffect, useMemo, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
 import { ContextProps } from "./contextTypes";
 
 const COLLECTION_NAME = "stops";
@@ -24,21 +24,24 @@ export const StopProvider: React.FC<ContextProps> = ({ children }) => {
 
   useEffect(() => {
     if (authenticated) {
-      const docRef = doc(db, COLLECTION_NAME, "all");
+      const collectionRef = collection(db, COLLECTION_NAME);
 
       const unsubscribe = onSnapshot(
-        docRef,
-        (docSnap) => {
-          const data = docSnap.exists() ? docSnap.data() : [];
-
-          const array = Object.values(data) as Stop[] | [];
+        collectionRef,
+        (snapshot) => {
+          const array = snapshot.docs.map(
+            (doc) =>
+              ({
+                id: doc.id,
+                ...doc.data(),
+              }) as Stop,
+          );
 
           setStops(array);
 
           setLoading(false);
         },
         (err) => {
-          console.error(`Erro ao escutar stops: ${err}`);
           setError(err.message);
           setLoading(false);
         },
@@ -49,11 +52,7 @@ export const StopProvider: React.FC<ContextProps> = ({ children }) => {
   }, [authenticated]);
 
   const memorizedValue = useMemo(() => {
-    return {
-      stops: stops && stops.length > 0 ? stops : [],
-      loading,
-      error,
-    };
+    return { stops, loading, error };
   }, [stops, loading, error]);
 
   return <StopContext.Provider value={memorizedValue}>{children}</StopContext.Provider>;
