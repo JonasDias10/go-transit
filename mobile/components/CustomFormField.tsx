@@ -11,6 +11,7 @@ type CustomFormFieldProps = {
   secureTextEntry?: boolean;
   error?: string;
   icon?: string;
+  type?: "numeric" | "default";
 };
 
 export const CustomFormField: React.FC<CustomFormFieldProps> = ({
@@ -21,11 +22,22 @@ export const CustomFormField: React.FC<CustomFormFieldProps> = ({
   secureTextEntry = false,
   icon,
   error = "",
+  type = "default",
 }) => {
   const [showPassword, setShowPassword] = useState(!secureTextEntry);
 
+  const isNumber = type === "numeric";
+
   const togglePasswordVisibility = () => {
     setShowPassword((prevState) => !prevState);
+  };
+
+  const handleValueChange = (value: string) => {
+    if (isNumber) {
+      const numericValue = value.replace(/[^0-9.-]/g, "");
+      return numericValue;
+    }
+    return value;
   };
 
   return (
@@ -39,11 +51,12 @@ export const CustomFormField: React.FC<CustomFormFieldProps> = ({
             <TextInput
               label={label}
               mode="outlined"
-              value={value}
-              onChangeText={onChange}
+              value={String(value)}
+              onChangeText={(text) => onChange(handleValueChange(text))}
               onBlur={onBlur}
               autoCapitalize="none"
               secureTextEntry={!showPassword}
+              keyboardType={type}
               error={!!error}
               style={{ flex: 1, marginBottom: 10 }}
               outlineStyle={{ borderRadius: 10 }}
@@ -51,9 +64,7 @@ export const CustomFormField: React.FC<CustomFormFieldProps> = ({
               right={
                 secureTextEntry ? (
                   <TextInput.Icon icon={showPassword ? "eye" : "eye-off"} onPress={togglePasswordVisibility} />
-                ) : (
-                  <></>
-                )
+                ) : null
               }
             />
           </View>

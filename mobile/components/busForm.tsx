@@ -1,22 +1,37 @@
 import { useState } from "react";
 import * as Yup from "yup";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { View } from "react-native";
+import { FlatList, View } from "react-native";
 import { CustomFormField } from "@/components/CustomFormField";
 import { Bus } from "@/types/bus";
-import { Button } from "react-native-paper";
+import { Button, IconButton, Text } from "react-native-paper";
 import { BUS_SAVED_SUCCESS, BUS_SAVED_ERROR } from "@/utils/messages";
 import { addBus, updateBus } from "@/services/busService";
 
 import Toast from "react-native-toast-message";
 
+type Schedule = {
+  time: string;
+};
+
 type Inputs = {
   name: string;
+  schedule: Schedule[];
 };
 
 const BusSchema = Yup.object().shape({
   name: Yup.string().required("Campo obrigatório"),
+  schedule: Yup.array()
+    .of(
+      Yup.object().shape({
+        time: Yup.string()
+          .matches(/^([01]\d|2[0-3]):([0-5]\d)$/, "O formato deve ser HH:mm (12:00)")
+          .required("Horário é obrigatório"),
+      }),
+    )
+    .min(1, "Selecione pelo menos um horário")
+    .required("O campo de horários é obrigatório"),
 });
 
 type Props = {
@@ -35,19 +50,27 @@ export default function BusForm({ bus, onCloseForm }: Props) {
     resolver: yupResolver(BusSchema),
     defaultValues: {
       name: bus?.name || "",
+      schedule: bus?.schedule?.map((time) => ({ time })) || [{ time: "" }],
     },
     mode: "onChange",
   });
 
+  const { fields, append, remove } = useFieldArray<Inputs>({
+    control,
+    name: "schedule",
+  });
+
   const onSubmit = async (data: Inputs) => {
-    const { name } = data;
+    const { name, schedule } = data;
 
     try {
       setLoading(true);
 
       if (bus) {
-        await updateBus(bus.id, {
+        await updateBus(bus!.id, {
+          ...bus,
           name,
+          schedule: schedule.map(({ time }) => time),
         });
       } else {
         await addBus({
@@ -55,12 +78,12 @@ export default function BusForm({ bus, onCloseForm }: Props) {
           schedule: [],
           stops: [],
         });
-
-        Toast.show({
-          type: "success",
-          text1: BUS_SAVED_SUCCESS,
-        });
       }
+
+      Toast.show({
+        type: "success",
+        text1: BUS_SAVED_SUCCESS,
+      });
     } catch (error) {
       Toast.show({
         type: "error",
@@ -77,6 +100,39 @@ export default function BusForm({ bus, onCloseForm }: Props) {
   return (
     <View style={{ marginTop: 10 }}>
       <CustomFormField name="name" control={control} label="Nome" error={errors.name?.message} />
+
+      <View>
+        <Text variant="titleMedium">Horários:</Text>
+
+        <FlatList
+          style={{ marginTop: 5, maxHeight: 200 }}
+          data={fields}
+          renderItem={({ index }) => (
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
+              <View style={{ flex: 1 }}>
+                <CustomFormField
+                  name={`schedule.${index}.time`}
+                  control={control}
+                  label="HH:mm"
+                  error={errors.schedule?.[index]?.time?.message}
+                />
+              </View>
+
+              <IconButton icon="delete" size={22} onPress={() => remove(index)} />
+            </View>
+          )}
+          keyExtractor={({ time, id }) => `${time}${id}`}
+        />
+
+        <Button
+          mode="contained"
+          icon="plus"
+          onPress={() => append({ time: "" })}
+          style={{ marginBottom: 15, borderRadius: 6, padding: 1 }}
+        >
+          Adicionar horário
+        </Button>
+      </View>
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2 }}>
         <Button

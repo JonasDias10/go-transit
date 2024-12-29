@@ -3,8 +3,6 @@ import * as Yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { View } from "react-native";
-import { FirebaseError } from "firebase/app";
-import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import { CustomFormField } from "@/components/CustomFormField";
 import { Stop } from "@/types/stop";
 import { Button } from "react-native-paper";
@@ -20,9 +18,17 @@ type Inputs = {
 };
 
 const StopSchema = Yup.object().shape({
-  title: Yup.string().required("Campo obrigatório"),
-  latitude: Yup.number().required("Campo obrigatório"),
-  longitude: Yup.number().required("Campo obrigatório"),
+  title: Yup.string().max(50, "Máximo de 50 caracteres").min(2, "Mínimo de 2 caracteres").required("Campo obrigatório"),
+  latitude: Yup.number()
+    .typeError("Apenas números")
+    .required("Campo obrigatório")
+    .min(-90, "Latitude mínima é -90")
+    .max(90, "Latitude máxima é 90"),
+  longitude: Yup.number()
+    .typeError("Apenas números")
+    .required("Campo obrigatório")
+    .min(-180, "Longitude mínima é -180")
+    .max(180, "Longitude máxima é 180"),
 });
 
 type Props = {
@@ -80,9 +86,21 @@ export default function StopForm({ stop, onCloseForm }: Props) {
     <View style={{ marginTop: 10 }}>
       <CustomFormField name="title" control={control} label="Título" error={errors.title?.message} />
 
-      <CustomFormField name="latitude" control={control} label="Latitude" error={errors.latitude?.message} />
+      <CustomFormField
+        name="latitude"
+        type="numeric"
+        control={control}
+        label="Latitude"
+        error={errors.latitude?.message}
+      />
 
-      <CustomFormField name="longitude" control={control} label="Longitude" error={errors.longitude?.message} />
+      <CustomFormField
+        name="longitude"
+        type="numeric"
+        control={control}
+        label="Longitude"
+        error={errors.longitude?.message}
+      />
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2 }}>
         <Button

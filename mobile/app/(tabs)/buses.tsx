@@ -59,6 +59,7 @@ export default function BusScreen() {
         onPress: async () => {
           try {
             await deleteBus(busId);
+
             Toast.show({
               type: "success",
               text1: BUS_DELETED_SUCCESS,
