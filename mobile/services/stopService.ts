@@ -1,6 +1,6 @@
 import { db } from "@/config/firebase";
 import { Stop } from "@/types/stop";
-import { collection, doc, getDoc, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 
 const COLLECTION_NAME = "stops";
 
@@ -27,7 +27,8 @@ export const updateStop = async (stopId: string, stop: Partial<Stop>): Promise<v
 export const deleteStop = async (stopId: string): Promise<void> => {
   try {
     const collectionRef = collection(db, COLLECTION_NAME);
-    await setDoc(doc(collectionRef, stopId), null);
+    const stopDocRef = doc(collectionRef, stopId);
+    await deleteDoc(stopDocRef);
   } catch (error) {
     console.error("Error deleting stop:", error);
   }

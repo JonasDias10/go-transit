@@ -1,6 +1,6 @@
 import { db } from "@/config/firebase";
 import { Bus } from "@/types/bus";
-import { collection, doc, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, setDoc } from "firebase/firestore";
 
 const COLLECTION_NAME = "buses";
 
@@ -27,7 +27,8 @@ export const updateBus = async (busId: string, bus: Partial<Bus>): Promise<void>
 export const deleteBus = async (busId: string): Promise<void> => {
   try {
     const collectionRef = collection(db, COLLECTION_NAME);
-    await setDoc(doc(collectionRef, busId), null);
+    const busDocRef = doc(collectionRef, busId);
+    await deleteDoc(busDocRef);
   } catch (error) {
     console.error("Error deleting bus:", error);
   }
