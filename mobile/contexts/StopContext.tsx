@@ -24,6 +24,8 @@ export const StopProvider: React.FC<ContextProps> = ({ children }) => {
 
   useEffect(() => {
     if (authenticated) {
+      setLoading(true);
+
       const collectionRef = collection(db, COLLECTION_NAME);
 
       const unsubscribe = onSnapshot(

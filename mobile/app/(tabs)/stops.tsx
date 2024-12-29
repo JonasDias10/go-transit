@@ -7,12 +7,15 @@ import { useStops } from "@/hooks/useStops";
 import { Stop } from "@/types/stop";
 import { useBuses } from "@/hooks/useBuses";
 import { deleteStop } from "@/services/stopService";
+import { useLocalSearchParams } from "expo-router";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
 
 import StopForm from "@/components/stopForm";
 import Toast from "react-native-toast-message";
 
 export default function StopsScreen() {
+  const { lat, lng } = useLocalSearchParams();
+
   const { stops, loading: loadingStops } = useStops();
   const { buses, loading: loadingBuses } = useBuses();
 
@@ -20,6 +23,23 @@ export default function StopsScreen() {
   const [filteredStops, setFilteredStops] = useState<Stop[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStop, setSelectedStop] = useState<Stop | undefined>(undefined);
+
+  useEffect(() => {
+    if (lat && lng) {
+      const latitude = Number(lat);
+      const longitude = Number(lng);
+
+      setSelectedStop({
+        id: "",
+        title: "",
+        latitude,
+        longitude,
+        buses: [],
+      });
+
+      setModalVisible(true);
+    }
+  }, [lat, lng]);
 
   useEffect(() => {
     setFilteredStops(stops);
@@ -126,7 +146,7 @@ export default function StopsScreen() {
 
       <Portal>
         <Dialog visible={modalVisible} onDismiss={handleCloseModal}>
-          <Dialog.Title>{selectedStop ? "Editar Parada" : "Nova Parada"}</Dialog.Title>
+          <Dialog.Title>{selectedStop?.id ? "Editar Parada" : "Nova Parada"}</Dialog.Title>
           <Dialog.Content>
             <StopForm stop={selectedStop} onCloseForm={handleCloseModal} />
           </Dialog.Content>

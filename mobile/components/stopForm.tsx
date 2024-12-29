@@ -59,7 +59,7 @@ export default function StopForm({ stop, onCloseForm }: Props) {
     try {
       setLoading(true);
 
-      if (stop) {
+      if (stop?.id) {
         await updateStop(stop.id, { title, latitude, longitude });
       } else {
         await addStop({ title, latitude, longitude, buses: [] });
