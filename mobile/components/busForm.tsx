@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as Yup from "yup";
 import { useFieldArray, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { FlatList, View } from "react-native";
 import { CustomFormField } from "@/components/CustomFormField";
 import { Bus } from "@/types/bus";
-import { Button, IconButton, Text } from "react-native-paper";
+import { Button, IconButton, ProgressBar, Text, Checkbox } from "react-native-paper";
 import { BUS_SAVED_SUCCESS, BUS_SAVED_ERROR } from "@/utils/messages";
 import { addBus, updateBus } from "@/services/busService";
+import { getAllStops } from "@/services/stopService";
+import { Stop } from "@/types/stop";
 
 import Toast from "react-native-toast-message";
 
@@ -18,6 +20,7 @@ type Schedule = {
 type Inputs = {
   name: string;
   schedule: Schedule[];
+  selectedStops: string[];
 };
 
 const BusSchema = Yup.object().shape({
@@ -32,6 +35,7 @@ const BusSchema = Yup.object().shape({
     )
     .min(1, "Selecione pelo menos um horário")
     .required("O campo de horários é obrigatório"),
+  selectedStops: Yup.array().min(1, "Selecione pelo menos uma parada").required("O campo de paradas é obrigatório"),
 });
 
 type Props = {
@@ -41,16 +45,31 @@ type Props = {
 
 export default function BusForm({ bus, onCloseForm }: Props) {
   const [loading, setLoading] = useState(false);
+  const [loadingBuses, setLoadingBuses] = useState(false);
+  const [stops, setStops] = useState<Stop[]>([]);
+
+  useEffect(() => {
+    setLoadingBuses(true);
+
+    getAllStops()
+      .then((data) => setStops(data))
+      .catch((err) => console.error(err))
+      .finally(() => setLoadingBuses(false));
+  }, []);
 
   const {
     control,
     handleSubmit,
     formState: { errors },
+    setValue,
+    getValues,
+    trigger,
   } = useForm<Inputs>({
     resolver: yupResolver(BusSchema),
     defaultValues: {
       name: bus?.name || "",
       schedule: bus?.schedule?.map((time) => ({ time })) || [{ time: "" }],
+      selectedStops: bus?.stops?.map((stop) => stop.id) || [],
     },
     mode: "onChange",
   });
@@ -60,8 +79,22 @@ export default function BusForm({ bus, onCloseForm }: Props) {
     name: "schedule",
   });
 
+  const handleCheckboxChange = (stopId: string) => {
+    const selectedStops = getValues("selectedStops");
+
+    const updatedStops = selectedStops.includes(stopId)
+      ? selectedStops.filter((id) => id !== stopId)
+      : [...selectedStops, stopId];
+
+    setValue("selectedStops", updatedStops);
+
+    trigger("selectedStops");
+  };
+
   const onSubmit = async (data: Inputs) => {
-    const { name, schedule } = data;
+    const { name, schedule, selectedStops } = data;
+
+    const selectedStopsIds = selectedStops.map((id) => ({ id }) as Stop);
 
     try {
       setLoading(true);
@@ -71,12 +104,13 @@ export default function BusForm({ bus, onCloseForm }: Props) {
           ...bus,
           name,
           schedule: schedule.map(({ time }) => time),
+          stops: selectedStopsIds,
         });
       } else {
         await addBus({
           name,
           schedule: [],
-          stops: [],
+          stops: selectedStopsIds,
         });
       }
 
@@ -132,6 +166,33 @@ export default function BusForm({ bus, onCloseForm }: Props) {
         >
           Adicionar horário
         </Button>
+      </View>
+
+      <View>
+        <Text variant="titleMedium">Paradas:</Text>
+
+        {loadingBuses ? (
+          <ProgressBar indeterminate style={{ marginVertical: 10 }} />
+        ) : (
+          <FlatList
+            style={{ marginTop: 5, maxHeight: 200 }}
+            data={stops}
+            renderItem={({ item }) => (
+              <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
+                <Checkbox
+                  status={getValues("selectedStops").includes(item.id) ? "checked" : "unchecked"}
+                  onPress={() => handleCheckboxChange(item.id)}
+                />
+                <Text style={{ flex: 1 }}>{item.title}</Text>
+              </View>
+            )}
+            keyExtractor={(item) => item.id}
+          />
+        )}
+
+        <Text variant="bodyMedium" style={{ marginBottom: 15, color: "red" }}>
+          {errors.selectedStops?.message}
+        </Text>
       </View>
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2 }}>
