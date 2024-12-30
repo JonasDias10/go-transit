@@ -11,6 +11,7 @@ import { ErrorBoundaryComponent } from "@/components/ErrorComponent";
 import { BookmarkProvider } from "@/contexts/BookmarkContext";
 import { StopProvider } from "@/contexts/StopContext";
 import { BusProvider } from "@/contexts/BusContext";
+import { toastConfig } from "@/utils/toastConfig";
 
 import Toast from "react-native-toast-message";
 
@@ -53,7 +54,7 @@ function RootLayoutNav() {
         </AuthProvider>
       </ErrorBoundaryComponent>
 
-      <Toast position="bottom" />
+      <Toast config={toastConfig} position="bottom" />
     </PaperProvider>
   );
 }
