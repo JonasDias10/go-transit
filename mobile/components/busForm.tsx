@@ -109,7 +109,7 @@ export default function BusForm({ bus, onCloseForm }: Props) {
       } else {
         await addBus({
           name,
-          schedule: [],
+          schedule: schedule.map(({ time }) => time),
           stops: selectedStopsIds,
         });
       }
