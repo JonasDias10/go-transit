@@ -1,35 +1,30 @@
 import { db } from "@/config/firebase";
 import { Stop } from "@/types/stop";
-import { collection, deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs, setDoc } from "firebase/firestore";
 
 const COLLECTION_NAME = "stops";
 
 type AddStopType = Omit<Stop, "id">;
 
 export const addStop = async (stop: AddStopType): Promise<void> => {
-  try {
-    const collectionRef = collection(db, COLLECTION_NAME);
-    await setDoc(doc(collectionRef), stop);
-  } catch (error) {
-    console.error("Error adding stop:", error);
-  }
+  const collectionRef = collection(db, COLLECTION_NAME);
+  await setDoc(doc(collectionRef), stop);
 };
 
 export const updateStop = async (stopId: string, stop: Partial<Stop>): Promise<void> => {
-  try {
-    const collectionRef = collection(db, COLLECTION_NAME);
-    await setDoc(doc(collectionRef, stopId), stop, { merge: true });
-  } catch (error) {
-    console.error("Error updating stop:", error);
-  }
+  const collectionRef = collection(db, COLLECTION_NAME);
+  await setDoc(doc(collectionRef, stopId), stop, { merge: true });
 };
 
 export const deleteStop = async (stopId: string): Promise<void> => {
-  try {
-    const collectionRef = collection(db, COLLECTION_NAME);
-    const stopDocRef = doc(collectionRef, stopId);
-    await deleteDoc(stopDocRef);
-  } catch (error) {
-    console.error("Error deleting stop:", error);
-  }
+  const collectionRef = collection(db, COLLECTION_NAME);
+  const stopDocRef = doc(collectionRef, stopId);
+  await deleteDoc(stopDocRef);
+};
+
+export const getAllStops = async (): Promise<Stop[]> => {
+  const collectionRef = collection(db, COLLECTION_NAME);
+  const querySnapshot = await getDocs(collectionRef);
+
+  return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Stop) || [];
 };
