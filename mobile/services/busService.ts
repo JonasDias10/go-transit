@@ -14,7 +14,10 @@ export const addBus = async (bus: AddBusType): Promise<void> => {
     const busDocRef = doc(collectionRef);
     const busId = busDocRef.id;
 
-    transaction.set(busDocRef, bus);
+    transaction.set(busDocRef, {
+      ...bus,
+      id: busId,
+    });
 
     const stopsIds = bus.stops.map(({ id }) => id);
 
@@ -28,7 +31,7 @@ export const addBus = async (bus: AddBusType): Promise<void> => {
   });
 };
 
-export const updateBus = async (busId: string, bus: Partial<Bus>): Promise<void> => {
+export const updateBus = async (busId: string, bus: Partial<AddBusType>): Promise<void> => {
   const collectionRef = collection(db, COLLECTION_NAME_BUSES);
 
   await runTransaction(db, async (transaction) => {

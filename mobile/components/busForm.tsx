@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import * as Yup from "yup";
 import { useFieldArray, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { FlatList, View } from "react-native";
+import { Dimensions, FlatList, View } from "react-native";
 import { CustomFormField } from "@/components/CustomFormField";
 import { Bus } from "@/types/bus";
 import { Button, IconButton, ProgressBar, Text, Checkbox } from "react-native-paper";
@@ -21,6 +21,7 @@ type Inputs = {
   name: string;
   schedule: Schedule[];
   selectedStops: string[];
+  seats: number;
 };
 
 const BusSchema = Yup.object().shape({
@@ -36,6 +37,7 @@ const BusSchema = Yup.object().shape({
     .min(1, "Selecione pelo menos um horário")
     .required("O campo de horários é obrigatório"),
   selectedStops: Yup.array().min(1, "Selecione pelo menos uma parada").required("O campo de paradas é obrigatório"),
+  seats: Yup.number().typeError("Apenas números").required("O campo de assentos é obrigatório"),
 });
 
 type Props = {
@@ -70,6 +72,7 @@ export default function BusForm({ bus, onCloseForm }: Props) {
       name: bus?.name || "",
       schedule: bus?.schedule?.map((time) => ({ time })) || [{ time: "" }],
       selectedStops: bus?.stops?.map((stop) => stop.id) || [],
+      seats: bus?.seats || 0,
     },
     mode: "onChange",
   });
@@ -92,7 +95,7 @@ export default function BusForm({ bus, onCloseForm }: Props) {
   };
 
   const onSubmit = async (data: Inputs) => {
-    const { name, schedule, selectedStops } = data;
+    const { name, schedule, selectedStops, seats } = data;
 
     const selectedStopsIds = selectedStops.map((id) => ({ id }) as Stop);
 
@@ -105,12 +108,14 @@ export default function BusForm({ bus, onCloseForm }: Props) {
           name,
           schedule: schedule.map(({ time }) => time),
           stops: selectedStopsIds,
+          seats,
         });
       } else {
         await addBus({
           name,
           schedule: schedule.map(({ time }) => time),
           stops: selectedStopsIds,
+          seats,
         });
       }
 
@@ -132,68 +137,90 @@ export default function BusForm({ bus, onCloseForm }: Props) {
   };
 
   return (
-    <View style={{ marginTop: 10 }}>
-      <CustomFormField name="name" control={control} label="Nome" error={errors.name?.message} />
+    <View>
+      <FlatList
+        style={{ marginTop: 10, maxHeight: 480 }}
+        data={fields}
+        ListHeaderComponent={
+          <View>
+            <CustomFormField name="name" control={control} label="Nome" error={errors.name?.message} />
 
-      <View>
-        <Text variant="titleMedium">Horários:</Text>
+            <CustomFormField
+              name="seats"
+              type="numeric"
+              control={control}
+              label="Assentos"
+              error={errors.seats?.message}
+            />
 
-        <FlatList
-          style={{ marginTop: 5, maxHeight: 200 }}
-          data={fields}
-          renderItem={({ index }) => (
-            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
-              <View style={{ flex: 1 }}>
-                <CustomFormField
-                  name={`schedule.${index}.time`}
-                  control={control}
-                  label="HH:mm"
-                  error={errors.schedule?.[index]?.time?.message}
-                />
-              </View>
-
-              <IconButton icon="delete" size={22} onPress={() => remove(index)} />
+            <View>
+              <Text variant="titleMedium">Horários:</Text>
             </View>
-          )}
-          keyExtractor={({ time, id }) => `${time}${id}`}
-        />
+          </View>
+        }
+        renderItem={({ index }) => (
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
+            <View style={{ flex: 1 }}>
+              <CustomFormField
+                name={`schedule.${index}.time`}
+                control={control}
+                label="HH:mm"
+                error={errors.schedule?.[index]?.time?.message}
+              />
+            </View>
 
-        <Button
-          mode="contained"
-          icon="plus"
-          onPress={() => append({ time: "" })}
-          style={{ marginBottom: 15, borderRadius: 6, padding: 1 }}
-        >
-          Adicionar horário
-        </Button>
-      </View>
-
-      <View>
-        <Text variant="titleMedium">Paradas:</Text>
-
-        {loadingBuses ? (
-          <ProgressBar indeterminate style={{ marginVertical: 10 }} />
-        ) : (
-          <FlatList
-            style={{ marginTop: 5, maxHeight: 200 }}
-            data={stops}
-            renderItem={({ item }) => (
-              <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
-                <Checkbox
-                  status={getValues("selectedStops").includes(item.id) ? "checked" : "unchecked"}
-                  onPress={() => handleCheckboxChange(item.id)}
-                />
-                <Text style={{ flex: 1 }}>{item.title}</Text>
-              </View>
-            )}
-            keyExtractor={(item) => item.id}
-          />
+            <IconButton icon="delete" size={22} onPress={() => remove(index)} />
+          </View>
         )}
+        ListFooterComponent={
+          <View>
+            <Button
+              mode="contained"
+              icon="plus"
+              onPress={() => append({ time: "" })}
+              style={{ marginBottom: 15, borderRadius: 6, padding: 1 }}
+            >
+              Adicionar horário
+            </Button>
 
-        <Text variant="bodyMedium" style={{ marginBottom: 15, color: "red" }}>
-          {errors.selectedStops?.message}
-        </Text>
-      </View>
+            <View>
+              <Text variant="titleMedium">Paradas:</Text>
+
+              {loadingBuses ? (
+                <ProgressBar indeterminate style={{ marginVertical: 10 }} />
+              ) : (
+                <FlatList
+                  style={{ marginTop: 5, maxHeight: 200 }}
+                  data={stops}
+                  renderItem={({ item }) => (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        marginBottom: 10,
+                      }}
+                    >
+                      <Text style={{ flex: 1 }}>{item.title}</Text>
+
+                      <Checkbox
+                        status={getValues("selectedStops").includes(item.id) ? "checked" : "unchecked"}
+                        onPress={() => handleCheckboxChange(item.id)}
+                      />
+                    </View>
+                  )}
+                  keyExtractor={(item) => item.id}
+                />
+              )}
+
+              <Text variant="bodyMedium" style={{ marginBottom: 15, color: "red" }}>
+                {errors.selectedStops?.message}
+              </Text>
+            </View>
+          </View>
+        }
+        keyExtractor={({ time, id }) => `${time}${id}`}
+      />
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2 }}>
         <Button

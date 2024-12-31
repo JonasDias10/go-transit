@@ -8,10 +8,14 @@ type AddStopType = Omit<Stop, "id">;
 
 export const addStop = async (stop: AddStopType): Promise<void> => {
   const collectionRef = collection(db, COLLECTION_NAME);
-  await setDoc(doc(collectionRef), stop);
+  const docRef = doc(collectionRef);
+  await setDoc(docRef, {
+    ...stop,
+    id: docRef.id,
+  });
 };
 
-export const updateStop = async (stopId: string, stop: Partial<Stop>): Promise<void> => {
+export const updateStop = async (stopId: string, stop: Partial<AddStopType>): Promise<void> => {
   const collectionRef = collection(db, COLLECTION_NAME);
   await setDoc(doc(collectionRef, stopId), stop, { merge: true });
 };

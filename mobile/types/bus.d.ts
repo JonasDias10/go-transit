@@ -5,4 +5,5 @@ export type Bus = {
   name: string;
   schedule: string[];
   stops: Stop[];
+  seats: number;
 };
