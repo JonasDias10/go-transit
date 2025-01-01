@@ -1,14 +1,31 @@
+import { useEffect } from "react";
 import { Redirect, Tabs } from "expo-router";
 import { useAuth } from "@/hooks/useAuth";
 import { Loading } from "@/components/Loading";
 import { TabBarIcon } from "@/components/navigation/TabBarIcon";
 import { BottomNavigation } from "react-native-paper";
 import { CommonActions } from "@react-navigation/native";
+import { USER_BLOCKED } from "@/utils/messages";
+
+import Toast from "react-native-toast-message";
 
 const adminTabs = ["users", "buses", "stops"];
 
 export default function TabsLayout() {
-  const { authenticated, loading, isAdmin } = useAuth();
+  const { authenticated, loading, isAdmin, isBlocked, signOut } = useAuth();
+
+  useEffect(() => {
+    const handleUserBlocked = () => {
+      signOut();
+
+      Toast.show({
+        type: "error",
+        text1: USER_BLOCKED,
+      });
+    };
+
+    if (isBlocked && !loading) handleUserBlocked();
+  }, [isBlocked, loading]);
 
   if (loading) return <Loading />;
 

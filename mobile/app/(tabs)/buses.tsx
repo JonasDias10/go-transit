@@ -7,7 +7,7 @@ import { useBuses } from "@/hooks/useBuses";
 import { Bus } from "@/types/bus";
 import { deleteBus } from "@/services/busService";
 import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
-import { BusForm } from "@/components/busForm";
+import { BusForm } from "@/components/BusForm";
 import { CustomDialog } from "@/components/CustomDialog";
 
 import Toast from "react-native-toast-message";

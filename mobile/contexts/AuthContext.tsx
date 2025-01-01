@@ -3,7 +3,7 @@ import React, { createContext, useState, useEffect, useMemo, useCallback } from 
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { getUserData } from "@/services/userService";
-import { User as UserType } from "@/types/user";
+import { UserType } from "@/types/user";
 import { onAuthStateChanged, User, signOut as signOutFirebase } from "firebase/auth";
 
 import { ContextProps } from "./contextTypes";
@@ -15,6 +15,7 @@ export interface AuthContextType {
   isDriver: boolean;
   isAdmin: boolean;
   isUser: boolean;
+  isBlocked: boolean;
   signOut: () => void;
 }
 
@@ -75,6 +76,7 @@ export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
     return {
       user: firebaseUser,
       authenticated: !!firebaseUser,
+      isBlocked: userData?.blocked || false,
       loading,
       isDriver,
       isAdmin,

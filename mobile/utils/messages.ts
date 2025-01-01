@@ -34,3 +34,12 @@ export const STOP_SAVED_SUCCESS = "Parada salva com sucesso! 🎉";
 export const STOP_SAVED_ERROR = "Ops, ocorreu um erro ao salvar a parada. 😕";
 export const STOP_DELETED_SUCCESS = "Parada excluída com sucesso! 🎉";
 export const STOP_DELETED_ERROR = "Ops, ocorreu um erro ao excluir a parada. 😕";
+
+// Mensagens para usuários bloqueados
+export const USER_BLOCKED = "Ops, seu acesso foi bloqueado. 🚫";
+export const USER_BLOCKED_SUCCESS = "Usuário bloqueado com sucesso! 🎉";
+export const USER_BLOCKED_ERROR = "Ops, ocorreu um erro ao bloquear o usuário. 😕";
+
+// Mensagens do formulário de usuários
+export const USER_SAVED_SUCCESS = "Usuário salvo com sucesso! 🎉";
+export const USER_SAVED_ERROR = "Ops, ocorreu um erro ao salvar o usuário. 😕";

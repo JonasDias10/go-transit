@@ -1,10 +1,11 @@
 export type Role = "user" | "driver" | "admin";
 
-export type User = {
+export type UserType = {
   id: string;
   name: string;
   email: string;
   role: Role;
   driverLicense: string;
   isDriver: boolean;
+  blocked: boolean;
 };

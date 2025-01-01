@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
-import { Searchbar, List, Text, IconButton, Dialog, Portal, Button } from "react-native-paper";
+import { Searchbar, List, Text, IconButton } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
-import { getAllUsers } from "@/services/userService";
-import { User } from "@/types/user";
+import { getAllUsers, blockUser } from "@/services/userService";
+import { Ionicons } from "@expo/vector-icons";
+import { UserType } from "@/types/user";
 import { useTheme } from "@/hooks/useTheme";
 import { Loading } from "@/components/Loading";
+import { CustomDialog } from "@/components/CustomDialog";
+import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
+import { UserForm } from "@/components/UserForm";
+
+import Toast from "react-native-toast-message";
 
 const roleLabels: Record<string, string> = {
   admin: "Administrador",
@@ -16,11 +22,11 @@ export default function UsersScreen() {
   const { theme } = useTheme();
 
   const [loading, setLoading] = useState(false);
-  const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<UserType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [modalVisibleModify, setModalVisibleModify] = useState(false);
+  const [modalVisibleBlock, setModalVisibleBlock] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserType | undefined>(undefined);
 
   useEffect(() => {
     setLoading(true);
@@ -28,7 +34,6 @@ export default function UsersScreen() {
     const fetchUsers = async () => {
       const data = await getAllUsers();
       setUsers(data);
-      setFilteredUsers(data);
 
       setLoading(false);
     };
@@ -38,32 +43,65 @@ export default function UsersScreen() {
 
   const onSearchQueryChange = (query: string) => {
     setSearchQuery(query);
+  };
 
-    if (!query) {
-      return setFilteredUsers(users);
+  const filteredUsers = useMemo(() => {
+    if (searchQuery) {
+      return users.filter(
+        (user) =>
+          user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          user.email.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
     }
 
-    const filtered = users.filter(
-      (user) =>
-        user.name.toLowerCase().includes(query.toLowerCase()) || user.email.toLowerCase().includes(query.toLowerCase()),
-    );
+    return users;
+  }, [searchQuery, users]);
 
-    setFilteredUsers(filtered);
-  };
-
-  const handleEditUser = (user: User) => {
+  const handleEditUser = (user: UserType) => {
     setSelectedUser(user);
-    setModalVisible(true);
+    setModalVisibleModify(true);
   };
 
-  const handleCloseModal = () => {
-    setSelectedUser(null);
-    setModalVisible(false);
+  const handleCloseModalModify = () => {
+    setSelectedUser(undefined);
+    setModalVisibleModify(false);
   };
 
-  const handleDeleteUser = (user: User) => {};
+  const handleBlockUser = (user: UserType) => {
+    setSelectedUser(user);
+    setModalVisibleBlock(true);
+  };
 
-  const renderItem = (user: User) => (
+  const handleCloseModalBlock = () => {
+    setSelectedUser(undefined);
+    setModalVisibleBlock(false);
+  };
+
+  const handleConfirmBlockUser = async () => {
+    if (selectedUser) {
+      try {
+        await blockUser(selectedUser.id);
+
+        setUsers((prev) => prev.map((u) => (u.id === selectedUser.id ? { ...u, blocked: !u.blocked } : u)));
+
+        Toast.show({
+          type: "success",
+          text1: USER_BLOCKED_SUCCESS,
+        });
+      } catch (error) {
+        console.error(error);
+
+        Toast.show({
+          type: "error",
+          text1: USER_BLOCKED_ERROR,
+        });
+      }
+    }
+
+    handleCloseModalBlock();
+  };
+
+  const renderItem = (user: UserType) => (
     <List.Item
       style={{
         borderColor: theme.colors.elevation.level5,
@@ -74,12 +112,22 @@ export default function UsersScreen() {
         justifyContent: "space-between",
       }}
       title={`${user.name} - ${roleLabels[user.role]}`}
-      description={`${user.email}`}
+      description={
+        <View>
+          <Text variant="bodyMedium">{user.email}</Text>
+
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+            <Text variant="bodyMedium">{user.blocked ? "Bloqueado" : "Ativo"}</Text>
+
+            <Ionicons name={user.blocked ? "lock-closed" : "lock-open"} size={16} color="black" />
+          </View>
+        </View>
+      }
       left={(props) => <List.Icon {...props} icon="account" />}
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <IconButton icon="pencil" size={22} onPress={() => handleEditUser(user)} style={{ marginRight: 4 }} />
-          <IconButton icon="delete" size={22} onPress={() => handleDeleteUser(user)} />
+          <IconButton icon="block-helper" size={22} onPress={() => handleBlockUser(user)} />
         </View>
       )}
     />
@@ -104,18 +152,32 @@ export default function UsersScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <Portal>
-        <Dialog visible={modalVisible} onDismiss={handleCloseModal}>
-          <Dialog.Title>Editar Usuário</Dialog.Title>
-          <Dialog.Content>
-            <Text>Editar informações do usuário {selectedUser?.name}</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={handleCloseModal}>Fechar</Button>
-            <Button onPress={() => {}}>Salvar</Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+      <CustomDialog
+        visible={modalVisibleModify}
+        onDismiss={handleCloseModalModify}
+        title="Modificar Usuário"
+        content={<UserForm user={selectedUser} onCloseForm={handleCloseModalModify} setUsers={setUsers} />}
+        actions={[]}
+      />
+
+      <CustomDialog
+        visible={modalVisibleBlock}
+        onDismiss={handleCloseModalBlock}
+        title="Bloquear Usuário"
+        content={<Text>Tem certeza que deseja bloquear o usuário {selectedUser?.name}?</Text>}
+        actions={[
+          {
+            label: "Cancelar",
+            onPress: handleCloseModalBlock,
+            mode: "outlined",
+          },
+          {
+            label: "Bloquear",
+            onPress: handleConfirmBlockUser,
+            mode: "contained",
+          },
+        ]}
+      />
     </ThemedView>
   );
 }

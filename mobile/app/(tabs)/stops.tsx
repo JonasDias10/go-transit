@@ -9,7 +9,7 @@ import { useBuses } from "@/hooks/useBuses";
 import { deleteStop } from "@/services/stopService";
 import { useLocalSearchParams } from "expo-router";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
-import { StopForm } from "@/components/stopForm";
+import { StopForm } from "@/components/StopForm";
 import { CustomDialog } from "@/components/CustomDialog";
 
 import Toast from "react-native-toast-message";
