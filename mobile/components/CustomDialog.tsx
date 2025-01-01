@@ -1,0 +1,47 @@
+import React from "react";
+import { Dialog, Portal, Button, DialogProps } from "react-native-paper";
+
+type Action = {
+  label: string;
+  onPress: () => void;
+  mode?: "text" | "contained" | "outlined";
+};
+
+type Props = {
+  visible: boolean;
+  onDismiss: () => void;
+  title?: string;
+  content?: React.ReactNode;
+  actions?: Action[];
+  style?: DialogProps["style"];
+};
+
+export function CustomDialog({
+  visible,
+  onDismiss,
+  title = "Title",
+  content = "Content",
+  actions = [],
+  style = {},
+}: Props) {
+  return (
+    <Portal>
+      <Dialog visible={visible} onDismiss={onDismiss} style={style}>
+        {title && <Dialog.Title>{title}</Dialog.Title>}
+        {content && <Dialog.Content>{content}</Dialog.Content>}
+        <Dialog.Actions>
+          {actions.map((action, index) => (
+            <Button
+              key={index}
+              onPress={action.onPress}
+              mode={action.mode || "text"}
+              style={{ borderRadius: 10, paddingHorizontal: 10 }}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </Dialog.Actions>
+      </Dialog>
+    </Portal>
+  );
+}

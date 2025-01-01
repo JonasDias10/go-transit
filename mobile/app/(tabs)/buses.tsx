@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
-import { Alert, FlatList, StyleSheet, View } from "react-native";
-import { Searchbar, List, IconButton, Dialog, Portal, Button, Text, FAB } from "react-native-paper";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Searchbar, List, IconButton, Text, FAB } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
 import { useBuses } from "@/hooks/useBuses";
 import { Bus } from "@/types/bus";
 import { deleteBus } from "@/services/busService";
 import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
+import { BusForm } from "@/components/busForm";
+import { CustomDialog } from "@/components/CustomDialog";
 
 import Toast from "react-native-toast-message";
-import BusForm from "@/components/busForm";
 
 export default function BusScreen() {
   const { buses, loading: loadingBuses } = useBuses();
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredBuses, setFilteredBuses] = useState<Bus[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisibleModify, setModalVisibleModify] = useState(false);
+  const [modalVisibleDelete, setModalVisibleDelete] = useState(false);
   const [selectedBus, setSelectedBus] = useState<Bus | undefined>(undefined);
 
   useEffect(() => {
@@ -35,45 +37,45 @@ export default function BusScreen() {
 
   const handleEditBus = (bus: Bus) => {
     setSelectedBus(bus);
-    setModalVisible(true);
+    setModalVisibleModify(true);
   };
 
   const handleAddBus = () => {
     setSelectedBus(undefined);
-    setModalVisible(true);
+    setModalVisibleModify(true);
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModalModify = () => {
     setSelectedBus(undefined);
-    setModalVisible(false);
+    setModalVisibleModify(false);
   };
 
-  const handleDeleteBus = (busId: string) => {
-    Alert.alert("Excluir ônibus", "Tem certeza que deseja excluir esse ônibus?", [
-      {
-        text: "Cancelar",
-        style: "cancel",
-      },
-      {
-        text: "Excluir",
-        onPress: async () => {
-          try {
-            await deleteBus(busId);
+  const handleDeleteBus = (bus: Bus) => {
+    setSelectedBus(bus);
+    setModalVisibleDelete(true);
+  };
 
-            Toast.show({
-              type: "success",
-              text1: BUS_DELETED_SUCCESS,
-            });
-          } catch (error) {
-            Toast.show({
-              type: "error",
-              text1: BUS_DELETED_ERROR,
-            });
-          }
-        },
-        style: "destructive",
-      },
-    ]);
+  const handleCloseDeleteModal = () => {
+    setSelectedBus(undefined);
+    setModalVisibleDelete(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteBus(selectedBus!.id);
+
+      Toast.show({
+        type: "success",
+        text1: BUS_DELETED_SUCCESS,
+      });
+
+      handleCloseDeleteModal();
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: BUS_DELETED_ERROR,
+      });
+    }
   };
 
   const renderItem = (bus: Bus) => (
@@ -92,7 +94,7 @@ export default function BusScreen() {
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <IconButton icon="pencil" size={22} onPress={() => handleEditBus(bus)} style={{ marginRight: 4 }} />
-          <IconButton icon="delete" size={22} onPress={() => handleDeleteBus(bus.id)} />
+          <IconButton icon="delete" size={22} onPress={() => handleDeleteBus(bus)} />
         </View>
       )}
     />
@@ -117,14 +119,32 @@ export default function BusScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <Portal>
-        <Dialog visible={modalVisible} onDismiss={handleCloseModal}>
-          <Dialog.Title>{selectedBus ? "Editar Ônibus" : "Novo Ônibus"}</Dialog.Title>
-          <Dialog.Content>
-            <BusForm bus={selectedBus} onCloseForm={handleCloseModal} />
-          </Dialog.Content>
-        </Dialog>
-      </Portal>
+      <CustomDialog
+        visible={modalVisibleModify}
+        onDismiss={handleCloseModalModify}
+        title={selectedBus ? "Editar Ônibus" : "Novo Ônibus"}
+        content={<BusForm bus={selectedBus} onCloseForm={handleCloseModalModify} />}
+        actions={[]}
+      />
+
+      <CustomDialog
+        visible={modalVisibleDelete}
+        onDismiss={handleCloseDeleteModal}
+        title="Excluir Ônibus"
+        content={<Text>Tem certeza que deseja excluir esse ônibus?</Text>}
+        actions={[
+          {
+            label: "Cancelar",
+            onPress: handleCloseDeleteModal,
+            mode: "outlined",
+          },
+          {
+            label: "Excluir",
+            onPress: handleConfirmDelete,
+            mode: "contained",
+          },
+        ]}
+      />
 
       <FAB icon="plus" style={styles.fab} onPress={handleAddBus} />
     </ThemedView>

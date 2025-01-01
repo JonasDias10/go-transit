@@ -36,7 +36,7 @@ type Props = {
   onCloseForm: () => void;
 };
 
-export default function StopForm({ stop, onCloseForm }: Props) {
+export function StopForm({ stop, onCloseForm }: Props) {
   const [loading, setLoading] = useState(false);
 
   const {

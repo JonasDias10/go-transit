@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, FlatList, StyleSheet, View } from "react-native";
-import { Searchbar, List, IconButton, Dialog, Portal, Button, FAB } from "react-native-paper";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Searchbar, List, IconButton, FAB, Text } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
 import { useStops } from "@/hooks/useStops";
@@ -9,8 +9,9 @@ import { useBuses } from "@/hooks/useBuses";
 import { deleteStop } from "@/services/stopService";
 import { useLocalSearchParams } from "expo-router";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
+import { StopForm } from "@/components/stopForm";
+import { CustomDialog } from "@/components/CustomDialog";
 
-import StopForm from "@/components/stopForm";
 import Toast from "react-native-toast-message";
 
 export default function StopsScreen() {
@@ -21,7 +22,8 @@ export default function StopsScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredStops, setFilteredStops] = useState<Stop[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisibleModify, setModalVisibleModify] = useState(false);
+  const [modalVisibleDelete, setModalVisibleDelete] = useState(false);
   const [selectedStop, setSelectedStop] = useState<Stop | undefined>(undefined);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function StopsScreen() {
         buses: [],
       });
 
-      setModalVisible(true);
+      setModalVisibleModify(true);
     }
   }, [lat, lng]);
 
@@ -58,44 +60,45 @@ export default function StopsScreen() {
 
   const handleEditStop = (stop: Stop) => {
     setSelectedStop(stop);
-    setModalVisible(true);
+    setModalVisibleModify(true);
   };
 
   const handleAddStop = () => {
     setSelectedStop(undefined);
-    setModalVisible(true);
+    setModalVisibleModify(true);
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModalModify = () => {
     setSelectedStop(undefined);
-    setModalVisible(false);
+    setModalVisibleModify(false);
   };
 
-  const handleDeleteStop = (stopId: string) => {
-    Alert.alert("Excluir Parada", "Tem certeza que deseja excluir essa parada?", [
-      {
-        text: "Cancelar",
-        style: "cancel",
-      },
-      {
-        text: "Excluir",
-        onPress: async () => {
-          try {
-            await deleteStop(stopId);
-            Toast.show({
-              type: "success",
-              text1: STOP_DELETED_SUCCESS,
-            });
-          } catch (error) {
-            Toast.show({
-              type: "error",
-              text1: STOP_DELETED_ERROR,
-            });
-          }
-        },
-        style: "destructive",
-      },
-    ]);
+  const handleDeleteStop = (stop: Stop) => {
+    setSelectedStop(stop);
+    setModalVisibleDelete(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setSelectedStop(undefined);
+    setModalVisibleDelete(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteStop(selectedStop!.id);
+
+      Toast.show({
+        type: "success",
+        text1: STOP_DELETED_SUCCESS,
+      });
+
+      handleCloseDeleteModal();
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: STOP_DELETED_ERROR,
+      });
+    }
   };
 
   const getBusName = (busId: string) => {
@@ -119,7 +122,7 @@ export default function StopsScreen() {
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <IconButton icon="pencil" size={22} onPress={() => handleEditStop(stop)} style={{ marginRight: 4 }} />
-          <IconButton icon="delete" size={22} onPress={() => handleDeleteStop(stop.id)} />
+          <IconButton icon="delete" size={22} onPress={() => handleDeleteStop(stop)} />
         </View>
       )}
     />
@@ -144,14 +147,32 @@ export default function StopsScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <Portal>
-        <Dialog visible={modalVisible} onDismiss={handleCloseModal}>
-          <Dialog.Title>{selectedStop?.id ? "Editar Parada" : "Nova Parada"}</Dialog.Title>
-          <Dialog.Content>
-            <StopForm stop={selectedStop} onCloseForm={handleCloseModal} />
-          </Dialog.Content>
-        </Dialog>
-      </Portal>
+      <CustomDialog
+        visible={modalVisibleModify}
+        onDismiss={handleCloseModalModify}
+        title={selectedStop?.id ? "Editar Parada" : "Nova Parada"}
+        content={<StopForm stop={selectedStop} onCloseForm={handleCloseModalModify} />}
+        actions={[]}
+      />
+
+      <CustomDialog
+        visible={modalVisibleDelete}
+        onDismiss={handleCloseDeleteModal}
+        title="Excluir Parada"
+        content={<Text>Tem certeza que deseja excluir essa parada?</Text>}
+        actions={[
+          {
+            label: "Cancelar",
+            onPress: handleCloseDeleteModal,
+            mode: "outlined",
+          },
+          {
+            label: "Excluir",
+            onPress: handleConfirmDelete,
+            mode: "contained",
+          },
+        ]}
+      />
 
       <FAB icon="plus" style={styles.fab} onPress={handleAddStop} />
     </ThemedView>
