@@ -1,19 +1,19 @@
+import { useEffect, useState } from "react";
 import { Text } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
-import { useEffect, useRef, useState } from "react";
 import { Loading } from "@/components/Loading";
 import { StopMarker } from "@/components/StopMarker";
 import { BusMarker } from "@/components/BusMarker";
 import { StopInfo } from "@/components/StopInfo";
-import MapView, { AnimatedRegion, Polyline } from "react-native-maps";
+import MapView from "react-native-maps";
 
 import * as Location from "expo-location";
 
-import { BUS_STOP_MARKS_IRECE } from "@/mock/marks.mock";
-
 import { useStops } from "@/hooks/useStops";
 import { useBuses } from "@/hooks/useBuses";
-import { StopBookmark } from "@/types/bookmark";
+import { BusInfo } from "@/components/BusInfo";
+
+import { fakeBusStartRoute } from "@/utils/fakeBus";
 
 export default function UserHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -27,58 +27,14 @@ export default function UserHomeScreen() {
     stopId: "",
   });
 
-  const [busRoute, setBusRoute] = useState([
-    {
-      latitude: BUS_STOP_MARKS_IRECE[0].latitude,
-      longitude: BUS_STOP_MARKS_IRECE[0].longitude,
-    },
-  ]);
-
-  const [busIndex, setBusIndex] = useState(0);
-
-  const busPosition = useRef(
-    new AnimatedRegion({
-      latitude: BUS_STOP_MARKS_IRECE[0].latitude,
-      longitude: BUS_STOP_MARKS_IRECE[0].longitude,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
-    }),
-  ).current;
+  const [busInfo, setBusInfo] = useState({
+    open: false,
+    busId: "",
+  });
 
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      const nextIndex = busIndex < BUS_STOP_MARKS_IRECE.length - 1 ? busIndex + 1 : 0;
-
-      const nextCoord = {
-        latitude: BUS_STOP_MARKS_IRECE[nextIndex].latitude,
-        longitude: BUS_STOP_MARKS_IRECE[nextIndex].longitude,
-      };
-
-      busPosition
-        .timing({
-          latitude: nextCoord.latitude,
-          longitude: nextCoord.longitude,
-          duration: 2000,
-          toValue: 0,
-          useNativeDriver: false,
-          latitudeDelta: 0,
-          longitudeDelta: 0,
-        })
-        .start();
-
-      const isLastIndex = busIndex === BUS_STOP_MARKS_IRECE.length - 1;
-
-      if (isLastIndex) {
-        setBusRoute([nextCoord]);
-      } else {
-        setBusRoute((prevRoute) => [...prevRoute, nextCoord]);
-      }
-
-      setBusIndex(nextIndex);
-    }, 2000);
-
-    return () => clearInterval(intervalId);
-  }, [busIndex, busPosition]);
+    fakeBusStartRoute("iCIybEHYs0kkJcpy5SF5", false);
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -115,12 +71,20 @@ export default function UserHomeScreen() {
 
   if (!location || loadingStops || loadingBuses) return <Loading />;
 
-  const onPresStopMarker = (stop: StopBookmark) => {
-    setStopInfo({ open: true, stopId: stop.stopId });
+  const onPresStopMarker = (stopId: string) => {
+    setStopInfo({ open: true, stopId });
   };
 
   const onDismissStopInfo = () => {
     setStopInfo({ open: false, stopId: "" });
+  };
+
+  const onPresBusMarker = (busId: string) => {
+    setBusInfo({ open: true, busId });
+  };
+
+  const onDismissBusInfo = () => {
+    setBusInfo({ open: false, busId: "" });
   };
 
   return (
@@ -141,7 +105,7 @@ export default function UserHomeScreen() {
         {stops.map((mark, index) => (
           <StopMarker
             key={index}
-            onPress={() => onPresStopMarker({ stopId: mark.id })}
+            onPress={() => onPresStopMarker(mark.id)}
             coordinate={{
               latitude: mark.latitude,
               longitude: mark.longitude,
@@ -150,18 +114,22 @@ export default function UserHomeScreen() {
           />
         ))}
 
-        <BusMarker
-          title="Posição do ônibus"
-          coordinate={{
-            latitude: busPosition.latitude,
-            longitude: busPosition.longitude,
-          }}
-        />
-
-        <Polyline coordinates={busRoute} strokeColor="#00F" strokeWidth={3} />
+        {buses.map(({ id, name, position }, index) => (
+          <BusMarker
+            key={index}
+            title={name}
+            onPress={() => onPresBusMarker(id)}
+            coordinate={{
+              latitude: position?.latitude || 0,
+              longitude: position?.longitude || 0,
+            }}
+          />
+        ))}
       </MapView>
 
       <StopInfo open={stopInfo.open} stopId={stopInfo.stopId} onDismiss={onDismissStopInfo} />
+
+      <BusInfo open={busInfo.open} busId={busInfo.busId} onDismiss={onDismissBusInfo} />
     </ThemedView>
   );
 }

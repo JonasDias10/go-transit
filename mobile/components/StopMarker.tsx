@@ -1,9 +1,14 @@
 import { MapMarkerProps, Marker } from "react-native-maps";
 import { Image, StyleSheet, View } from "react-native";
+import { Text } from "react-native-paper";
 
-export function StopMarker(props: MapMarkerProps) {
+export function StopMarker({ title, ...other }: MapMarkerProps) {
   return (
-    <Marker {...props}>
+    <Marker {...other}>
+      <View style={styles.textContainer}>
+        <Text style={styles.markerText}>{title}</Text>
+      </View>
+
       <View style={styles.markerContainer}>
         <Image source={require("../assets/images/bus-station.png")} style={styles.markerImage} />
       </View>
@@ -21,5 +26,15 @@ const styles = StyleSheet.create({
     height: 30,
     padding: 5,
     resizeMode: "contain",
+  },
+  textContainer: {
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  markerText: {
+    fontSize: 12,
+    fontWeight: "semibold",
+    color: "#000",
+    textAlign: "center",
   },
 });

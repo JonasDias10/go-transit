@@ -1,6 +1,7 @@
 import { db } from "@/config/firebase";
 import { Bus } from "@/types/bus";
-import { arrayRemove, arrayUnion, collection, doc, getDocs, runTransaction } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, doc, getDocs, runTransaction, setDoc } from "firebase/firestore";
+import { LatLng } from "react-native-maps";
 
 const COLLECTION_NAME_BUSES = "buses";
 const COLLECTION_NAME_STOPS = "stops";
@@ -89,4 +90,10 @@ export const getAllBuses = async (): Promise<Bus[]> => {
   const querySnapshot = await getDocs(collectionRef);
 
   return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Bus) || [];
+};
+
+export const moveBus = async (busId: string, position: LatLng): Promise<void> => {
+  const collectionRef = collection(db, COLLECTION_NAME_BUSES);
+
+  await setDoc(doc(collectionRef, busId), { position }, { merge: true });
 };

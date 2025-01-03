@@ -27,16 +27,16 @@ export const addStopBookmark = async (userId: string, stopId: string): Promise<v
   await setDoc(docRef, { stopBookmarks }, { merge: true });
 };
 
-export const addBusBookmark = async (userId: string, data: BusBookmark): Promise<void> => {
+export const addBusBookmark = async (userId: string, busId: string): Promise<void> => {
   const currData = await getBookmarks(userId);
   const docRef = doc(db, COLLECTION_NAME, userId);
 
   const busBookmarks: BusBookmark[] = currData?.busBookmarks || [];
 
-  const alreadyExists = busBookmarks.some((bookmark) => bookmark.busId === data.busId);
+  const alreadyExists = busBookmarks.some((bookmark) => bookmark.busId === busId);
 
   if (!alreadyExists) {
-    busBookmarks.push(data);
+    busBookmarks.push({ busId });
   }
 
   await setDoc(docRef, { busBookmarks }, { merge: true });
