@@ -11,7 +11,6 @@ import * as Location from "expo-location";
 
 import { useStops } from "@/hooks/useStops";
 import { StopBookmark } from "@/types/bookmark";
-import { set } from "react-hook-form";
 
 export default function AdminHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -105,10 +104,10 @@ export default function AdminHomeScreen() {
             key={index}
             onPress={() => onPresStopMarker({ stopId: mark.id })}
             coordinate={{
-              latitude: mark.latitude,
-              longitude: mark.longitude,
+              latitude: mark?.latitude || 0,
+              longitude: mark?.longitude || 0,
             }}
-            title={mark.title}
+            title={mark.name}
           />
         ))}
       </MapView>

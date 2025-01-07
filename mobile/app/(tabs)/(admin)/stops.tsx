@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { Searchbar, List, IconButton, FAB, Text } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
@@ -11,88 +11,52 @@ import { useLocalSearchParams } from "expo-router";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
 import { StopForm } from "@/components/StopForm";
 import { CustomDialog } from "@/components/CustomDialog";
+import { useModalManager } from "@/hooks/useModalManager";
 
 import Toast from "react-native-toast-message";
 
 export default function StopsScreen() {
+  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
+    useModalManager<Stop>();
+
   const { lat, lng } = useLocalSearchParams();
 
   const { stops, loading: loadingStops } = useStops();
   const { buses, loading: loadingBuses } = useBuses();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredStops, setFilteredStops] = useState<Stop[]>([]);
-  const [modalVisibleModify, setModalVisibleModify] = useState(false);
-  const [modalVisibleDelete, setModalVisibleDelete] = useState(false);
-  const [selectedStop, setSelectedStop] = useState<Stop | undefined>(undefined);
 
   useEffect(() => {
     if (lat && lng) {
       const latitude = Number(lat);
       const longitude = Number(lng);
 
-      setSelectedStop({
+      openModal({
         id: "",
-        title: "",
+        name: "",
         latitude,
         longitude,
-        buses: [],
+        routes: [],
       });
-
-      setModalVisibleModify(true);
     }
   }, [lat, lng]);
 
-  useEffect(() => {
-    setFilteredStops(stops);
-  }, [stops]);
+  const filteredStops = useMemo(() => {
+    if (!searchQuery) return stops;
 
-  const onSearchQueryChange = (query: string) => {
-    setSearchQuery(query);
-
-    if (!query) {
-      return setFilteredStops(stops);
-    }
-
-    const filtered = stops.filter((stop) => stop.title.toLowerCase().includes(query.toLowerCase()));
-    setFilteredStops(filtered);
-  };
-
-  const handleEditStop = (stop: Stop) => {
-    setSelectedStop(stop);
-    setModalVisibleModify(true);
-  };
-
-  const handleAddStop = () => {
-    setSelectedStop(undefined);
-    setModalVisibleModify(true);
-  };
-
-  const handleCloseModalModify = () => {
-    setSelectedStop(undefined);
-    setModalVisibleModify(false);
-  };
-
-  const handleDeleteStop = (stop: Stop) => {
-    setSelectedStop(stop);
-    setModalVisibleDelete(true);
-  };
-
-  const handleCloseDeleteModal = () => {
-    setSelectedStop(undefined);
-    setModalVisibleDelete(false);
-  };
+    return stops.filter((stop) => stop.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [stops, searchQuery]);
 
   const handleConfirmDelete = async () => {
     try {
-      await deleteStop(selectedStop!.id);
+      await deleteStop(activeData!.id);
 
       Toast.show({
         type: "success",
         text1: STOP_DELETED_SUCCESS,
       });
 
-      handleCloseDeleteModal();
+      closeDeleteModal();
     } catch (error) {
       Toast.show({
         type: "error",
@@ -116,13 +80,13 @@ export default function StopsScreen() {
         flexDirection: "row",
         justifyContent: "space-between",
       }}
-      title={stop.title}
-      description={`Ônibus: ${stop.buses.map((bus) => getBusName(bus.id)).join(", ")}`}
+      title={stop?.name}
+      description={`Ônibus: ${stop?.routes?.map(({ buses }) => buses?.map(({ id }) => getBusName(id))).join(" | ")}`}
       left={(props) => <List.Icon {...props} icon="map-marker" />}
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <IconButton icon="pencil" size={22} onPress={() => handleEditStop(stop)} style={{ marginRight: 4 }} />
-          <IconButton icon="delete" size={22} onPress={() => handleDeleteStop(stop)} />
+          <IconButton icon="pencil" size={22} onPress={() => openModal(stop)} style={{ marginRight: 4 }} />
+          <IconButton icon="delete" size={22} onPress={() => openDeleteModal(stop)} />
         </View>
       )}
     />
@@ -134,7 +98,7 @@ export default function StopsScreen() {
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
       <Searchbar
         placeholder="Pesquisar paradas"
-        onChangeText={onSearchQueryChange}
+        onChangeText={setSearchQuery}
         value={searchQuery}
         style={{ marginBottom: 10, borderRadius: 8 }}
       />
@@ -148,22 +112,22 @@ export default function StopsScreen() {
       />
 
       <CustomDialog
-        visible={modalVisibleModify}
-        onDismiss={handleCloseModalModify}
-        title={selectedStop?.id ? "Editar Parada" : "Nova Parada"}
-        content={<StopForm stop={selectedStop} onCloseForm={handleCloseModalModify} />}
+        visible={isModalOpen}
+        onDismiss={closeModal}
+        title={activeData?.id ? "Editar Parada" : "Nova Parada"}
+        content={<StopForm stop={activeData} onCloseForm={closeModal} />}
         actions={[]}
       />
 
       <CustomDialog
-        visible={modalVisibleDelete}
-        onDismiss={handleCloseDeleteModal}
+        visible={isDeleteModalOpen}
+        onDismiss={closeDeleteModal}
         title="Excluir Parada"
         content={<Text>Tem certeza que deseja excluir essa parada?</Text>}
         actions={[
           {
             label: "Cancelar",
-            onPress: handleCloseDeleteModal,
+            onPress: closeDeleteModal,
             mode: "outlined",
           },
           {
@@ -174,7 +138,7 @@ export default function StopsScreen() {
         ]}
       />
 
-      <FAB icon="plus" style={styles.fab} onPress={handleAddStop} />
+      <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
     </ThemedView>
   );
 }

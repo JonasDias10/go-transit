@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useState } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Searchbar, List, IconButton, Text, FAB } from "react-native-paper";
+import { ThemedView } from "@/components/ThemedView";
+import { Loading } from "@/components/Loading";
+import { CustomDialog } from "@/components/CustomDialog";
+import { useModalManager } from "@/hooks/useModalManager";
+import { Route } from "@/types/route";
+import { RouteForm } from "@/components/RouteForm";
+import { deleteRoute } from "@/services/routeService";
+import { ROUTE_DELETED_ERROR, ROUTE_DELETED_SUCCESS } from "@/utils/messages";
+import { useRoutes } from "@/hooks/useRoutes";
+
+import Toast from "react-native-toast-message";
+
+export default function RoutesScreen() {
+  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
+    useModalManager<Route>();
+
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const { routes, loading: loadingRoutes } = useRoutes();
+
+  const filteredRoutes = useMemo(() => {
+    if (!searchQuery) return routes;
+
+    return routes.filter((route) => route.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [searchQuery, routes]);
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteRoute(activeData!.id);
+
+      Toast.show({
+        type: "success",
+        text1: ROUTE_DELETED_SUCCESS,
+      });
+
+      closeModal();
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: ROUTE_DELETED_ERROR,
+      });
+    }
+  };
+
+  const renderItem = (route: Route) => (
+    <List.Item
+      style={{
+        borderColor: "#E0E0E0",
+        borderWidth: 1,
+        marginBottom: 5,
+        borderRadius: 10,
+        flexDirection: "row",
+        justifyContent: "space-between",
+      }}
+      title={route.name}
+      left={(props) => <List.Icon {...props} icon="bus" />}
+      right={() => (
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <IconButton icon="pencil" size={22} onPress={() => openModal(route)} style={{ marginRight: 4 }} />
+          <IconButton icon="delete" size={22} onPress={() => openDeleteModal(route)} />
+        </View>
+      )}
+    />
+  );
+
+  if (loadingRoutes) return <Loading />;
+
+  return (
+    <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
+      <Searchbar
+        placeholder="Pesquisar rotas"
+        onChangeText={setSearchQuery}
+        value={searchQuery}
+        style={{ marginBottom: 10, borderRadius: 8 }}
+      />
+
+      <FlatList
+        data={filteredRoutes}
+        renderItem={({ item }) => renderItem(item)}
+        keyExtractor={(item) => item.id}
+        onEndReached={() => {}}
+        onEndReachedThreshold={0.1}
+      />
+
+      <CustomDialog
+        visible={isModalOpen}
+        onDismiss={closeModal}
+        title={activeData ? "Editar Rota" : "Nova Rota"}
+        content={<RouteForm route={activeData} onCloseForm={closeModal} />}
+        actions={[]}
+      />
+
+      <CustomDialog
+        visible={isDeleteModalOpen}
+        onDismiss={closeDeleteModal}
+        title="Excluir Rota"
+        content={<Text>Tem certeza que deseja excluir essa rota?</Text>}
+        actions={[
+          {
+            label: "Cancelar",
+            onPress: closeDeleteModal,
+            mode: "outlined",
+          },
+          {
+            label: "Excluir",
+            onPress: handleConfirmDelete,
+            mode: "contained",
+          },
+        ]}
+      />
+
+      <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fab: {
+    position: "absolute",
+    margin: 16,
+    right: 0,
+    bottom: 0,
+  },
+});

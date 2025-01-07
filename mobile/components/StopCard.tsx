@@ -8,14 +8,14 @@ type Props = {
 };
 
 export function StopCard({ stop }: Props) {
-  const { title } = stop;
+  const { name } = stop;
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <Ionicons name="location-sharp" size={36} color="black" />
 
-        <Text style={styles.cardTitle}>{title}</Text>
+        <Text style={styles.cardTitle}>{name}</Text>
       </View>
 
       {/* <View style={styles.cardBody}>

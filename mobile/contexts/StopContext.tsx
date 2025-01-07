@@ -4,8 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Stop } from "@/types/stop";
 import { collection, onSnapshot } from "firebase/firestore";
 import { ContextProps } from "./contextTypes";
-
-const COLLECTION_NAME = "stops";
+import { STOPS_COLLECTION_NAME } from "@/services/collections";
 
 type StopContextType = {
   stops: Stop[];
@@ -26,7 +25,7 @@ export const StopProvider: React.FC<ContextProps> = ({ children }) => {
     if (authenticated) {
       setLoading(true);
 
-      const collectionRef = collection(db, COLLECTION_NAME);
+      const collectionRef = collection(db, STOPS_COLLECTION_NAME);
 
       const unsubscribe = onSnapshot(
         collectionRef,

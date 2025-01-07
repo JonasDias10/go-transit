@@ -36,7 +36,7 @@ export function BusInfo({ open, busId, onDismiss }: Props) {
 
     if (!bus) return null;
 
-    const busStops = bus.stops.filter(({ id }) => stopsMap.has(id)).map(({ id }) => stopsMap.get(id) as Stop);
+    const busStops = bus.routes.filter(({ id }) => stopsMap.has(id)).map(({ id }) => stopsMap.get(id) as Stop);
 
     return {
       ...bus,

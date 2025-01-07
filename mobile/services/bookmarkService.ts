@@ -1,11 +1,10 @@
 import { db } from "@/config/firebase";
 import { Bookmark, BusBookmark, StopBookmark } from "@/types/bookmark";
 import { collection, doc, getDoc, setDoc } from "firebase/firestore";
-
-const COLLECTION_NAME = "bookmarks";
+import { BOOKMARKS_COLLECTION_NAME } from "./collections";
 
 const getBookmarks = async (userId: string): Promise<Bookmark | null> => {
-  const collectionRef = collection(db, COLLECTION_NAME);
+  const collectionRef = collection(db, BOOKMARKS_COLLECTION_NAME);
   const docRef = doc(collectionRef, userId);
   const docSnap = await getDoc(docRef);
 
@@ -14,7 +13,7 @@ const getBookmarks = async (userId: string): Promise<Bookmark | null> => {
 
 export const addStopBookmark = async (userId: string, stopId: string): Promise<void> => {
   const currData = await getBookmarks(userId);
-  const docRef = doc(db, COLLECTION_NAME, userId);
+  const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const stopBookmarks: StopBookmark[] = currData?.stopBookmarks || [];
 
@@ -29,7 +28,7 @@ export const addStopBookmark = async (userId: string, stopId: string): Promise<v
 
 export const addBusBookmark = async (userId: string, busId: string): Promise<void> => {
   const currData = await getBookmarks(userId);
-  const docRef = doc(db, COLLECTION_NAME, userId);
+  const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const busBookmarks: BusBookmark[] = currData?.busBookmarks || [];
 
@@ -44,7 +43,7 @@ export const addBusBookmark = async (userId: string, busId: string): Promise<voi
 
 export const removeStopBookmark = async (userId: string, stopId: string): Promise<void> => {
   const currData = await getBookmarks(userId);
-  const docRef = doc(db, COLLECTION_NAME, userId);
+  const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const stopBookmarks = currData?.stopBookmarks || [];
   const newStopBookmarks = stopBookmarks.filter((bookmark) => bookmark.stopId !== stopId);
@@ -54,7 +53,7 @@ export const removeStopBookmark = async (userId: string, stopId: string): Promis
 
 export const removeBusBookmark = async (userId: string, busId: string): Promise<void> => {
   const currData = await getBookmarks(userId);
-  const docRef = doc(db, COLLECTION_NAME, userId);
+  const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const busBookmarks = currData?.busBookmarks || [];
   const newBusBookmarks = busBookmarks.filter((bookmark) => bookmark.busId !== busId);

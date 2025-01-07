@@ -107,10 +107,10 @@ export default function UserHomeScreen() {
             key={index}
             onPress={() => onPresStopMarker(mark.id)}
             coordinate={{
-              latitude: mark.latitude,
-              longitude: mark.longitude,
+              latitude: mark?.latitude || 0,
+              longitude: mark?.longitude || 0,
             }}
-            title={mark.title}
+            title={mark.name}
           />
         ))}
 

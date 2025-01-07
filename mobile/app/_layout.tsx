@@ -14,6 +14,7 @@ import { BusProvider } from "@/contexts/BusContext";
 import { toastConfig } from "@/utils/toastConfig";
 
 import Toast from "react-native-toast-message";
+import { RouteProvider } from "@/contexts/RouteContext";
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -44,13 +45,15 @@ function RootLayoutNav() {
     <PaperProvider theme={theme}>
       <ErrorBoundaryComponent>
         <AuthProvider>
-          <BusProvider>
-            <StopProvider>
-              <BookmarkProvider>
-                <Slot />
-              </BookmarkProvider>
-            </StopProvider>
-          </BusProvider>
+          <RouteProvider>
+            <BusProvider>
+              <StopProvider>
+                <BookmarkProvider>
+                  <Slot />
+                </BookmarkProvider>
+              </StopProvider>
+            </BusProvider>
+          </RouteProvider>
         </AuthProvider>
       </ErrorBoundaryComponent>
 

@@ -4,8 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Bus } from "@/types/bus";
 import { collection, onSnapshot } from "firebase/firestore";
 import { ContextProps } from "./contextTypes";
-
-const COLLECTION_NAME = "buses";
+import { BUSES_COLLECTION_NAME } from "@/services/collections";
 
 type BusContextType = {
   buses: Bus[];
@@ -26,7 +25,7 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
     if (authenticated) {
       setLoading(true);
 
-      const collectionRef = collection(db, COLLECTION_NAME);
+      const collectionRef = collection(db, BUSES_COLLECTION_NAME);
 
       const unsubscribe = onSnapshot(
         collectionRef,

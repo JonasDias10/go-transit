@@ -9,7 +9,7 @@ import { USER_BLOCKED } from "@/utils/messages";
 
 import Toast from "react-native-toast-message";
 
-const adminTabs = ["users", "buses", "stops"];
+const adminTabs = ["(admin)"];
 
 export default function TabsLayout() {
   const { authenticated, loading, isAdmin, isBlocked, signOut } = useAuth();
@@ -91,31 +91,11 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="users"
+        name="(admin)"
         options={{
-          title: "Usuários",
+          title: "Administração",
           headerShown: false,
-          tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "people" : "people-outline"} color={color} />,
-        }}
-      />
-
-      <Tabs.Screen
-        name="stops"
-        options={{
-          title: "Paradas",
-          headerShown: false,
-          tabBarIcon: ({ color, focused }) => (
-            <TabBarIcon name={focused ? "close-circle" : "close-circle-outline"} color={color} />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="buses"
-        options={{
-          title: "Ônibus",
-          headerShown: false,
-          tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "bus" : "bus-outline"} color={color} />,
+          tabBarIcon: ({ color, focused }) => <TabBarIcon name={focused ? "folder" : "folder-outline"} color={color} />,
         }}
       />
 

@@ -36,7 +36,7 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
 
     if (!stop) return null;
 
-    const stopBuses = stop.buses.filter(({ id }) => busesMap.has(id)).map(({ id }) => busesMap.get(id) as Bus);
+    const stopBuses = stop.routes.filter(({ id }) => busesMap.has(id)).map(({ id }) => busesMap.get(id) as Bus);
 
     return {
       ...stop,
@@ -87,7 +87,7 @@ export function StopInfo({ open, stopId, onDismiss }: Props) {
             <View style={styles.header}>
               <View style={styles.headerTitle}>
                 <Ionicons name="location-sharp" size={24} color="black" />
-                <Text variant="titleMedium">{completeStop.title}</Text>
+                <Text variant="titleMedium">{completeStop.name}</Text>
               </View>
 
               <View>

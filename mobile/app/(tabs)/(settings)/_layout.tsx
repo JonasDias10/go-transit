@@ -1,14 +1,11 @@
 import { useTheme } from "@/hooks/useTheme";
+import { commonOptionStyles } from "@/utils/stackOptions";
 import { Stack } from "expo-router";
 
 export default function SettingsLayout() {
   const { theme } = useTheme();
 
-  const optionStyles = {
-    headerStyle: { backgroundColor: theme.colors.background },
-    headerTitleStyle: { color: theme.colors.primary },
-    headerTintColor: theme.colors.primary,
-  };
+  const optionStyles = commonOptionStyles(theme);
 
   return (
     <Stack>

@@ -54,6 +54,7 @@ export default function AccountScreen() {
           marginHorizontal: 10,
           borderColor: theme.colors.primary,
           borderRadius: 10,
+          marginTop: 10,
         }}
       />
 

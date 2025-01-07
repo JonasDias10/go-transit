@@ -10,6 +10,7 @@ import { Loading } from "@/components/Loading";
 import { CustomDialog } from "@/components/CustomDialog";
 import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
 import { UserForm } from "@/components/UserForm";
+import { useModalManager } from "@/hooks/useModalManager";
 
 import Toast from "react-native-toast-message";
 
@@ -19,14 +20,14 @@ const roleLabels: Record<string, string> = {
 };
 
 export default function UsersScreen() {
+  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
+    useModalManager<UserType>();
+
   const { theme } = useTheme();
 
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<UserType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [modalVisibleModify, setModalVisibleModify] = useState(false);
-  const [modalVisibleBlock, setModalVisibleBlock] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<UserType | undefined>(undefined);
 
   useEffect(() => {
     setLoading(true);
@@ -57,32 +58,12 @@ export default function UsersScreen() {
     return users;
   }, [searchQuery, users]);
 
-  const handleEditUser = (user: UserType) => {
-    setSelectedUser(user);
-    setModalVisibleModify(true);
-  };
-
-  const handleCloseModalModify = () => {
-    setSelectedUser(undefined);
-    setModalVisibleModify(false);
-  };
-
-  const handleBlockUser = (user: UserType) => {
-    setSelectedUser(user);
-    setModalVisibleBlock(true);
-  };
-
-  const handleCloseModalBlock = () => {
-    setSelectedUser(undefined);
-    setModalVisibleBlock(false);
-  };
-
   const handleConfirmBlockUser = async () => {
-    if (selectedUser) {
+    if (activeData) {
       try {
-        await blockUser(selectedUser.id);
+        await blockUser(activeData.id);
 
-        setUsers((prev) => prev.map((u) => (u.id === selectedUser.id ? { ...u, blocked: !u.blocked } : u)));
+        setUsers((prev) => prev.map((u) => (u.id === activeData.id ? { ...u, blocked: !u.blocked } : u)));
 
         Toast.show({
           type: "success",
@@ -98,7 +79,7 @@ export default function UsersScreen() {
       }
     }
 
-    handleCloseModalBlock();
+    closeDeleteModal();
   };
 
   const renderItem = (user: UserType) => (
@@ -126,8 +107,8 @@ export default function UsersScreen() {
       left={(props) => <List.Icon {...props} icon="account" />}
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <IconButton icon="pencil" size={22} onPress={() => handleEditUser(user)} style={{ marginRight: 4 }} />
-          <IconButton icon="block-helper" size={22} onPress={() => handleBlockUser(user)} />
+          <IconButton icon="pencil" size={22} onPress={() => openModal(user)} style={{ marginRight: 4 }} />
+          <IconButton icon="block-helper" size={22} onPress={() => openDeleteModal(user)} />
         </View>
       )}
     />
@@ -141,7 +122,7 @@ export default function UsersScreen() {
         placeholder="Pesquisar usuários"
         onChangeText={onSearchQueryChange}
         value={searchQuery}
-        style={{ marginBottom: 10, borderRadius: 8 }}
+        style={{ marginBottom: 10, borderRadius: 8, marginTop: 0 }}
       />
 
       <FlatList
@@ -153,22 +134,22 @@ export default function UsersScreen() {
       />
 
       <CustomDialog
-        visible={modalVisibleModify}
-        onDismiss={handleCloseModalModify}
+        visible={isModalOpen}
+        onDismiss={closeModal}
         title="Modificar Usuário"
-        content={<UserForm user={selectedUser} onCloseForm={handleCloseModalModify} setUsers={setUsers} />}
+        content={<UserForm user={activeData} onCloseForm={closeModal} setUsers={setUsers} />}
         actions={[]}
       />
 
       <CustomDialog
-        visible={modalVisibleBlock}
-        onDismiss={handleCloseModalBlock}
+        visible={isDeleteModalOpen}
+        onDismiss={closeDeleteModal}
         title="Bloquear Usuário"
-        content={<Text>Tem certeza que deseja bloquear o usuário {selectedUser?.name}?</Text>}
+        content={<Text>Tem certeza que deseja bloquear o usuário {activeData?.name}?</Text>}
         actions={[
           {
             label: "Cancelar",
-            onPress: handleCloseModalBlock,
+            onPress: closeDeleteModal,
             mode: "outlined",
           },
           {

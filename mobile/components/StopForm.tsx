@@ -12,13 +12,16 @@ import { STOP_SAVED_SUCCESS, STOP_SAVED_ERROR } from "@/utils/messages";
 import Toast from "react-native-toast-message";
 
 type Inputs = {
-  title: string;
+  name: string;
   latitude: number;
   longitude: number;
 };
 
 const StopSchema = Yup.object().shape({
-  title: Yup.string().max(50, "Máximo de 50 caracteres").min(2, "Mínimo de 2 caracteres").required("Campo obrigatório"),
+  name: Yup.string()
+    .max(100, "Máximo de 100 caracteres")
+    .min(2, "Mínimo de 2 caracteres")
+    .required("Campo obrigatório"),
   latitude: Yup.number()
     .typeError("Apenas números")
     .required("Campo obrigatório")
@@ -46,7 +49,7 @@ export function StopForm({ stop, onCloseForm }: Props) {
   } = useForm<Inputs>({
     resolver: yupResolver(StopSchema),
     defaultValues: {
-      title: stop?.title || "",
+      name: stop?.name || "",
       latitude: stop?.latitude || 0,
       longitude: stop?.longitude || 0,
     },
@@ -54,15 +57,15 @@ export function StopForm({ stop, onCloseForm }: Props) {
   });
 
   const onSubmit = async (data: Inputs) => {
-    const { title, latitude, longitude } = data;
+    const { name, latitude, longitude } = data;
 
     try {
       setLoading(true);
 
       if (stop?.id) {
-        await updateStop(stop.id, { title, latitude, longitude });
+        await updateStop(stop.id, { name, latitude, longitude });
       } else {
-        await addStop({ title, latitude, longitude, buses: [] });
+        await addStop({ name, latitude, longitude });
       }
 
       Toast.show({
@@ -84,7 +87,7 @@ export function StopForm({ stop, onCloseForm }: Props) {
 
   return (
     <View style={{ marginTop: 10 }}>
-      <CustomFormField name="title" control={control} label="Título" error={errors.title?.message} />
+      <CustomFormField name="name" control={control} label="Título" error={errors.name?.message} />
 
       <CustomFormField
         name="latitude"

@@ -1,9 +1,9 @@
-import { Bus } from "./bus";
+import { Route } from "./route";
 
 export type Stop = {
   id: string;
+  name: string;
   latitude: number;
   longitude: number;
-  title: string;
-  buses: Bus[];
+  routes: Route[];
 };
