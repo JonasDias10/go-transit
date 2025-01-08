@@ -112,12 +112,6 @@ export function RouteForm({ route, onCloseForm }: Props) {
     const selectedStops = stops.map((id) => ({ id }) as Stop);
     const selectedBuses = buses.map((id) => ({ id }) as Bus);
 
-    console.log({
-      name,
-      stops: selectedStops,
-      buses: selectedBuses,
-    });
-
     try {
       setLoading(true);
 

@@ -15,6 +15,7 @@ export default function AppSettingsScreen() {
           justifyContent: "space-between",
           alignItems: "center",
           paddingHorizontal: 20,
+          paddingVertical: 10,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

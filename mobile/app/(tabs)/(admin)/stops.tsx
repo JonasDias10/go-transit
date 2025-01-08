@@ -5,13 +5,13 @@ import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
 import { useStops } from "@/hooks/useStops";
 import { Stop } from "@/types/stop";
-import { useBuses } from "@/hooks/useBuses";
 import { deleteStop } from "@/services/stopService";
 import { useLocalSearchParams } from "expo-router";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
 import { StopForm } from "@/components/StopForm";
 import { CustomDialog } from "@/components/CustomDialog";
 import { useModalManager } from "@/hooks/useModalManager";
+import { useRoutes } from "@/hooks/useRoutes";
 
 import Toast from "react-native-toast-message";
 
@@ -22,7 +22,7 @@ export default function StopsScreen() {
   const { lat, lng } = useLocalSearchParams();
 
   const { stops, loading: loadingStops } = useStops();
-  const { buses, loading: loadingBuses } = useBuses();
+  const { routes, loading: loadingRoutes } = useRoutes();
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -65,9 +65,9 @@ export default function StopsScreen() {
     }
   };
 
-  const getBusName = (busId: string) => {
-    const bus = buses.find((bus) => bus.id === busId);
-    return bus ? bus.name : "";
+  const getRouteName = (busId: string) => {
+    const route = routes.find(({ id }) => id === busId);
+    return route ? route.name : "";
   };
 
   const renderItem = (stop: Stop) => (
@@ -81,7 +81,7 @@ export default function StopsScreen() {
         justifyContent: "space-between",
       }}
       title={stop?.name}
-      description={`Ônibus: ${stop?.routes?.map(({ buses }) => buses?.map(({ id }) => getBusName(id))).join(" | ")}`}
+      description={`Rotas: ${stop?.routes?.map(({ id }) => getRouteName(id)).join(" | ")}`}
       left={(props) => <List.Icon {...props} icon="map-marker" />}
       right={() => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -92,7 +92,7 @@ export default function StopsScreen() {
     />
   );
 
-  if (loadingStops || loadingBuses) return <Loading />;
+  if (loadingStops || loadingRoutes) return <Loading />;
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>

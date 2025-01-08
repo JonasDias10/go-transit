@@ -36,7 +36,7 @@ export default function RoutesScreen() {
         text1: ROUTE_DELETED_SUCCESS,
       });
 
-      closeModal();
+      closeDeleteModal();
     } catch (error) {
       Toast.show({
         type: "error",

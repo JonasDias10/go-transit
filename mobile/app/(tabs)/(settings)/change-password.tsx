@@ -92,7 +92,7 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <ThemedView style={{ flex: 1, paddingHorizontal: 20 }}>
+    <ThemedView style={{ flex: 1, paddingHorizontal: 20, paddingTop: 10 }}>
       <View>
         <CustomFormField
           control={control}

@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Text } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
 import { StopMarker } from "@/components/StopMarker";
 import { BusMarker } from "@/components/BusMarker";
 import { StopInfo } from "@/components/StopInfo";
-import MapView from "react-native-maps";
-
-import * as Location from "expo-location";
-
 import { useStops } from "@/hooks/useStops";
 import { useBuses } from "@/hooks/useBuses";
 import { BusInfo } from "@/components/BusInfo";
+import { Stop } from "@/types/stop";
+import * as Location from "expo-location";
+import MapView from "react-native-maps";
 
 import { fakeBusStartRoute } from "@/utils/fakeBus";
 
@@ -22,9 +21,13 @@ export default function UserHomeScreen() {
   const { buses, loading: loadingBuses } = useBuses();
   const { stops, loading: loadingStops } = useStops();
 
+  const filteredBuses = useMemo(() => {
+    return buses.filter((bus) => bus.onRoute);
+  }, [buses]);
+
   const [stopInfo, setStopInfo] = useState({
     open: false,
-    stopId: "",
+    stop: {} as Stop | null,
   });
 
   const [busInfo, setBusInfo] = useState({
@@ -71,12 +74,12 @@ export default function UserHomeScreen() {
 
   if (!location || loadingStops || loadingBuses) return <Loading />;
 
-  const onPresStopMarker = (stopId: string) => {
-    setStopInfo({ open: true, stopId });
+  const onPresStopMarker = (stop: Stop) => {
+    setStopInfo({ open: true, stop });
   };
 
   const onDismissStopInfo = () => {
-    setStopInfo({ open: false, stopId: "" });
+    setStopInfo({ open: false, stop: null });
   };
 
   const onPresBusMarker = (busId: string) => {
@@ -105,7 +108,7 @@ export default function UserHomeScreen() {
         {stops.map((mark, index) => (
           <StopMarker
             key={index}
-            onPress={() => onPresStopMarker(mark.id)}
+            onPress={() => onPresStopMarker(mark)}
             coordinate={{
               latitude: mark?.latitude || 0,
               longitude: mark?.longitude || 0,
@@ -114,7 +117,7 @@ export default function UserHomeScreen() {
           />
         ))}
 
-        {buses.map(({ id, name, position }, index) => (
+        {filteredBuses.map(({ id, name, position }, index) => (
           <BusMarker
             key={index}
             title={name}
@@ -127,7 +130,7 @@ export default function UserHomeScreen() {
         ))}
       </MapView>
 
-      <StopInfo open={stopInfo.open} stopId={stopInfo.stopId} onDismiss={onDismissStopInfo} />
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 
       <BusInfo open={busInfo.open} busId={busInfo.busId} onDismiss={onDismissBusInfo} />
     </ThemedView>

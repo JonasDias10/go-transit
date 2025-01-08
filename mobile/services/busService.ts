@@ -59,5 +59,5 @@ export const getAllBuses = async (): Promise<Bus[]> => {
 export const moveBus = async (busId: string, position: LatLng): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
 
-  await setDoc(doc(collectionRef, busId), { position }, { merge: true });
+  await setDoc(doc(collectionRef, busId), { position, onRoute: true }, { merge: true });
 };

@@ -21,7 +21,7 @@ export default function BookmarksScreen() {
           {stopBookmarks.map((stop) => (
             <List.Item
               key={stop.id}
-              title={stop.title}
+              title={stop.name}
               right={(props) => (
                 <IconButton {...props} icon="delete" onPress={() => removeStopBookmark(user!.uid, stop.id)} />
               )}

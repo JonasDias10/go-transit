@@ -6,63 +6,66 @@ import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { useMemo } from "react";
-import { useStops } from "@/hooks/useStops";
 import { useBuses } from "@/hooks/useBuses";
-import { Bus } from "@/types/bus";
 import { BusCard } from "./BusCard";
 import { Ionicons } from "@expo/vector-icons";
+import { Stop } from "@/types/stop";
+import { useRoutes } from "@/hooks/useRoutes";
+import { completedStop } from "@/utils/completedStop";
 
 import Toast from "react-native-toast-message";
 
 type Props = {
   open: boolean;
-  stopId: string;
+  stop: Stop | null;
   onDismiss: () => void;
 };
 
-export function StopInfo({ open, stopId, onDismiss }: Props) {
+export function StopInfo({ open, stop, onDismiss }: Props) {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const { stops, loading: loadingStops } = useStops();
+
   const { buses, loading: loadingBuses } = useBuses();
+  const { routes, loading: loadingRoutes } = useRoutes();
+
   const { bookmarks } = useBookmarks();
 
   const busesMap = useMemo(() => {
-    return new Map(buses.map((bus) => [bus.id, bus]));
+    return new Map(buses.map((bus) => [bus?.id, bus]));
   }, [buses]);
 
-  const completeStop = useMemo(() => {
-    const stop = stops.find((stop) => stop.id === stopId);
+  const routesMap = useMemo(() => {
+    return new Map(routes.map((route) => [route.id, route]));
+  }, [routes]);
 
+  const completeStop = useMemo(() => {
     if (!stop) return null;
 
-    const stopBuses = stop.routes.filter(({ id }) => busesMap.has(id)).map(({ id }) => busesMap.get(id) as Bus);
-
-    return {
-      ...stop,
-      buses: stopBuses,
-    };
-  }, [stops, busesMap, stopId]);
+    return completedStop(stop, routesMap, busesMap);
+  }, [stop, busesMap, routesMap]);
 
   const favorite = useMemo(() => {
+    if (!completeStop) return false;
     const stopsIds = new Set(bookmarks.stops.map((s) => s.id));
-    return stopsIds.has(stopId);
-  }, [bookmarks.stops, stopId]);
+    return stopsIds.has(completeStop.id);
+  }, [bookmarks.stops, stop?.id]);
 
   const handleFavorite = async () => {
+    if (!completeStop) return;
+
     if (favorite) {
-      await removeStopBookmark(user!.uid, stopId).then(() =>
+      await removeStopBookmark(user!.uid, completeStop.id).then(() =>
         Toast.show({ type: "success", text1: "Removido dos favoritos!" }),
       );
       return;
     }
 
-    await addStopBookmark(user!.uid, stopId).then(() =>
+    await addStopBookmark(user!.uid, completeStop.id).then(() =>
       Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }),
     );
   };
 
-  if (loadingStops || loadingBuses || !completeStop) {
+  if (loadingBuses || loadingRoutes || !completeStop) {
     return (
       <Portal>
         <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>

@@ -10,7 +10,7 @@ import MapView, { LongPressEvent } from "react-native-maps";
 import * as Location from "expo-location";
 
 import { useStops } from "@/hooks/useStops";
-import { StopBookmark } from "@/types/bookmark";
+import { Stop } from "@/types/stop";
 
 export default function AdminHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -22,7 +22,7 @@ export default function AdminHomeScreen() {
 
   const [stopInfo, setStopInfo] = useState({
     open: false,
-    stopId: "",
+    stop: {} as Stop | null,
   });
 
   useEffect(() => {
@@ -60,12 +60,12 @@ export default function AdminHomeScreen() {
 
   if (!location || loadingStops) return <Loading />;
 
-  const onPresStopMarker = (stop: StopBookmark) => {
-    setStopInfo({ open: true, stopId: stop.stopId });
+  const onPresStopMarker = (stop: Stop) => {
+    setStopInfo({ open: true, stop });
   };
 
   const onDismissStopInfo = () => {
-    setStopInfo({ open: false, stopId: "" });
+    setStopInfo({ open: false, stop: null });
   };
 
   const onMapPress = (event: LongPressEvent) => {
@@ -102,7 +102,7 @@ export default function AdminHomeScreen() {
         {stops.map((mark, index) => (
           <StopMarker
             key={index}
-            onPress={() => onPresStopMarker({ stopId: mark.id })}
+            onPress={() => onPresStopMarker(mark)}
             coordinate={{
               latitude: mark?.latitude || 0,
               longitude: mark?.longitude || 0,
@@ -112,7 +112,7 @@ export default function AdminHomeScreen() {
         ))}
       </MapView>
 
-      <StopInfo open={stopInfo.open} stopId={stopInfo.stopId} onDismiss={onDismissStopInfo} />
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 
       {pressStart && (
         <ProgressBar indeterminate color="blue" style={{ position: "absolute", bottom: 10, left: 10, right: 10 }} />
