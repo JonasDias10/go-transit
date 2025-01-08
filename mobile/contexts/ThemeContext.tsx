@@ -1,6 +1,6 @@
-import { createContext, useState, useEffect } from "react";
-import { MD3DarkTheme, MD3Theme, MD3LightTheme } from "react-native-paper";
-import { setAsyncStorage, getAsyncStorage } from "@/services/localStorageService";
+import { getAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
+import { createContext, useEffect, useState } from "react";
+import { MD3DarkTheme, MD3LightTheme, MD3Theme } from "react-native-paper";
 import { ContextProps } from "./contextTypes";
 
 const THEME_KEY = "theme";

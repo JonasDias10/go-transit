@@ -1,5 +1,5 @@
-import { Text } from "react-native-paper";
 import { ThemedView } from "@/components/ThemedView";
+import { Text } from "react-native-paper";
 
 export default function DriverHomeScreen() {
   return (

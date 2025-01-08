@@ -1,5 +1,5 @@
-import { MapMarkerProps, MarkerAnimated } from "react-native-maps";
 import { Image, StyleSheet, View } from "react-native";
+import { MapMarkerProps, MarkerAnimated } from "react-native-maps";
 
 export function BusMarker(props: MapMarkerProps) {
   return (

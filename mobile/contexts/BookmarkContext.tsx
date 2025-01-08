@@ -1,13 +1,13 @@
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
+import { useBuses } from "@/hooks/useBuses";
+import { useStops } from "@/hooks/useStops";
 import { Bookmark } from "@/types/bookmark";
+import { Bus } from "@/types/bus";
+import { Stop } from "@/types/stop";
 import { doc, onSnapshot } from "firebase/firestore";
 import { createContext, useEffect, useMemo, useState } from "react";
 import { ContextProps } from "./contextTypes";
-import { useBuses } from "@/hooks/useBuses";
-import { useStops } from "@/hooks/useStops";
-import { Bus } from "@/types/bus";
-import { Stop } from "@/types/stop";
 
 const COLLECTION_NAME = "bookmarks";
 

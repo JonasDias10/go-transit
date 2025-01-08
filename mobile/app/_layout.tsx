@@ -1,20 +1,20 @@
-import { useEffect } from "react";
-import { Slot } from "expo-router";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { PaperProvider } from "react-native-paper";
-import { ThemeProvider } from "@/contexts/ThemeContext";
-import { useFonts } from "expo-font";
-import { hideAsync as SplashScreen } from "expo-splash-screen";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { useTheme } from "@/hooks/useTheme";
 import { ErrorBoundaryComponent } from "@/components/ErrorComponent";
+import { AuthProvider } from "@/contexts/AuthContext";
 import { BookmarkProvider } from "@/contexts/BookmarkContext";
-import { StopProvider } from "@/contexts/StopContext";
 import { BusProvider } from "@/contexts/BusContext";
+import { StopProvider } from "@/contexts/StopContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { useTheme } from "@/hooks/useTheme";
 import { toastConfig } from "@/utils/toastConfig";
+import { useFonts } from "expo-font";
+import { Slot } from "expo-router";
+import { hideAsync as SplashScreen } from "expo-splash-screen";
+import { useEffect } from "react";
+import { PaperProvider } from "react-native-paper";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import Toast from "react-native-toast-message";
 import { RouteProvider } from "@/contexts/RouteContext";
+import Toast from "react-native-toast-message";
 
 export default function RootLayout() {
   const [loaded] = useFonts({

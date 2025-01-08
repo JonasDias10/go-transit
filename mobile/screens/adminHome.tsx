@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { ProgressBar, Text } from "react-native-paper";
-import { ThemedView } from "@/components/ThemedView";
 import { Loading } from "@/components/Loading";
-import { router } from "expo-router";
-import { StopMarker } from "@/components/StopMarker";
 import { StopInfo } from "@/components/StopInfo";
+import { StopMarker } from "@/components/StopMarker";
+import { ThemedView } from "@/components/ThemedView";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import MapView, { LongPressEvent } from "react-native-maps";
+import { ProgressBar, Text } from "react-native-paper";
 
 import * as Location from "expo-location";
 

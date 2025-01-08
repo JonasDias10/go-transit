@@ -1,10 +1,10 @@
-import { createContext, useEffect, useMemo, useState } from "react";
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
+import { BUSES_COLLECTION_NAME } from "@/services/collections";
 import { Bus } from "@/types/bus";
 import { collection, onSnapshot } from "firebase/firestore";
+import { createContext, useEffect, useMemo, useState } from "react";
 import { ContextProps } from "./contextTypes";
-import { BUSES_COLLECTION_NAME } from "@/services/collections";
 
 type BusContextType = {
   buses: Bus[];

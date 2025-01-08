@@ -1,15 +1,15 @@
+import { BusForm } from "@/components/BusForm";
+import { CustomDialog } from "@/components/CustomDialog";
+import { Loading } from "@/components/Loading";
+import { ThemedView } from "@/components/ThemedView";
+import { useBuses } from "@/hooks/useBuses";
+import { useModalManager } from "@/hooks/useModalManager";
+import { deleteBus } from "@/services/busService";
+import { Bus } from "@/types/bus";
+import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
 import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { Searchbar, List, IconButton, Text, FAB } from "react-native-paper";
-import { ThemedView } from "@/components/ThemedView";
-import { Loading } from "@/components/Loading";
-import { useBuses } from "@/hooks/useBuses";
-import { Bus } from "@/types/bus";
-import { deleteBus } from "@/services/busService";
-import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
-import { BusForm } from "@/components/BusForm";
-import { useModalManager } from "@/hooks/useModalManager";
-import { CustomDialog } from "@/components/CustomDialog";
+import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
 
 import Toast from "react-native-toast-message";
 

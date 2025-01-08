@@ -1,13 +1,13 @@
-import { useState } from "react";
-import * as Yup from "yup";
-import { Controller, useForm } from "react-hook-form";
+import { updateUser } from "@/services/userService";
+import { ROLES } from "@/types/roles";
+import { UserType } from "@/types/user";
+import { USER_SAVED_ERROR, USER_SAVED_SUCCESS } from "@/utils/messages";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { Button, SegmentedButtons, Switch, Text } from "react-native-paper";
-import { USER_SAVED_ERROR, USER_SAVED_SUCCESS } from "@/utils/messages";
-import { UserType } from "@/types/user";
-import { ROLES } from "@/types/roles";
-import { updateUser } from "@/services/userService";
+import * as Yup from "yup";
 
 import Toast from "react-native-toast-message";
 

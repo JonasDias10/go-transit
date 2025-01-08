@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, Portal, Button, DialogProps } from "react-native-paper";
+import { Button, Dialog, DialogProps, Portal } from "react-native-paper";
 
 type Action = {
   label: string;

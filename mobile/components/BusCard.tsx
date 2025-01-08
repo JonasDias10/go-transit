@@ -1,7 +1,7 @@
 import { Bus } from "@/types/bus";
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
-import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
   bus: Bus;

@@ -1,10 +1,10 @@
-import { createContext, useEffect, useMemo, useState } from "react";
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
-import { collection, onSnapshot } from "firebase/firestore";
-import { ContextProps } from "./contextTypes";
 import { ROUTES_COLLECTION_NAME } from "@/services/collections";
 import { Route } from "@/types/route";
+import { collection, onSnapshot } from "firebase/firestore";
+import { createContext, useEffect, useMemo, useState } from "react";
+import { ContextProps } from "./contextTypes";
 
 type RouteContextType = {
   routes: Route[];

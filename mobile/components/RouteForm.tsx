@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
-import * as Yup from "yup";
-import { useFieldArray, useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { FlatList, ScrollView, View } from "react-native";
 import { CustomFormField } from "@/components/CustomFormField";
-import { Button, IconButton, ProgressBar, Text, Checkbox, SegmentedButtons, TextInput } from "react-native-paper";
-import { ROUTE_SAVED_SUCCESS, ROUTE_SAVED_ERROR } from "@/utils/messages";
 import { getAllStops } from "@/services/stopService";
 import { Stop } from "@/types/stop";
+import { ROUTE_SAVED_ERROR, ROUTE_SAVED_SUCCESS } from "@/utils/messages";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { FlatList, View } from "react-native";
+import { Button, Checkbox, ProgressBar, SegmentedButtons, Text, TextInput } from "react-native-paper";
+import * as Yup from "yup";
 
-import Toast from "react-native-toast-message";
-import { Route } from "@/types/route";
+import { getAllBuses } from "@/services/busService";
 import { addRoute, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
-import { getAllBuses } from "@/services/busService";
+import { Route } from "@/types/route";
+import Toast from "react-native-toast-message";
 
 type IdType = {
   id: string;

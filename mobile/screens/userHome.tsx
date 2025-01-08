@@ -1,14 +1,16 @@
+import { BusInfo } from "@/components/BusInfo";
+import { BusMarker } from "@/components/BusMarker";
+import { Loading } from "@/components/Loading";
+import { StopInfo } from "@/components/StopInfo";
+import { StopMarker } from "@/components/StopMarker";
+import { ThemedView } from "@/components/ThemedView";
+import { useBuses } from "@/hooks/useBuses";
+import { useStops } from "@/hooks/useStops";
+import { Bus } from "@/types/bus";
+import { Stop } from "@/types/stop";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "react-native-paper";
-import { ThemedView } from "@/components/ThemedView";
-import { Loading } from "@/components/Loading";
-import { StopMarker } from "@/components/StopMarker";
-import { BusMarker } from "@/components/BusMarker";
-import { StopInfo } from "@/components/StopInfo";
-import { useStops } from "@/hooks/useStops";
-import { useBuses } from "@/hooks/useBuses";
-import { BusInfo } from "@/components/BusInfo";
-import { Stop } from "@/types/stop";
+
 import * as Location from "expo-location";
 import MapView from "react-native-maps";
 
@@ -32,7 +34,7 @@ export default function UserHomeScreen() {
 
   const [busInfo, setBusInfo] = useState({
     open: false,
-    busId: "",
+    bus: {} as Bus | null,
   });
 
   useEffect(() => {
@@ -82,12 +84,12 @@ export default function UserHomeScreen() {
     setStopInfo({ open: false, stop: null });
   };
 
-  const onPresBusMarker = (busId: string) => {
-    setBusInfo({ open: true, busId });
+  const onPresBusMarker = (bus: Bus) => {
+    setBusInfo({ open: true, bus });
   };
 
   const onDismissBusInfo = () => {
-    setBusInfo({ open: false, busId: "" });
+    setBusInfo({ open: false, bus: null });
   };
 
   return (
@@ -104,27 +106,29 @@ export default function UserHomeScreen() {
           latitudeDelta: 0.0922,
           longitudeDelta: 0.0421,
         }}
+        onPress={(event) => console.log(event)}
+        onLongPress={(event) => console.log(event)}
       >
-        {stops.map((mark, index) => (
+        {stops.map((stop, index) => (
           <StopMarker
             key={index}
-            onPress={() => onPresStopMarker(mark)}
+            onPress={() => onPresStopMarker(stop)}
             coordinate={{
-              latitude: mark?.latitude || 0,
-              longitude: mark?.longitude || 0,
+              latitude: stop?.latitude || 0,
+              longitude: stop?.longitude || 0,
             }}
-            title={mark.name}
+            title={stop.name}
           />
         ))}
 
-        {filteredBuses.map(({ id, name, position }, index) => (
+        {filteredBuses.map((bus, index) => (
           <BusMarker
             key={index}
-            title={name}
-            onPress={() => onPresBusMarker(id)}
+            title={bus.name}
+            onPress={() => onPresBusMarker(bus)}
             coordinate={{
-              latitude: position?.latitude || 0,
-              longitude: position?.longitude || 0,
+              latitude: bus?.position?.latitude || 0,
+              longitude: bus?.position?.longitude || 0,
             }}
           />
         ))}
@@ -132,7 +136,7 @@ export default function UserHomeScreen() {
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 
-      <BusInfo open={busInfo.open} busId={busInfo.busId} onDismiss={onDismissBusInfo} />
+      <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={onDismissBusInfo} />
     </ThemedView>
   );
 }

@@ -1,6 +1,6 @@
 import { Loading } from "@/components/Loading";
-import { UserHomeScreen, AdminHomeScreen } from "@/screens";
 import { useAuth } from "@/hooks/useAuth";
+import { AdminHomeScreen, UserHomeScreen } from "@/screens";
 
 export default function HomeScreen() {
   const { loading, isAdmin } = useAuth();

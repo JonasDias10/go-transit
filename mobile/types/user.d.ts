@@ -6,6 +6,5 @@ export type UserType = {
   email: string;
   role: Role;
   driverLicense: string;
-  isDriver: boolean;
   blocked: boolean;
 };

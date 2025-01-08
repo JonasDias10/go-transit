@@ -1,68 +1,70 @@
-import { useTheme } from "@/hooks/useTheme";
-import { StyleSheet, View, FlatList } from "react-native";
-import { IconButton, Modal, Portal, Text } from "react-native-paper";
-import { addBusBookmark, removeBusBookmark } from "@/services/bookmarkService";
 import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { useMemo } from "react";
+import { useRoutes } from "@/hooks/useRoutes";
 import { useStops } from "@/hooks/useStops";
-import { useBuses } from "@/hooks/useBuses";
+import { useTheme } from "@/hooks/useTheme";
+import { addBusBookmark, removeBusBookmark } from "@/services/bookmarkService";
+import { Bus } from "@/types/bus";
+import { completedBus } from "@/utils/completeBus";
 import { Ionicons } from "@expo/vector-icons";
+import { useMemo } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { IconButton, Modal, Portal, Text } from "react-native-paper";
+import { StopCard } from "./StopCard";
 
 import Toast from "react-native-toast-message";
-import { Stop } from "@/types/stop";
-import { StopCard } from "./StopCard";
 
 type Props = {
   open: boolean;
-  busId: string;
+  bus: Bus | null;
   onDismiss: () => void;
 };
 
-export function BusInfo({ open, busId, onDismiss }: Props) {
+export function BusInfo({ open, bus, onDismiss }: Props) {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { stops, loading: loadingStops } = useStops();
-  const { buses, loading: loadingBuses } = useBuses();
+  const { routes, loading: loadingRoutes } = useRoutes();
   const { bookmarks } = useBookmarks();
 
   const stopsMap = useMemo(() => {
     return new Map(stops.map((stop) => [stop.id, stop]));
   }, [stops]);
 
-  const completeBus = useMemo(() => {
-    const bus = buses.find((bus) => bus.id === busId);
+  const routesMap = useMemo(() => {
+    return new Map(routes.map((route) => [route.id, route]));
+  }, [routes]);
 
+  const completeBus = useMemo(() => {
     if (!bus) return null;
 
-    const busStops = bus.routes.filter(({ id }) => stopsMap.has(id)).map(({ id }) => stopsMap.get(id) as Stop);
-
-    return {
-      ...bus,
-      stops: busStops,
-    };
-  }, [buses, stopsMap, busId]);
+    return completedBus(bus, routesMap, stopsMap);
+  }, [stopsMap, routesMap, bus]);
 
   const favorite = useMemo(() => {
+    if (!completeBus) return false;
+
     const busesIds = new Set(bookmarks.buses.map((s) => s.id));
-    return busesIds.has(busId);
-  }, [bookmarks.stops, busId]);
+    return busesIds.has(completeBus.id);
+  }, [bookmarks.stops, completeBus]);
 
   const handleFavorite = async () => {
+    if (!completeBus) return;
+
     if (favorite) {
-      await removeBusBookmark(user!.uid, busId).then(() =>
+      await removeBusBookmark(user!.uid, completeBus.id).then(() =>
         Toast.show({ type: "success", text1: "Removido dos favoritos!" }),
       );
       return;
     }
 
-    await addBusBookmark(user!.uid, busId).then(() =>
+    await addBusBookmark(user!.uid, completeBus.id).then(() =>
       Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }),
     );
   };
 
-  if (loadingStops || loadingBuses || !completeBus) {
+  if (loadingStops || loadingRoutes || !completeBus) {
     return (
       <Portal>
         <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>

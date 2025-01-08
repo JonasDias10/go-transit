@@ -1,10 +1,10 @@
-import { createContext, useEffect, useMemo, useState } from "react";
 import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
+import { STOPS_COLLECTION_NAME } from "@/services/collections";
 import { Stop } from "@/types/stop";
 import { collection, onSnapshot } from "firebase/firestore";
+import { createContext, useEffect, useMemo, useState } from "react";
 import { ContextProps } from "./contextTypes";
-import { STOPS_COLLECTION_NAME } from "@/services/collections";
 
 type StopContextType = {
   stops: Stop[];

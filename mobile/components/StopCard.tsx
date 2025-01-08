@@ -1,7 +1,7 @@
+import { Stop } from "@/types/stop";
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
-import { Ionicons } from "@expo/vector-icons";
-import { Stop } from "@/types/stop";
 
 type Props = {
   stop: Stop;

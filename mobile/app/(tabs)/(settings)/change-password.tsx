@@ -1,9 +1,8 @@
-import { useState } from "react";
-import * as Yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { CustomFormField } from "@/components/CustomFormField";
 import { ThemedButton } from "@/components/ThemedButton";
 import { ThemedView } from "@/components/ThemedView";
+import { useAuth } from "@/hooks/useAuth";
+import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import {
   CONFIRM_PASSWORD_REQUIRED,
   NEW_PASSWORD_MUST_BE_DIFFERENT,
@@ -11,13 +10,14 @@ import {
   PASSWORD_REQUIRED,
   PASSWORDS_DO_NOT_MATCH,
 } from "@/utils/messages";
-import { useAuth } from "@/hooks/useAuth";
-import { getAuthErrorMessage } from "@/utils/firebaseErrors";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { router } from "expo-router";
 import { FirebaseError } from "firebase/app";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
+import * as Yup from "yup";
 
 import Toast from "react-native-toast-message";
 

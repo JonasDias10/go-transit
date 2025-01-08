@@ -1,7 +1,7 @@
 import { ThemedView } from "@/components/ThemedView";
+import { router } from "expo-router";
 import { View } from "react-native";
 import { Divider, List } from "react-native-paper";
-import { router } from "expo-router";
 
 type ItemType = {
   title: string;

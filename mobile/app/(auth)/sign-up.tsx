@@ -1,23 +1,22 @@
-import * as Yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { CustomFormField } from "@/components/CustomFormField";
 import { ThemedButton } from "@/components/ThemedButton";
 import { ThemedView } from "@/components/ThemedView";
 import { auth } from "@/config/firebase";
-import {
-  CONFIRM_PASSWORD_REQUIRED,
-  EMAIL_INVALID,
-  PASSWORD_REQUIRED,
-  USERNAME_REQUIRED,
-  PASSWORDS_DO_NOT_MATCH,
-  EMAIL_REQUIRED,
-  PASSWORD_SHORT,
-  CNH_REQUIRED,
-  CNH_INVALID,
-} from "@/utils/messages";
-import { CNH_PATTERN } from "@/utils/validationPatterns";
 import { addUserData } from "@/services/userService";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
+import {
+  CNH_INVALID,
+  CNH_REQUIRED,
+  CONFIRM_PASSWORD_REQUIRED,
+  EMAIL_INVALID,
+  EMAIL_REQUIRED,
+  PASSWORD_REQUIRED,
+  PASSWORD_SHORT,
+  PASSWORDS_DO_NOT_MATCH,
+  USERNAME_REQUIRED,
+} from "@/utils/messages";
+import { CNH_PATTERN } from "@/utils/validationPatterns";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Link, router } from "expo-router";
 import { FirebaseError } from "firebase/app";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -25,6 +24,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 import { Switch, Text } from "react-native-paper";
+import * as Yup from "yup";
 
 import Toast from "react-native-toast-message";
 
@@ -78,7 +78,7 @@ export default function SignUpScreen() {
   });
 
   const onSubmit = async (data: Inputs) => {
-    const { name, email, password, driverLicense, isDriver } = data;
+    const { name, email, password, driverLicense } = data;
 
     try {
       setLoading(true);
@@ -93,11 +93,10 @@ export default function SignUpScreen() {
         });
 
         await addUserData(user.uid, {
-          isDriver,
-          driverLicense: isDriver ? driverLicense! : "",
+          driverLicense: driverLicense || "",
           name,
           email,
-          role: isDriver ? "driver" : "user",
+          role: "user",
         });
       }
 

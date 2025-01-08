@@ -1,11 +1,11 @@
-import { useEffect } from "react";
-import { Redirect, Tabs } from "expo-router";
-import { useAuth } from "@/hooks/useAuth";
 import { Loading } from "@/components/Loading";
 import { TabBarIcon } from "@/components/navigation/TabBarIcon";
-import { BottomNavigation } from "react-native-paper";
-import { CommonActions } from "@react-navigation/native";
+import { useAuth } from "@/hooks/useAuth";
 import { USER_BLOCKED } from "@/utils/messages";
+import { CommonActions } from "@react-navigation/native";
+import { Redirect, Tabs } from "expo-router";
+import { useEffect } from "react";
+import { BottomNavigation } from "react-native-paper";
 
 import Toast from "react-native-toast-message";
 

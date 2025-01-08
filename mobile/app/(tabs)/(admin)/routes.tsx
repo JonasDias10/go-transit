@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
-import { Searchbar, List, IconButton, Text, FAB } from "react-native-paper";
-import { ThemedView } from "@/components/ThemedView";
-import { Loading } from "@/components/Loading";
 import { CustomDialog } from "@/components/CustomDialog";
-import { useModalManager } from "@/hooks/useModalManager";
-import { Route } from "@/types/route";
+import { Loading } from "@/components/Loading";
 import { RouteForm } from "@/components/RouteForm";
-import { deleteRoute } from "@/services/routeService";
-import { ROUTE_DELETED_ERROR, ROUTE_DELETED_SUCCESS } from "@/utils/messages";
+import { ThemedView } from "@/components/ThemedView";
+import { useModalManager } from "@/hooks/useModalManager";
 import { useRoutes } from "@/hooks/useRoutes";
+import { deleteRoute } from "@/services/routeService";
+import { Route } from "@/types/route";
+import { ROUTE_DELETED_ERROR, ROUTE_DELETED_SUCCESS } from "@/utils/messages";
+import { useMemo, useState } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
 
 import Toast from "react-native-toast-message";
 

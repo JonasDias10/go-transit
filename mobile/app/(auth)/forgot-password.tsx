@@ -1,18 +1,18 @@
-import { useState } from "react";
-import * as Yup from "yup";
+import { CustomFormField } from "@/components/CustomFormField";
+import { ThemedButton } from "@/components/ThemedButton";
+import { ThemedView } from "@/components/ThemedView";
+import { auth } from "@/config/firebase";
+import { getAuthErrorMessage } from "@/utils/firebaseErrors";
+import { EMAIL_INVALID, EMAIL_REQUIRED, RESET_PASSWORD_SENT } from "@/utils/messages";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Link, router } from "expo-router";
-import { useForm } from "react-hook-form";
-import { Text } from "react-native-paper";
-import { View } from "react-native";
-import { ThemedButton } from "@/components/ThemedButton";
-import { EMAIL_INVALID, EMAIL_REQUIRED, RESET_PASSWORD_SENT } from "@/utils/messages";
 import { FirebaseError } from "firebase/app";
-import { getAuthErrorMessage } from "@/utils/firebaseErrors";
-import { CustomFormField } from "@/components/CustomFormField";
-import { auth } from "@/config/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
-import { ThemedView } from "@/components/ThemedView";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { View } from "react-native";
+import { Text } from "react-native-paper";
+import * as Yup from "yup";
 
 import Toast from "react-native-toast-message";
 

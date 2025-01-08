@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Controller, Control, RegisterOptions } from "react-hook-form";
-import { TextInput, HelperText } from "react-native-paper";
+import { Control, Controller, RegisterOptions } from "react-hook-form";
 import { View } from "react-native";
+import { HelperText, TextInput } from "react-native-paper";
 
 type CustomFormFieldProps = {
   control: Control<any>;

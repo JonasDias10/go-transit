@@ -7,7 +7,6 @@ import { FirebaseError } from "firebase/app";
 import { updateProfile } from "firebase/auth";
 import { useMemo, useState } from "react";
 import { Avatar, Button, Card, List, TextInput } from "react-native-paper";
-
 import Toast from "react-native-toast-message";
 
 export default function AccountScreen() {

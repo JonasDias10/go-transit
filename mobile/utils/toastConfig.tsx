@@ -1,6 +1,5 @@
-import { Text } from "react-native-paper";
-import { ErrorToast, ToastProps, SuccessToast, BaseToast } from "react-native-toast-message";
 import { Ionicons } from "@expo/vector-icons";
+import { BaseToast, ErrorToast, SuccessToast, ToastProps } from "react-native-toast-message";
 
 export const toastConfig = {
   success: (props: ToastProps) => (

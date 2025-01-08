@@ -1,22 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
-import { FlatList, View } from "react-native";
-import { Searchbar, List, Text, IconButton } from "react-native-paper";
-import { ThemedView } from "@/components/ThemedView";
-import { getAllUsers, blockUser } from "@/services/userService";
-import { Ionicons } from "@expo/vector-icons";
-import { UserType } from "@/types/user";
-import { useTheme } from "@/hooks/useTheme";
-import { Loading } from "@/components/Loading";
 import { CustomDialog } from "@/components/CustomDialog";
-import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
+import { Loading } from "@/components/Loading";
+import { ThemedView } from "@/components/ThemedView";
 import { UserForm } from "@/components/UserForm";
 import { useModalManager } from "@/hooks/useModalManager";
-
+import { useTheme } from "@/hooks/useTheme";
+import { blockUser, getAllUsers } from "@/services/userService";
+import { UserType } from "@/types/user";
+import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useMemo, useState } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { IconButton, List, Searchbar, Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
 
 const roleLabels: Record<string, string> = {
   admin: "Administrador",
   user: "Usuário",
+  driver: "Motorista",
 };
 
 export default function UsersScreen() {
@@ -41,10 +41,6 @@ export default function UsersScreen() {
 
     fetchUsers();
   }, []);
-
-  const onSearchQueryChange = (query: string) => {
-    setSearchQuery(query);
-  };
 
   const filteredUsers = useMemo(() => {
     if (searchQuery) {
@@ -120,7 +116,7 @@ export default function UsersScreen() {
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
       <Searchbar
         placeholder="Pesquisar usuários"
-        onChangeText={onSearchQueryChange}
+        onChangeText={setSearchQuery}
         value={searchQuery}
         style={{ marginBottom: 10, borderRadius: 8, marginTop: 0 }}
       />
@@ -136,7 +132,7 @@ export default function UsersScreen() {
       <CustomDialog
         visible={isModalOpen}
         onDismiss={closeModal}
-        title="Modificar Usuário"
+        title="Editar Usuário"
         content={<UserForm user={activeData} onCloseForm={closeModal} setUsers={setUsers} />}
         actions={[]}
       />
@@ -162,3 +158,12 @@ export default function UsersScreen() {
     </ThemedView>
   );
 }
+
+const styles = StyleSheet.create({
+  fab: {
+    position: "absolute",
+    margin: 16,
+    right: 0,
+    bottom: 0,
+  },
+});

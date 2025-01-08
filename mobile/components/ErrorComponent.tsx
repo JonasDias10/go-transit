@@ -1,6 +1,6 @@
 import { BackHandler, View } from "react-native";
-import { Button, Text } from "react-native-paper";
 import ErrorBoundary from "react-native-error-boundary";
+import { Button, Text } from "react-native-paper";
 
 type Props = {
   children: JSX.Element;

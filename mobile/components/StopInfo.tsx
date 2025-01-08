@@ -1,17 +1,17 @@
-import { useTheme } from "@/hooks/useTheme";
-import { StyleSheet, View, FlatList } from "react-native";
-import { IconButton, Modal, Portal, Text } from "react-native-paper";
-import { addStopBookmark, removeStopBookmark } from "@/services/bookmarkService";
 import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
-import { useMemo } from "react";
 import { useBuses } from "@/hooks/useBuses";
-import { BusCard } from "./BusCard";
-import { Ionicons } from "@expo/vector-icons";
-import { Stop } from "@/types/stop";
 import { useRoutes } from "@/hooks/useRoutes";
+import { useTheme } from "@/hooks/useTheme";
+import { addStopBookmark, removeStopBookmark } from "@/services/bookmarkService";
+import { Stop } from "@/types/stop";
 import { completedStop } from "@/utils/completedStop";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo } from "react";
+import { FlatList, StyleSheet, View } from "react-native";
+import { IconButton, Modal, Portal, Text } from "react-native-paper";
+import { BusCard } from "./BusCard";
 
 import Toast from "react-native-toast-message";
 

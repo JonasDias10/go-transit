@@ -1,10 +1,10 @@
-import React, { createContext, useState, useEffect, useMemo, useCallback } from "react";
+import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { getUserData } from "@/services/userService";
 import { UserType } from "@/types/user";
-import { onAuthStateChanged, User, signOut as signOutFirebase } from "firebase/auth";
+import { onAuthStateChanged, signOut as signOutFirebase, User } from "firebase/auth";
 
 import { ContextProps } from "./contextTypes";
 
@@ -12,7 +12,6 @@ export interface AuthContextType {
   authenticated: boolean;
   loading: boolean;
   user: User | null;
-  isDriver: boolean;
   isAdmin: boolean;
   isUser: boolean;
   isBlocked: boolean;
@@ -67,7 +66,7 @@ export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
   }, [fetchUser]);
 
   const memorizedValue = useMemo(() => {
-    const isDriver = userData?.isDriver || false;
+    const isDriver = userData?.role === "driver" || false;
     const isAdmin = userData?.role === "admin" || false;
     const isUser = userData?.role === "user" || false;
 

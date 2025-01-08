@@ -1,5 +1,5 @@
-import { MapMarkerProps, Marker } from "react-native-maps";
 import { Image, StyleSheet, View } from "react-native";
+import { MapMarkerProps, Marker } from "react-native-maps";
 import { Text } from "react-native-paper";
 
 export function StopMarker({ title, ...other }: MapMarkerProps) {

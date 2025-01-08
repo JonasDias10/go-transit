@@ -11,8 +11,8 @@ export const useModalManager = <T>() => {
   };
 
   const closeModal = () => {
-    setActiveData(undefined);
     setModalOpen(false);
+    setActiveData(undefined);
   };
 
   const openDeleteModal = (data: T) => {
@@ -21,8 +21,8 @@ export const useModalManager = <T>() => {
   };
 
   const closeDeleteModal = () => {
-    setActiveData(undefined);
     setDeleteModalOpen(false);
+    setActiveData(undefined);
   };
 
   return {
