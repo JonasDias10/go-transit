@@ -5,7 +5,7 @@ import { UserForm } from "@/components/UserForm";
 import { useModalManager } from "@/hooks/useModalManager";
 import { useTheme } from "@/hooks/useTheme";
 import { blockUser, getAllUsers } from "@/services/userService";
-import { UserType } from "@/types/user";
+import { Role, UserType } from "@/types/user";
 import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
@@ -13,7 +13,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { IconButton, List, Searchbar, Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
 
-const roleLabels: Record<string, string> = {
+const roleLabels: Record<Role, string> = {
   admin: "Administrador",
   user: "Usuário",
   driver: "Motorista",
@@ -33,10 +33,15 @@ export default function UsersScreen() {
     setLoading(true);
 
     const fetchUsers = async () => {
-      const data = await getAllUsers();
-      setUsers(data);
+      try {
+        const data = await getAllUsers();
 
-      setLoading(false);
+        setUsers(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchUsers();

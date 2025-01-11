@@ -26,7 +26,7 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
   const { user } = useAuth();
   const { stops, loading: loadingStops } = useStops();
   const { routes, loading: loadingRoutes } = useRoutes();
-  const { bookmarks } = useBookmarks();
+  const { bookmarks, loading: loadingBookmarks } = useBookmarks();
 
   const stopsMap = useMemo(() => {
     return new Map(stops.map((stop) => [stop.id, stop]));
@@ -45,9 +45,9 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
   const favorite = useMemo(() => {
     if (!completeBus) return false;
 
-    const busesIds = new Set(bookmarks.buses.map((s) => s.id));
+    const busesIds = new Set(bookmarks?.busBookmarks.map(({ busId }) => busId));
     return busesIds.has(completeBus.id);
-  }, [bookmarks.stops, completeBus]);
+  }, [bookmarks?.busBookmarks, completeBus]);
 
   const handleFavorite = async () => {
     if (!completeBus) return;
@@ -59,12 +59,13 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
       return;
     }
 
-    await addBusBookmark(user!.uid, completeBus.id).then(() =>
-      Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }),
-    );
+    await addBusBookmark(user!.uid, {
+      busId: completeBus.id,
+      name: completeBus.name,
+    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }));
   };
 
-  if (loadingStops || loadingRoutes || !completeBus) {
+  if (loadingStops || loadingRoutes || loadingBookmarks || !completeBus) {
     return (
       <Portal>
         <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>

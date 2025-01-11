@@ -11,31 +11,31 @@ export default function BookmarksScreen() {
 
   if (loadingBookmarks) return <Loading />;
 
-  const stopBookmarks = bookmarks.stops || [];
-  const busBookmarks = bookmarks.buses || [];
+  const stopBookmarks = bookmarks?.stopBookmarks || [];
+  const busBookmarks = bookmarks?.busBookmarks || [];
 
   return (
     <ThemedView>
       <List.Section>
-        <List.Accordion title="Rotas" left={(props) => <List.Icon {...props} icon="directions" />}>
-          {stopBookmarks.map((stop) => (
+        <List.Accordion title="Paradas" left={(props) => <List.Icon {...props} icon="directions" />}>
+          {stopBookmarks.map(({ stopId, name }) => (
             <List.Item
-              key={stop.id}
-              title={stop.name}
+              key={stopId}
+              title={name}
               right={(props) => (
-                <IconButton {...props} icon="delete" onPress={() => removeStopBookmark(user!.uid, stop.id)} />
+                <IconButton {...props} icon="delete" onPress={() => removeStopBookmark(user!.uid, stopId)} />
               )}
             />
           ))}
         </List.Accordion>
 
         <List.Accordion title="Ônibus" left={(props) => <List.Icon {...props} icon="bus" />}>
-          {busBookmarks.map((bus) => (
+          {busBookmarks.map(({ busId, name }) => (
             <List.Item
-              key={bus.id}
-              title={bus.name}
+              key={busId}
+              title={name}
               right={(props) => (
-                <IconButton {...props} icon="delete" onPress={() => removeBusBookmark(user!.uid, bus.id)} />
+                <IconButton {...props} icon="delete" onPress={() => removeBusBookmark(user!.uid, busId)} />
               )}
             />
           ))}

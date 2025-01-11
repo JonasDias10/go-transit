@@ -11,31 +11,31 @@ const getBookmarks = async (userId: string): Promise<Bookmark | null> => {
   return docSnap.exists() ? (docSnap.data() as Bookmark) : null;
 };
 
-export const addStopBookmark = async (userId: string, stopId: string): Promise<void> => {
+export const addStopBookmark = async (userId: string, stop: StopBookmark): Promise<void> => {
   const currData = await getBookmarks(userId);
   const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const stopBookmarks: StopBookmark[] = currData?.stopBookmarks || [];
 
-  const alreadyExists = stopBookmarks.some((bookmark) => bookmark.stopId === stopId);
+  const alreadyExists = stopBookmarks.some((bookmark) => bookmark.stopId === stop.stopId);
 
   if (!alreadyExists) {
-    stopBookmarks.push({ stopId });
+    stopBookmarks.push(stop);
   }
 
   await setDoc(docRef, { stopBookmarks }, { merge: true });
 };
 
-export const addBusBookmark = async (userId: string, busId: string): Promise<void> => {
+export const addBusBookmark = async (userId: string, bus: BusBookmark): Promise<void> => {
   const currData = await getBookmarks(userId);
   const docRef = doc(db, BOOKMARKS_COLLECTION_NAME, userId);
 
   const busBookmarks: BusBookmark[] = currData?.busBookmarks || [];
 
-  const alreadyExists = busBookmarks.some((bookmark) => bookmark.busId === busId);
+  const alreadyExists = busBookmarks.some((bookmark) => bookmark.busId === bus.busId);
 
   if (!alreadyExists) {
-    busBookmarks.push({ busId });
+    busBookmarks.push(bus);
   }
 
   await setDoc(docRef, { busBookmarks }, { merge: true });

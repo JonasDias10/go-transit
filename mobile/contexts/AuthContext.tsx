@@ -14,6 +14,7 @@ export interface AuthContextType {
   user: User | null;
   isAdmin: boolean;
   isUser: boolean;
+  isDriver: boolean;
   isBlocked: boolean;
   signOut: () => void;
 }

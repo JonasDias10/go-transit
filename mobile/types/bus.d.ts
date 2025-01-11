@@ -1,5 +1,5 @@
-import { Review } from "./review";
 import { LatLng } from "react-native-maps";
+import { Review } from "./review";
 import { Route } from "./route";
 
 export type Bus = {
@@ -10,4 +10,5 @@ export type Bus = {
   position: LatLng;
   onRoute: boolean;
   routes: Route[];
+  reviews: Review[];
 };

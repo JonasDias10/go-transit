@@ -1,22 +1,22 @@
 import { db } from "@/config/firebase";
+import { Review } from "@/types/review";
 import {
-  collection,
-  doc,
-  runTransaction,
   arrayRemove,
   arrayUnion,
-  setDoc,
+  collection,
+  doc,
   getDocs,
   query,
+  runTransaction,
+  setDoc,
   where,
 } from "firebase/firestore";
-import { ROUTES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME } from "./collections";
-import { Review } from "@/types/review";
+import { REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
-type AddReviewType = Omit<Review, "id" | "createdAt" | "routeId">;
+type AddReviewType = Omit<Review, "id" | "createdAt" | "busId">;
 type UpdateReviewType = Pick<AddReviewType, "rating" | "comment">;
 
-export const addReview = async (routeId: string, review: AddReviewType): Promise<void> => {
+export const addReview = async (busId: string, review: AddReviewType): Promise<void> => {
   const reviewCollectionRef = collection(db, REVIEWS_COLLECTION_NAME);
 
   await runTransaction(db, async (transaction) => {
@@ -28,10 +28,10 @@ export const addReview = async (routeId: string, review: AddReviewType): Promise
       ...review,
       id: reviewId,
       createdAt: new Date().toISOString(),
-      routeId,
+      busId,
     });
 
-    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, routeId);
+    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, busId);
 
     transaction.update(routeDocRef, {
       reviews: arrayUnion({ id: reviewId }),
@@ -39,7 +39,7 @@ export const addReview = async (routeId: string, review: AddReviewType): Promise
   });
 };
 
-export const deleteReview = async (routeId: string, reviewId: string): Promise<void> => {
+export const deleteReview = async (busId: string, reviewId: string): Promise<void> => {
   const reviewDocRef = doc(db, REVIEWS_COLLECTION_NAME, reviewId);
 
   await runTransaction(db, async (transaction) => {
@@ -51,11 +51,11 @@ export const deleteReview = async (routeId: string, reviewId: string): Promise<v
 
     const review = reviewSnap.data() as Review;
 
-    if (review.routeId !== routeId) {
+    if (review.busId !== busId) {
       throw new Error("Review does not belong to this route");
     }
 
-    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, routeId);
+    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, busId);
 
     transaction.update(routeDocRef, {
       reviews: arrayRemove({ id: reviewId }),
@@ -71,9 +71,9 @@ export const updateReview = async (reviewId: string, review: UpdateReviewType): 
   await setDoc(reviewDocRef, review, { merge: true });
 };
 
-export const getAllReviewsByRoute = async (routeId: string): Promise<Review[]> => {
+export const getAllReviewsByBus = async (busId: string): Promise<Review[]> => {
   const collectionRef = collection(db, REVIEWS_COLLECTION_NAME);
-  const q = query(collectionRef, where("routeId", "==", routeId));
+  const q = query(collectionRef, where("busId", "==", busId));
 
   const querySnapshot = await getDocs(q);
 

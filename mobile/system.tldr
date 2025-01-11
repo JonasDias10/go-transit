@@ -66,10 +66,10 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\n  position: LatLng\n  onRoute: boolean\nroutes: Route[]",
+				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\n  position: LatLng\n  onRoute: boolean\nroutes: Route[]\nreviews: Review[]",
 				"align": "middle",
 				"verticalAlign": "middle",
-				"growY": 27.112790626347078,
+				"growY": 56.8127723158002,
 				"url": "",
 				"scale": 1
 			},
@@ -143,8 +143,8 @@
 			"typeName": "shape"
 		},
 		{
-			"x": 99.71350445311407,
-			"y": 723.0353166439493,
+			"x": -364.2207814520633,
+			"y": 454.83795537325443,
 			"rotation": 0,
 			"isLocked": false,
 			"opacity": 1,
@@ -161,7 +161,7 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "REVIEW\n\n  id: string\n  rating: number\n  comment: string\n  createdAt: Date\n  userId: string\nusername: string\n  routeId: string",
+				"text": "REVIEW\n\n  id: string\n  rating: number\n  comment: string\n  createdAt: Date\n  userId: string\nusername: string\n  busId: string",
 				"align": "middle",
 				"verticalAlign": "middle",
 				"growY": 72.5908522498091,
@@ -189,8 +189,8 @@
 				"labelColor": "black",
 				"bend": -30.467042704253156,
 				"start": {
-					"x": 50.65339404331934,
-					"y": 36.0641435266906
+					"x": -359.15064868042964,
+					"y": -278.33055543514286
 				},
 				"end": {
 					"x": -256.97126542196634,
@@ -204,7 +204,7 @@
 				"scale": 1
 			},
 			"parentId": "page:page",
-			"index": "a56CI",
+			"index": "a1tWSBW4",
 			"typeName": "shape"
 		},
 		{
@@ -226,7 +226,7 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "ROUTE\nid: string\nname: string\nreviews: Review[]\nstops: Stop[]\nbuses: Bus[]",
+				"text": "ROUTE\nid: string\nname: string\nstops: Stop[]\nbuses: Bus[]",
 				"align": "middle",
 				"verticalAlign": "middle",
 				"growY": 0,
@@ -251,23 +251,6 @@
 					"y": 0.5210344837971597
 				},
 				"terminal": "end"
-			},
-			"typeName": "binding"
-		},
-		{
-			"meta": {},
-			"id": "binding:IReyKRS_A8YHLTLUWz-In",
-			"type": "arrow",
-			"fromId": "shape:AqmWGsTJxq0x5ubP5XbVj",
-			"toId": "shape:AmHH-8ioMVNNKK4Jj2Jcq",
-			"props": {
-				"isPrecise": true,
-				"isExact": false,
-				"normalizedAnchor": {
-					"x": 0.4825545507267667,
-					"y": 0.9893606052194156
-				},
-				"terminal": "start"
 			},
 			"typeName": "binding"
 		},
@@ -377,9 +360,9 @@
 		{
 			"id": "pointer:pointer",
 			"typeName": "pointer",
-			"x": 819.0280632834242,
-			"y": 486.2102108715926,
-			"lastActivityTimestamp": 1735948076230,
+			"x": 346.58243189347536,
+			"y": 339.1872924406743,
+			"lastActivityTimestamp": 1736383559574,
 			"meta": {}
 		},
 		{
@@ -399,7 +382,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1155.2000732421875,
+				"w": 1187.2000732421875,
 				"h": 707.2000122070312
 			},
 			"insets": [
@@ -428,12 +411,12 @@
 			"typeName": "instance"
 		},
 		{
-			"editingShapeId": "shape:AmHH-8ioMVNNKK4Jj2Jcq",
+			"editingShapeId": "shape:k51No23Phre5mOZ4-8tIK",
 			"croppingShapeId": null,
 			"selectedShapeIds": [
-				"shape:AmHH-8ioMVNNKK4Jj2Jcq"
+				"shape:k51No23Phre5mOZ4-8tIK"
 			],
-			"hoveredShapeId": "shape:AmHH-8ioMVNNKK4Jj2Jcq",
+			"hoveredShapeId": "shape:k51No23Phre5mOZ4-8tIK",
 			"erasingShapeIds": [],
 			"hintingShapeIds": [],
 			"focusedGroupId": null,
@@ -443,12 +426,29 @@
 			"typeName": "instance_page_state"
 		},
 		{
-			"x": 275.51785499433345,
-			"y": 80.78584105862718,
-			"z": 0.583072853819805,
+			"x": 730.9122692151084,
+			"y": 155.71599187718016,
+			"z": 0.46756612147810167,
 			"meta": {},
 			"id": "camera:page:page",
 			"typeName": "camera"
+		},
+		{
+			"meta": {},
+			"id": "binding:6ltD3ZtrW3qSdSG8UoFN-",
+			"type": "arrow",
+			"fromId": "shape:AqmWGsTJxq0x5ubP5XbVj",
+			"toId": "shape:k51No23Phre5mOZ4-8tIK",
+			"props": {
+				"isPrecise": true,
+				"isExact": false,
+				"normalizedAnchor": {
+					"x": 0.39241793442360057,
+					"y": 0.9849150552796242
+				},
+				"terminal": "start"
+			},
+			"typeName": "binding"
 		}
 	]
 }

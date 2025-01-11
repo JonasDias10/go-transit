@@ -1,13 +1,15 @@
 import { Loading } from "@/components/Loading";
 import { useAuth } from "@/hooks/useAuth";
-import { AdminHomeScreen, UserHomeScreen } from "@/screens";
+import { AdminHomeScreen, DriverHomeScreen, UserHomeScreen } from "@/screens";
 
 export default function HomeScreen() {
-  const { loading, isAdmin } = useAuth();
+  const { loading, isAdmin, isDriver } = useAuth();
 
-  if (loading) {
-    return <Loading />;
-  }
+  if (loading) return <Loading />;
 
-  return isAdmin ? <AdminHomeScreen /> : <UserHomeScreen />;
+  if (isAdmin) return <AdminHomeScreen />;
+
+  if (isDriver) return <DriverHomeScreen />;
+
+  return <UserHomeScreen />;
 }
