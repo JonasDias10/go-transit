@@ -1,8 +1,8 @@
 import { db } from "@/config/firebase";
 import { Bus } from "@/types/bus";
-import { collection, doc, getDocs, setDoc, runTransaction, arrayRemove } from "firebase/firestore";
+import { arrayRemove, collection, doc, getDocs, runTransaction, setDoc } from "firebase/firestore";
 import { LatLng } from "react-native-maps";
-import { BUSES_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
+import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
 type AddBusType = Pick<Bus, "name" | "schedule" | "seats">;
 
@@ -15,6 +15,7 @@ export const addBus = async (bus: AddBusType): Promise<void> => {
     id: docRef.id,
     onRoute: false,
     routes: [],
+    reviews: [],
     position: { latitude: 0, longitude: 0 },
   });
 };
@@ -35,9 +36,15 @@ export const deleteBus = async (busId: string): Promise<void> => {
     }
 
     const bus = busSnap.data() as Bus;
-    const routeIds = bus.routes;
+    const routes = bus.routes;
+    const reviews = bus.reviews;
 
-    routeIds.forEach(({ id }) => {
+    reviews.forEach(({ id }) => {
+      const reviewDocRef = doc(db, REVIEWS_COLLECTION_NAME, id);
+      transaction.delete(reviewDocRef);
+    });
+
+    routes.forEach(({ id }) => {
       const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, id);
 
       transaction.update(routeDocRef, {

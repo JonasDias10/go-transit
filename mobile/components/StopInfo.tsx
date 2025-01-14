@@ -22,7 +22,7 @@ type Props = {
 };
 
 export function StopInfo({ open, stop, onDismiss }: Props) {
-  const { theme } = useTheme();
+  const { theme, isDarkTheme } = useTheme();
   const { user } = useAuth();
 
   const { buses, loading: loadingBuses } = useBuses();
@@ -47,7 +47,7 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
   const favorite = useMemo(() => {
     if (!completeStop) return false;
 
-    const stopsIds = new Set(bookmarks?.stopBookmarks.map(({ stopId }) => stopId));
+    const stopsIds = new Set(bookmarks?.stopBookmarks?.map(({ stopId }) => stopId));
 
     return stopsIds.has(completeStop.id);
   }, [bookmarks?.stopBookmarks, stop?.id]);
@@ -57,7 +57,7 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
 
     if (favorite) {
       await removeStopBookmark(user!.uid, completeStop.id).then(() =>
-        Toast.show({ type: "success", text1: "Removido dos favoritos!" }),
+        Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" }),
       );
       return;
     }
@@ -65,7 +65,7 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
     await addStopBookmark(user!.uid, {
       stopId: completeStop.id,
       name: completeStop.name,
-    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }));
+    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" }));
   };
 
   if (loadingBuses || loadingRoutes || loadingBookmarks || !completeStop) {
@@ -77,6 +77,8 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
       </Portal>
     );
   }
+
+  const iconColor = isDarkTheme ? "white" : "black";
 
   return (
     <Portal>
@@ -92,13 +94,13 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
           ListHeaderComponent={() => (
             <View style={styles.header}>
               <View style={styles.headerTitle}>
-                <Ionicons name="location-sharp" size={24} color="black" />
+                <Ionicons name="location-sharp" size={24} color={iconColor} />
                 <Text variant="titleMedium">{completeStop.name}</Text>
               </View>
 
               <View>
                 <IconButton
-                  iconColor={favorite ? "red" : "black"}
+                  iconColor={favorite ? "red" : iconColor}
                   icon={favorite ? "heart" : "heart-outline"}
                   onPress={handleFavorite}
                 />

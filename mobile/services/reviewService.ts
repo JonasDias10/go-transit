@@ -1,17 +1,7 @@
 import { db } from "@/config/firebase";
 import { Review } from "@/types/review";
-import {
-  arrayRemove,
-  arrayUnion,
-  collection,
-  doc,
-  getDocs,
-  query,
-  runTransaction,
-  setDoc,
-  where,
-} from "firebase/firestore";
-import { REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
+import { arrayUnion, collection, doc, getDocs, query, runTransaction, setDoc, where } from "firebase/firestore";
+import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME } from "./collections";
 
 type AddReviewType = Omit<Review, "id" | "createdAt" | "busId">;
 type UpdateReviewType = Pick<AddReviewType, "rating" | "comment">;
@@ -31,37 +21,11 @@ export const addReview = async (busId: string, review: AddReviewType): Promise<v
       busId,
     });
 
-    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, busId);
+    const busDocRef = doc(db, BUSES_COLLECTION_NAME, busId);
 
-    transaction.update(routeDocRef, {
+    transaction.update(busDocRef, {
       reviews: arrayUnion({ id: reviewId }),
     });
-  });
-};
-
-export const deleteReview = async (busId: string, reviewId: string): Promise<void> => {
-  const reviewDocRef = doc(db, REVIEWS_COLLECTION_NAME, reviewId);
-
-  await runTransaction(db, async (transaction) => {
-    const reviewSnap = await transaction.get(reviewDocRef);
-
-    if (!reviewSnap.exists()) {
-      throw new Error("Review not found");
-    }
-
-    const review = reviewSnap.data() as Review;
-
-    if (review.busId !== busId) {
-      throw new Error("Review does not belong to this route");
-    }
-
-    const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, busId);
-
-    transaction.update(routeDocRef, {
-      reviews: arrayRemove({ id: reviewId }),
-    });
-
-    transaction.delete(reviewDocRef);
   });
 };
 
@@ -69,6 +33,15 @@ export const updateReview = async (reviewId: string, review: UpdateReviewType): 
   const reviewDocRef = doc(db, REVIEWS_COLLECTION_NAME, reviewId);
 
   await setDoc(reviewDocRef, review, { merge: true });
+};
+
+export const getReviewByBusAndUser = async (busId: string, userId: string): Promise<Review | null> => {
+  const collectionRef = collection(db, REVIEWS_COLLECTION_NAME);
+  const q = query(collectionRef, where("busId", "==", busId), where("userId", "==", userId));
+
+  const querySnapshot = await getDocs(q);
+
+  return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Review)[0] || null;
 };
 
 export const getAllReviewsByBus = async (busId: string): Promise<Review[]> => {

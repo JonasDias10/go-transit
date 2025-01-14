@@ -14,6 +14,7 @@ import { IconButton, Modal, Portal, Text } from "react-native-paper";
 import { StopCard } from "./StopCard";
 
 import Toast from "react-native-toast-message";
+import { RatingBus } from "./RatingBus";
 
 type Props = {
   open: boolean;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export function BusInfo({ open, bus, onDismiss }: Props) {
-  const { theme } = useTheme();
+  const { theme, isDarkTheme } = useTheme();
   const { user } = useAuth();
   const { stops, loading: loadingStops } = useStops();
   const { routes, loading: loadingRoutes } = useRoutes();
@@ -45,7 +46,7 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
   const favorite = useMemo(() => {
     if (!completeBus) return false;
 
-    const busesIds = new Set(bookmarks?.busBookmarks.map(({ busId }) => busId));
+    const busesIds = new Set(bookmarks?.busBookmarks?.map(({ busId }) => busId));
     return busesIds.has(completeBus.id);
   }, [bookmarks?.busBookmarks, completeBus]);
 
@@ -54,7 +55,7 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
 
     if (favorite) {
       await removeBusBookmark(user!.uid, completeBus.id).then(() =>
-        Toast.show({ type: "success", text1: "Removido dos favoritos!" }),
+        Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" }),
       );
       return;
     }
@@ -62,7 +63,7 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
     await addBusBookmark(user!.uid, {
       busId: completeBus.id,
       name: completeBus.name,
-    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!" }));
+    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" }));
   };
 
   if (loadingStops || loadingRoutes || loadingBookmarks || !completeBus) {
@@ -75,35 +76,37 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
     );
   }
 
+  const iconColor = isDarkTheme ? "white" : "black";
+
   return (
     <Portal>
       <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
-        <FlatList
-          style={{
-            ...styles.content,
-            backgroundColor: theme.colors.background,
-          }}
-          data={completeBus.stops}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <StopCard stop={item} />}
-          ListHeaderComponent={() => (
-            <View style={styles.header}>
-              <View style={styles.headerTitle}>
-                <Ionicons name="bus" size={24} color="black" />
-                <Text variant="titleMedium">{completeBus.name}</Text>
-              </View>
-
-              <View>
-                <IconButton
-                  iconColor={favorite ? "red" : "black"}
-                  icon={favorite ? "heart" : "heart-outline"}
-                  onPress={handleFavorite}
-                />
-              </View>
+        <View style={{ ...styles.container, backgroundColor: theme.colors.surface }}>
+          <View style={styles.header}>
+            <View style={styles.headerTitle}>
+              <Ionicons name="bus" size={24} color={iconColor} />
+              <Text variant="titleMedium">{completeBus.name}</Text>
             </View>
-          )}
-          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-        />
+
+            <View>
+              <IconButton
+                iconColor={favorite ? "red" : iconColor}
+                icon={favorite ? "heart" : "heart-outline"}
+                onPress={handleFavorite}
+              />
+            </View>
+          </View>
+
+          <FlatList
+            contentContainerStyle={{ ...styles.content }}
+            data={completeBus.stops}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <StopCard stop={item} />}
+            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          />
+
+          <RatingBus busId={completeBus.id} />
+        </View>
       </Modal>
     </Portal>
   );
@@ -116,14 +119,16 @@ const styles = StyleSheet.create({
     margin: 0,
     width: "100%",
   },
-  content: {
+  container: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     elevation: 4,
-    height: 300,
-    paddingBottom: 10,
+    height: 340,
+  },
+  content: {
+    height: 220,
   },
   header: {
     flexDirection: "row",

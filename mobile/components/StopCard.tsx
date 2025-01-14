@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { Stop } from "@/types/stop";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
@@ -8,21 +9,18 @@ type Props = {
 };
 
 export function StopCard({ stop }: Props) {
+  const { isDarkTheme } = useTheme();
   const { name } = stop;
 
+  const iconColor = isDarkTheme ? "white" : "black";
+
   return (
-    <View style={styles.card}>
+    <View style={{ ...styles.card }}>
       <View style={styles.cardHeader}>
-        <Ionicons name="location-sharp" size={36} color="black" />
+        <Ionicons name="location-sharp" size={36} color={iconColor} />
 
         <Text style={styles.cardTitle}>{name}</Text>
       </View>
-
-      {/* <View style={styles.cardBody}>
-        {schedule.map((time, index) => (
-          <Text key={index}>{time}</Text>
-        ))}
-      </View> */}
     </View>
   );
 }
@@ -32,7 +30,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
     borderRadius: 10,
     borderColor: "#ccc",
     borderWidth: 1,

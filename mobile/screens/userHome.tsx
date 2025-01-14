@@ -38,7 +38,7 @@ export default function UserHomeScreen() {
   });
 
   useEffect(() => {
-    fakeBusStartRoute("iCIybEHYs0kkJcpy5SF5", false);
+    fakeBusStartRoute("1rnPG06EhaeiVG3tBhXb", false);
   }, []);
 
   useEffect(() => {
@@ -106,8 +106,6 @@ export default function UserHomeScreen() {
           latitudeDelta: 0.0922,
           longitudeDelta: 0.0421,
         }}
-        onPress={(event) => console.log(event)}
-        onLongPress={(event) => console.log(event)}
       >
         {stops.map((stop, index) => (
           <StopMarker

@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { Bus } from "@/types/bus";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
@@ -8,12 +9,15 @@ type Props = {
 };
 
 export function BusCard({ bus }: Props) {
+  const { isDarkTheme } = useTheme();
   const { name, schedule } = bus;
+
+  const iconColor = isDarkTheme ? "white" : "black";
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <Ionicons name="bus" size={36} color="black" />
+        <Ionicons name="bus" size={36} color={iconColor} />
 
         <Text style={styles.cardTitle}>{name}</Text>
       </View>
@@ -32,7 +36,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
     borderRadius: 10,
     borderColor: "#ccc",
     borderWidth: 1,
