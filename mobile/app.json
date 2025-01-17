@@ -58,9 +58,6 @@
       "eas": {
         "projectId": "6aba4ca4-e148-4b16-b594-c3a6c8848116"
       }
-    },
-    "cli": {
-      "appVersionSource": "local"
     }
   }
 }
