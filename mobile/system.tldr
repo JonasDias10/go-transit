@@ -48,8 +48,8 @@
 			"typeName": "page"
 		},
 		{
-			"x": 62.47044326350391,
-			"y": 46.309223777179795,
+			"x": 19.673403228412155,
+			"y": 51.32450071055689,
 			"rotation": 0,
 			"isLocked": false,
 			"opacity": 1,
@@ -66,10 +66,10 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\n  position: LatLng\n  onRoute: boolean\nroutes: Route[]\nreviews: Review[]",
+				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\ntakenSeats: number\n  position: LatLng\n  onRoute: boolean\nroutes: Route[]\nreviews: Review[]",
 				"align": "middle",
 				"verticalAlign": "middle",
-				"growY": 56.8127723158002,
+				"growY": 86.51278452283145,
 				"url": "",
 				"scale": 1
 			},
@@ -358,11 +358,28 @@
 			"typeName": "binding"
 		},
 		{
+			"meta": {},
+			"id": "binding:6ltD3ZtrW3qSdSG8UoFN-",
+			"type": "arrow",
+			"fromId": "shape:AqmWGsTJxq0x5ubP5XbVj",
+			"toId": "shape:k51No23Phre5mOZ4-8tIK",
+			"props": {
+				"isPrecise": true,
+				"isExact": false,
+				"normalizedAnchor": {
+					"x": 0.39241793442360057,
+					"y": 0.9849150552796242
+				},
+				"terminal": "start"
+			},
+			"typeName": "binding"
+		},
+		{
 			"id": "pointer:pointer",
 			"typeName": "pointer",
-			"x": 346.58243189347536,
-			"y": 339.1872924406743,
-			"lastActivityTimestamp": 1736383559574,
+			"x": 283.0843151563568,
+			"y": 253.8047862524428,
+			"lastActivityTimestamp": 1738521139469,
 			"meta": {}
 		},
 		{
@@ -382,7 +399,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1187.2000732421875,
+				"w": 1038.4000244140625,
 				"h": 707.2000122070312
 			},
 			"insets": [
@@ -411,7 +428,7 @@
 			"typeName": "instance"
 		},
 		{
-			"editingShapeId": "shape:k51No23Phre5mOZ4-8tIK",
+			"editingShapeId": null,
 			"croppingShapeId": null,
 			"selectedShapeIds": [
 				"shape:k51No23Phre5mOZ4-8tIK"
@@ -426,29 +443,12 @@
 			"typeName": "instance_page_state"
 		},
 		{
-			"x": 730.9122692151084,
-			"y": 155.71599187718016,
-			"z": 0.46756612147810167,
+			"x": 471.21335603077506,
+			"y": 366.7521667112994,
+			"z": 0.5981723521655871,
 			"meta": {},
 			"id": "camera:page:page",
 			"typeName": "camera"
-		},
-		{
-			"meta": {},
-			"id": "binding:6ltD3ZtrW3qSdSG8UoFN-",
-			"type": "arrow",
-			"fromId": "shape:AqmWGsTJxq0x5ubP5XbVj",
-			"toId": "shape:k51No23Phre5mOZ4-8tIK",
-			"props": {
-				"isPrecise": true,
-				"isExact": false,
-				"normalizedAnchor": {
-					"x": 0.39241793442360057,
-					"y": 0.9849150552796242
-				},
-				"terminal": "start"
-			},
-			"typeName": "binding"
 		}
 	]
 }

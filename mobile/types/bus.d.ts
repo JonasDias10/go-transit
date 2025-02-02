@@ -7,6 +7,7 @@ export type Bus = {
   name: string;
   schedule: string[];
   seats: number;
+  takenSeats: number;
   position: LatLng;
   onRoute: boolean;
   routes: Route[];

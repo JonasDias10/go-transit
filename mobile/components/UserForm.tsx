@@ -1,21 +1,31 @@
 import { updateUser } from "@/services/userService";
 import { ROLES } from "@/types/roles";
 import { UserType } from "@/types/user";
-import { USER_SAVED_ERROR, USER_SAVED_SUCCESS } from "@/utils/messages";
+import { CNH_INVALID, CNH_REQUIRED, USER_SAVED_ERROR, USER_SAVED_SUCCESS } from "@/utils/messages";
+import { CNH_PATTERN } from "@/utils/validationPatterns";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { Button, SegmentedButtons, Switch, Text } from "react-native-paper";
-import * as Yup from "yup";
-
 import Toast from "react-native-toast-message";
+import * as Yup from "yup";
+import { CustomFormField } from "./CustomFormField";
 
-type Inputs = Pick<UserType, "role" | "blocked">;
+type Inputs = Pick<UserType, "role" | "blocked"> & {
+  driverLicense?: string;
+};
 
 const UserSchema = Yup.object().shape({
   role: Yup.string().required("O campo é obrigatório").oneOf(ROLES, "Opção inválida"),
   blocked: Yup.boolean().required("O campo é obrigatório"),
+  driverLicense: Yup.lazy(() =>
+    Yup.string().when("role", {
+      is: "driver",
+      then: (schema) => schema.required(CNH_REQUIRED).matches(CNH_PATTERN, CNH_INVALID),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+  ),
 });
 
 type Props = {
@@ -30,31 +40,36 @@ export function UserForm({ user, onCloseForm, setUsers }: Props) {
   const {
     control,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<Inputs>({
     resolver: yupResolver(UserSchema),
     defaultValues: {
       role: user?.role || "user",
       blocked: user?.blocked || false,
+      driverLicense: user?.driverLicense || "",
     },
     mode: "onChange",
   });
 
   const onSubmit = async (data: Inputs) => {
-    const { role, blocked } = data;
+    const { role, blocked, driverLicense } = data;
 
     try {
       setLoading(true);
 
       if (user) {
-        await updateUser(user.id, { role, blocked });
+        await updateUser(user.id, { role, blocked, driverLicense });
 
         Toast.show({
           type: "success",
           text1: USER_SAVED_SUCCESS,
         });
 
-        setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, role, blocked } : u)));
+        setUsers((prev) =>
+          prev.map((u) => (u.id === user.id ? { ...u, role, blocked, driverLicense: driverLicense || "" } : u)),
+        );
       }
     } catch (error) {
       Toast.show({
@@ -78,7 +93,10 @@ export function UserForm({ user, onCloseForm, setUsers }: Props) {
           render={({ field: { onChange, value } }) => (
             <SegmentedButtons
               value={value}
-              onValueChange={onChange}
+              onValueChange={(value) => {
+                onChange(value);
+                trigger("role");
+              }}
               buttons={[
                 {
                   value: "user",
@@ -108,6 +126,10 @@ export function UserForm({ user, onCloseForm, setUsers }: Props) {
             </View>
           )}
         />
+
+        {getValues("role") === "driver" && (
+          <CustomFormField control={control} name="driverLicense" label="CNH" error={errors.driverLicense?.message} />
+        )}
       </View>
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2 }}>

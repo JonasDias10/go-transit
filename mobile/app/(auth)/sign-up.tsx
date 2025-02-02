@@ -5,8 +5,6 @@ import { auth } from "@/config/firebase";
 import { addUserData } from "@/services/userService";
 import { getAuthErrorMessage } from "@/utils/firebaseErrors";
 import {
-  CNH_INVALID,
-  CNH_REQUIRED,
   CONFIRM_PASSWORD_REQUIRED,
   EMAIL_INVALID,
   EMAIL_REQUIRED,
@@ -15,15 +13,14 @@ import {
   PASSWORDS_DO_NOT_MATCH,
   USERNAME_REQUIRED,
 } from "@/utils/messages";
-import { CNH_PATTERN } from "@/utils/validationPatterns";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Link, router } from "expo-router";
 import { FirebaseError } from "firebase/app";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
-import { Switch, Text } from "react-native-paper";
+import { Text } from "react-native-paper";
 import * as Yup from "yup";
 
 import Toast from "react-native-toast-message";
@@ -31,8 +28,6 @@ import Toast from "react-native-toast-message";
 type Inputs = {
   name: string;
   email: string;
-  isDriver: boolean;
-  driverLicense?: string;
   password: string;
   confirmPassword: string;
 };
@@ -40,14 +35,6 @@ type Inputs = {
 const SignSchema = Yup.object().shape({
   name: Yup.string().required(USERNAME_REQUIRED),
   email: Yup.string().email(EMAIL_INVALID).required(EMAIL_REQUIRED),
-  isDriver: Yup.boolean().required(),
-  driverLicense: Yup.lazy(() =>
-    Yup.string().when("isDriver", {
-      is: true,
-      then: (schema) => schema.required(CNH_REQUIRED).matches(CNH_PATTERN, CNH_INVALID),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-  ),
   password: Yup.string().required(PASSWORD_REQUIRED).min(8, PASSWORD_SHORT),
   confirmPassword: Yup.string()
     .required(CONFIRM_PASSWORD_REQUIRED)
@@ -69,16 +56,14 @@ export default function SignUpScreen() {
     defaultValues: {
       name: "",
       email: "",
-      driverLicense: "",
       password: "",
-      isDriver: false,
       confirmPassword: "",
     },
     mode: "onChange",
   });
 
   const onSubmit = async (data: Inputs) => {
-    const { name, email, password, driverLicense } = data;
+    const { name, email, password } = data;
 
     try {
       setLoading(true);
@@ -93,7 +78,7 @@ export default function SignUpScreen() {
         });
 
         await addUserData(user.uid, {
-          driverLicense: driverLicense || "",
+          driverLicense: "",
           name,
           email,
           role: "user",
@@ -129,40 +114,6 @@ export default function SignUpScreen() {
           <CustomFormField control={control} name="name" label="Nome" error={errors.name?.message} icon="account" />
 
           <CustomFormField control={control} name="email" label="E-mail" error={errors.email?.message} icon="email" />
-
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <Text>Você é Motorista?</Text>
-
-            <Controller
-              control={control}
-              name="isDriver"
-              render={({ field: { onChange, value } }) => (
-                <Switch
-                  value={value}
-                  onValueChange={(value) => {
-                    onChange(value);
-                    trigger("isDriver");
-                  }}
-                />
-              )}
-            />
-          </View>
-
-          {getValues("isDriver") && (
-            <CustomFormField
-              control={control}
-              name="driverLicense"
-              label="CNH"
-              error={errors.driverLicense?.message}
-              icon="car"
-            />
-          )}
 
           <CustomFormField
             control={control}
