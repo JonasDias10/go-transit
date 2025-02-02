@@ -1,4 +1,5 @@
 import { CustomDialog } from "@/components/CustomDialog";
+import { DefaultZeroState } from "@/components/DefaultZeroState";
 import { Loading } from "@/components/Loading";
 import { ThemedView } from "@/components/ThemedView";
 import { UserForm } from "@/components/UserForm";
@@ -52,7 +53,8 @@ export default function UsersScreen() {
       return users.filter(
         (user) =>
           user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchQuery.toLowerCase()),
+          user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          roleLabels[user.role].toLowerCase().includes(searchQuery.toLowerCase()),
       );
     }
 
@@ -116,6 +118,10 @@ export default function UsersScreen() {
   );
 
   if (loading) return <Loading />;
+
+  if (users.length === 0) {
+    return <DefaultZeroState title="Nenhum usuário cadastrado!" />;
+  }
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>

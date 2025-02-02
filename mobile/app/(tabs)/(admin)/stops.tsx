@@ -1,4 +1,5 @@
 import { CustomDialog } from "@/components/CustomDialog";
+import { DefaultZeroState } from "@/components/DefaultZeroState";
 import { Loading } from "@/components/Loading";
 import { StopForm } from "@/components/StopForm";
 import { ThemedView } from "@/components/ThemedView";
@@ -92,7 +93,31 @@ export default function StopsScreen() {
     />
   );
 
+  const renderForm = (
+    <CustomDialog
+      visible={isModalOpen}
+      onDismiss={closeModal}
+      title={activeData?.id ? "Editar Parada" : "Nova Parada"}
+      content={<StopForm stop={activeData} onCloseForm={closeModal} />}
+      actions={[]}
+    />
+  );
+
   if (loadingStops || loadingRoutes) return <Loading />;
+
+  if (stops.length === 0) {
+    return (
+      <DefaultZeroState
+        title="Nenhuma parada cadastrada!"
+        children={
+          <View>
+            {renderForm}
+            <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
+          </View>
+        }
+      />
+    );
+  }
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -111,13 +136,7 @@ export default function StopsScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <CustomDialog
-        visible={isModalOpen}
-        onDismiss={closeModal}
-        title={activeData?.id ? "Editar Parada" : "Nova Parada"}
-        content={<StopForm stop={activeData} onCloseForm={closeModal} />}
-        actions={[]}
-      />
+      {renderForm}
 
       <CustomDialog
         visible={isDeleteModalOpen}

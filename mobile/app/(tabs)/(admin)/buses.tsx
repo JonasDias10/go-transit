@@ -1,5 +1,6 @@
 import { BusForm } from "@/components/BusForm";
 import { CustomDialog } from "@/components/CustomDialog";
+import { DefaultZeroState } from "@/components/DefaultZeroState";
 import { Loading } from "@/components/Loading";
 import { ThemedView } from "@/components/ThemedView";
 import { useBuses } from "@/hooks/useBuses";
@@ -68,7 +69,31 @@ export default function BusScreen() {
     );
   };
 
+  const renderForm = (
+    <CustomDialog
+      visible={isModalOpen}
+      onDismiss={closeModal}
+      title={activeData ? "Editar Ônibus" : "Novo Ônibus"}
+      content={<BusForm bus={activeData} onCloseForm={closeModal} />}
+      actions={[]}
+    />
+  );
+
   if (loadingBuses) return <Loading />;
+
+  if (buses.length === 0) {
+    return (
+      <DefaultZeroState
+        title="Nenhum ônibus cadastrado!"
+        children={
+          <View>
+            {renderForm}
+            <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
+          </View>
+        }
+      />
+    );
+  }
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -87,13 +112,7 @@ export default function BusScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <CustomDialog
-        visible={isModalOpen}
-        onDismiss={closeModal}
-        title={activeData ? "Editar Ônibus" : "Novo Ônibus"}
-        content={<BusForm bus={activeData} onCloseForm={closeModal} />}
-        actions={[]}
-      />
+      {renderForm}
 
       <CustomDialog
         visible={isDeleteModalOpen}

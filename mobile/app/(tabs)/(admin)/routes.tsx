@@ -1,4 +1,5 @@
 import { CustomDialog } from "@/components/CustomDialog";
+import { DefaultZeroState } from "@/components/DefaultZeroState";
 import { Loading } from "@/components/Loading";
 import { RouteForm } from "@/components/RouteForm";
 import { ThemedView } from "@/components/ThemedView";
@@ -66,7 +67,31 @@ export default function RoutesScreen() {
     />
   );
 
+  const renderForm = (
+    <CustomDialog
+      visible={isModalOpen}
+      onDismiss={closeModal}
+      title={activeData ? "Editar Rota" : "Nova Rota"}
+      content={<RouteForm route={activeData} onCloseForm={closeModal} />}
+      actions={[]}
+    />
+  );
+
   if (loadingRoutes) return <Loading />;
+
+  if (routes.length === 0) {
+    return (
+      <DefaultZeroState
+        title="Nenhuma rota cadastrada!"
+        children={
+          <View>
+            {renderForm}
+            <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
+          </View>
+        }
+      />
+    );
+  }
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -85,13 +110,7 @@ export default function RoutesScreen() {
         onEndReachedThreshold={0.1}
       />
 
-      <CustomDialog
-        visible={isModalOpen}
-        onDismiss={closeModal}
-        title={activeData ? "Editar Rota" : "Nova Rota"}
-        content={<RouteForm route={activeData} onCloseForm={closeModal} />}
-        actions={[]}
-      />
+      {renderForm}
 
       <CustomDialog
         visible={isDeleteModalOpen}
