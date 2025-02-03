@@ -4,7 +4,7 @@ import { arrayRemove, collection, doc, getDocs, runTransaction, setDoc } from "f
 import { LatLng } from "react-native-maps";
 import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
-type AddBusType = Pick<Bus, "name" | "schedule" | "seats">;
+type AddBusType = Pick<Bus, "name" | "schedule" | "seats" | "licensePlate">;
 
 export const addBus = async (bus: AddBusType): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
@@ -67,4 +67,10 @@ export const moveBus = async (busId: string, position: LatLng): Promise<void> =>
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
 
   await setDoc(doc(collectionRef, busId), { position, onRoute: true }, { merge: true });
+};
+
+export const stopBus = async (busId: string): Promise<void> => {
+  const collectionRef = collection(db, BUSES_COLLECTION_NAME);
+
+  await setDoc(doc(collectionRef, busId), { position: { latitude: 0, longitude: 0 }, onRoute: false }, { merge: true });
 };

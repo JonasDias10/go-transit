@@ -8,13 +8,10 @@ import { useBuses } from "@/hooks/useBuses";
 import { useStops } from "@/hooks/useStops";
 import { Bus } from "@/types/bus";
 import { Stop } from "@/types/stop";
-import { useEffect, useMemo, useState } from "react";
-import { Text } from "react-native-paper";
-
 import * as Location from "expo-location";
+import { useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
-
-import { fakeBusStartRoute } from "@/utils/fakeBus";
+import { Text } from "react-native-paper";
 
 export default function UserHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -36,10 +33,6 @@ export default function UserHomeScreen() {
     open: false,
     bus: {} as Bus | null,
   });
-
-  useEffect(() => {
-    fakeBusStartRoute("1rnPG06EhaeiVG3tBhXb", false);
-  }, []);
 
   useEffect(() => {
     (async () => {

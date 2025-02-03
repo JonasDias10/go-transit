@@ -66,10 +66,10 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\ntakenSeats: number\n  position: LatLng\n  onRoute: boolean\nroutes: Route[]\nreviews: Review[]",
+				"text": "BUS\n\n  id: string\n  name: string\n  schedule: string[]\n  seats: number\ntakenSeats: number\n  position: LatLng\nlicensePlate: string\n  onRoute: boolean\nroutes: Route[]\nreviews: Review[]",
 				"align": "middle",
 				"verticalAlign": "middle",
-				"growY": 86.51278452283145,
+				"growY": 116.21276621228458,
 				"url": "",
 				"scale": 1
 			},
@@ -377,9 +377,9 @@
 		{
 			"id": "pointer:pointer",
 			"typeName": "pointer",
-			"x": 283.0843151563568,
-			"y": 253.8047862524428,
-			"lastActivityTimestamp": 1738521139469,
+			"x": 390.0768897350686,
+			"y": 315.6598684307606,
+			"lastActivityTimestamp": 1738525570456,
 			"meta": {}
 		},
 		{
@@ -399,7 +399,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1038.4000244140625,
+				"w": 1164,
 				"h": 707.2000122070312
 			},
 			"insets": [
@@ -428,12 +428,12 @@
 			"typeName": "instance"
 		},
 		{
-			"editingShapeId": null,
+			"editingShapeId": "shape:k51No23Phre5mOZ4-8tIK",
 			"croppingShapeId": null,
 			"selectedShapeIds": [
 				"shape:k51No23Phre5mOZ4-8tIK"
 			],
-			"hoveredShapeId": "shape:k51No23Phre5mOZ4-8tIK",
+			"hoveredShapeId": null,
 			"erasingShapeIds": [],
 			"hintingShapeIds": [],
 			"focusedGroupId": null,
@@ -444,7 +444,7 @@
 		},
 		{
 			"x": 471.21335603077506,
-			"y": 366.7521667112994,
+			"y": 199.5762689320623,
 			"z": 0.5981723521655871,
 			"meta": {},
 			"id": "camera:page:page",

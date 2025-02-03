@@ -19,6 +19,7 @@ type Inputs = {
   name: string;
   schedule: Schedule[];
   seats: number;
+  licensePlate: string;
 };
 
 const BusSchema = Yup.object().shape({
@@ -34,6 +35,7 @@ const BusSchema = Yup.object().shape({
     .min(1, "Selecione pelo menos um horário")
     .required("O campo de horários é obrigatório"),
   seats: Yup.number().typeError("Apenas números").required("O campo de assentos é obrigatório"),
+  licensePlate: Yup.string().required("A placa é obrigatória"),
 });
 
 type Props = {
@@ -54,6 +56,7 @@ export function BusForm({ bus, onCloseForm }: Props) {
       name: bus?.name || "",
       schedule: bus?.schedule?.map((time) => ({ time })) || [{ time: "" }],
       seats: bus?.seats || 0,
+      licensePlate: bus?.licensePlate || "",
     },
     mode: "onChange",
   });
@@ -64,7 +67,7 @@ export function BusForm({ bus, onCloseForm }: Props) {
   });
 
   const onSubmit = async (data: Inputs) => {
-    const { name, schedule, seats } = data;
+    const { name, schedule, seats, licensePlate } = data;
 
     try {
       setLoading(true);
@@ -75,12 +78,14 @@ export function BusForm({ bus, onCloseForm }: Props) {
           name,
           schedule: schedule.map(({ time }) => time),
           seats,
+          licensePlate,
         });
       } else {
         await addBus({
           name,
           schedule: schedule.map(({ time }) => time),
           seats,
+          licensePlate,
         });
       }
 
@@ -106,6 +111,8 @@ export function BusForm({ bus, onCloseForm }: Props) {
       <CustomFormField name="name" control={control} label="Nome" error={errors.name?.message} />
 
       <CustomFormField name="seats" type="numeric" control={control} label="Assentos" error={errors.seats?.message} />
+
+      <CustomFormField name="licensePlate" control={control} label="Placa" error={errors.licensePlate?.message} />
 
       <View>
         <Text variant="titleMedium">Horários:</Text>
