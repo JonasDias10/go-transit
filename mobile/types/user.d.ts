@@ -1,3 +1,5 @@
+import { Bus } from "./bus";
+
 export type Role = "user" | "driver" | "admin";
 
 export type UserType = {
@@ -7,4 +9,5 @@ export type UserType = {
   role: Role;
   driverLicense: string;
   blocked: boolean;
+  buses?: Bus[];
 };

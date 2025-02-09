@@ -96,10 +96,10 @@
 				"dash": "draw",
 				"size": "m",
 				"font": "draw",
-				"text": "STOP\n\n  id: string\n  latitude: number\n  longitude: number\n  name: string\n  routes: Route[]",
+				"text": "STOP\n\n  id: string\norderInRoute: number\n  latitude: number\n  longitude: number\n  name: string\n  routes: Route[]",
 				"align": "middle",
 				"verticalAlign": "middle",
-				"growY": 0,
+				"growY": 53.783214312358666,
 				"url": "",
 				"scale": 1
 			},
@@ -377,9 +377,9 @@
 		{
 			"id": "pointer:pointer",
 			"typeName": "pointer",
-			"x": 390.0768897350686,
-			"y": 315.6598684307606,
-			"lastActivityTimestamp": 1738525570456,
+			"x": 1431.1418672070413,
+			"y": 277.66656927232737,
+			"lastActivityTimestamp": 1739054059509,
 			"meta": {}
 		},
 		{
@@ -399,7 +399,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1164,
+				"w": 1171.2000732421875,
 				"h": 707.2000122070312
 			},
 			"insets": [
@@ -428,10 +428,10 @@
 			"typeName": "instance"
 		},
 		{
-			"editingShapeId": "shape:k51No23Phre5mOZ4-8tIK",
+			"editingShapeId": "shape:BdnOgzGGl1MYHncKYPo4j",
 			"croppingShapeId": null,
 			"selectedShapeIds": [
-				"shape:k51No23Phre5mOZ4-8tIK"
+				"shape:BdnOgzGGl1MYHncKYPo4j"
 			],
 			"hoveredShapeId": null,
 			"erasingShapeIds": [],
@@ -443,9 +443,9 @@
 			"typeName": "instance_page_state"
 		},
 		{
-			"x": 471.21335603077506,
-			"y": 199.5762689320623,
-			"z": 0.5981723521655871,
+			"x": -525.657485568222,
+			"y": 195.49631524405564,
+			"z": 0.6023295768248957,
 			"meta": {},
 			"id": "camera:page:page",
 			"typeName": "camera"

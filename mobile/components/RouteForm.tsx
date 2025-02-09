@@ -1,33 +1,27 @@
 import { CustomFormField } from "@/components/CustomFormField";
-import { getAllStops } from "@/services/stopService";
-import { Stop } from "@/types/stop";
-import { ROUTE_SAVED_ERROR, ROUTE_SAVED_SUCCESS } from "@/utils/messages";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { FlatList, View } from "react-native";
-import { Button, Checkbox, ProgressBar, SegmentedButtons, Text, TextInput } from "react-native-paper";
-import * as Yup from "yup";
-
-import { getAllBuses } from "@/services/busService";
 import { addRoute, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
+import { Stop } from "@/types/stop";
+import { StopType } from "@/types/stopForm";
+import { ROUTE_SAVED_ERROR, ROUTE_SAVED_SUCCESS } from "@/utils/messages";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { View } from "react-native";
+import { Button, SegmentedButtons } from "react-native-paper";
 import Toast from "react-native-toast-message";
-
-type IdType = {
-  id: string;
-};
+import * as Yup from "yup";
+import { StepBuses } from "./StepBuses";
+import { StepStops } from "./StepStops";
 
 type Inputs = {
   name: string;
-  stops: string[];
   buses: string[];
 };
 
 const RouteSchema = Yup.object().shape({
   name: Yup.string().max(100, "Máximo de 100 caracteres").required("Campo obrigatório"),
-  stops: Yup.array().min(2, "Selecione pelo menos duas paradas").required("O campo de paradas é obrigatório"),
   buses: Yup.array().min(1, "Selecione pelo menos um veículo").required("O campo de veículos é obrigatório"),
 });
 
@@ -38,34 +32,11 @@ type Props = {
 
 export function RouteForm({ route, onCloseForm }: Props) {
   const [step, setStep] = useState("begin");
-
-  const [search, setSearch] = useState("");
-
   const [loading, setLoading] = useState(false);
 
-  const [stops, setStops] = useState<Stop[]>([]);
-  const [loadingStops, setLoadingStops] = useState(false);
-
-  const [loadingBuses, setLoadingBuses] = useState(false);
-  const [buses, setBuses] = useState<Bus[]>([]);
-
-  useEffect(() => {
-    setLoadingStops(true);
-
-    getAllStops()
-      .then((data) => setStops(data))
-      .catch((err) => console.error(err))
-      .finally(() => setLoadingStops(false));
-  }, []);
-
-  useEffect(() => {
-    setLoadingBuses(true);
-
-    getAllBuses()
-      .then((data) => setBuses(data))
-      .catch((err) => console.error(err))
-      .finally(() => setLoadingBuses(false));
-  }, []);
+  const [orderedStops, setOrderedStops] = useState<StopType[]>(
+    (route?.stops || []).map((stop, index) => ({ ...stop, orderInRoute: index })),
+  );
 
   const {
     control,
@@ -78,26 +49,21 @@ export function RouteForm({ route, onCloseForm }: Props) {
     resolver: yupResolver(RouteSchema),
     defaultValues: {
       name: route?.name || "",
-      stops: (route?.stops?.map(({ id }) => id) as string[]) || ([] as string[]),
       buses: (route?.buses?.map(({ id }) => id) as string[]) || ([] as string[]),
     },
     mode: "onChange",
   });
 
-  const handleCheckboxStopsChange = (stopId: string) => {
-    const selectedStops = getValues("stops");
+  const handleCheckboxStopsChange = (stop: Stop) => {
+    const updatedStops = orderedStops.some((s) => s.id === stop.id)
+      ? orderedStops.filter((s) => s.id !== stop.id)
+      : [...orderedStops, { ...stop, orderInRoute: orderedStops.length }];
 
-    const updatedStops = selectedStops.includes(stopId)
-      ? selectedStops.filter((id) => id !== stopId)
-      : [...selectedStops, stopId];
-
-    setValue("stops", updatedStops);
-    trigger("stops");
+    setOrderedStops(updatedStops);
   };
 
   const handleCheckboxBusesChange = (busId: string) => {
     const selectedBuses = getValues("buses");
-
     const updatedBuses = selectedBuses.includes(busId)
       ? selectedBuses.filter((id) => id !== busId)
       : [...selectedBuses, busId];
@@ -106,28 +72,23 @@ export function RouteForm({ route, onCloseForm }: Props) {
     trigger("buses");
   };
 
-  const onSubmit = async (data: Inputs) => {
-    const { name, stops, buses } = data;
+  const handleDragEnd = ({ data }: { data: StopType[] }) => {
+    setOrderedStops(data.map((stop, index) => ({ ...stop, orderInRoute: index })));
+  };
 
-    const selectedStops = stops.map((id) => ({ id }) as Stop);
+  const onSubmit = async (data: Inputs) => {
+    const { name, buses } = data;
+
     const selectedBuses = buses.map((id) => ({ id }) as Bus);
+    const selectedStops = orderedStops.map(({ id, orderInRoute }) => ({ id, orderInRoute }) as Stop);
 
     try {
       setLoading(true);
 
       if (route) {
-        await updateRoute(route.id, {
-          ...route,
-          name,
-          stops: selectedStops,
-          buses: selectedBuses,
-        });
+        await updateRoute(route.id, { ...route, name, stops: selectedStops, buses: selectedBuses });
       } else {
-        await addRoute({
-          name,
-          stops: selectedStops,
-          buses: selectedBuses,
-        });
+        await addRoute({ name, stops: selectedStops, buses: selectedBuses });
       }
 
       Toast.show({
@@ -139,7 +100,6 @@ export function RouteForm({ route, onCloseForm }: Props) {
         type: "error",
         text1: ROUTE_SAVED_ERROR,
       });
-
       console.error(error);
     } finally {
       setLoading(false);
@@ -153,106 +113,20 @@ export function RouteForm({ route, onCloseForm }: Props) {
     </View>
   );
 
-  const filterStops = useMemo(() => {
-    if (!search) return stops;
-
-    return stops.filter((stop) => stop.name.toLowerCase().includes(search.toLowerCase()));
-  }, [search, stops]);
-
-  const filterBuses = useMemo(() => {
-    if (!search) return buses;
-
-    return buses.filter((bus) => bus.name.toLowerCase().includes(search.toLowerCase()));
-  }, [buses, search]);
-
-  const renderSecondStep = (
-    <View>
-      <TextInput
-        mode="outlined"
-        label="Buscar paradas"
-        value={search}
-        onChangeText={setSearch}
-        style={{ marginBottom: 15 }}
-      />
-
-      <Text variant="titleMedium">Paradas:</Text>
-
-      {loadingStops ? (
-        <ProgressBar indeterminate style={{ marginVertical: 10 }} />
-      ) : (
-        <FlatList
-          style={{ marginTop: 5, maxHeight: 200 }}
-          data={filterStops}
-          renderItem={({ item }) => (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 10,
-              }}
-            >
-              <Text style={{ flex: 1 }}>{item.name}</Text>
-
-              <Checkbox
-                status={getValues("stops").includes(item.id) ? "checked" : "unchecked"}
-                onPress={() => handleCheckboxStopsChange(item.id)}
-              />
-            </View>
-          )}
-          keyExtractor={(item) => item.id}
-        />
-      )}
-
-      <Text variant="bodyMedium" style={{ marginBottom: 15, color: "red" }}>
-        {errors.stops?.message}
-      </Text>
-    </View>
+  const renderThirdStep = (
+    <StepStops
+      orderedStops={orderedStops}
+      onDragEnd={handleDragEnd}
+      onCheckboxStopsChange={handleCheckboxStopsChange}
+    />
   );
 
-  const renderThirdStep = (
-    <View>
-      <TextInput
-        mode="outlined"
-        label="Buscar ônibus"
-        value={search}
-        onChangeText={setSearch}
-        style={{ marginBottom: 15 }}
-      />
-
-      <Text variant="titleMedium">Ônibus:</Text>
-
-      {loadingBuses ? (
-        <ProgressBar indeterminate style={{ marginVertical: 10 }} />
-      ) : (
-        <FlatList
-          style={{ marginTop: 5, maxHeight: 200 }}
-          data={filterBuses}
-          renderItem={({ item }) => (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 10,
-              }}
-            >
-              <Text style={{ flex: 1 }}>{item.name}</Text>
-
-              <Checkbox
-                status={getValues("buses").includes(item.id) ? "checked" : "unchecked"}
-                onPress={() => handleCheckboxBusesChange(item.id)}
-              />
-            </View>
-          )}
-          keyExtractor={(item) => item.id}
-        />
-      )}
-
-      <Text variant="bodyMedium" style={{ marginBottom: 15, color: "red" }}>
-        {errors.buses?.message}
-      </Text>
-    </View>
+  const renderSecondStep = (
+    <StepBuses
+      onCheckboxBusesChange={handleCheckboxBusesChange}
+      getValues={getValues}
+      erroMessage={errors.buses?.message}
+    />
   );
 
   return (
@@ -261,28 +135,16 @@ export function RouteForm({ route, onCloseForm }: Props) {
         value={step}
         onValueChange={setStep}
         buttons={[
-          {
-            value: "begin",
-            label: "Início",
-            icon: "bus",
-          },
-          {
-            value: "stops",
-            label: "Paradas",
-            icon: "map-marker",
-          },
-          {
-            value: "buses",
-            label: "Ônibus",
-            icon: "bus",
-          },
+          { value: "begin", label: "Início", icon: "bus" },
+          { value: "buses", label: "Ônibus", icon: "bus" },
+          { value: "stops", label: "Paradas", icon: "map-marker" },
         ]}
         style={{ marginBottom: 15, borderRadius: 6 }}
       />
 
       {step === "begin" && renderFirstStep}
-      {step === "stops" && renderSecondStep}
-      {step === "buses" && renderThirdStep}
+      {step === "buses" && renderSecondStep}
+      {step === "stops" && renderThirdStep}
 
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2, marginTop: 2 }}>
         <Button
@@ -294,7 +156,7 @@ export function RouteForm({ route, onCloseForm }: Props) {
         </Button>
 
         <Button
-          disabled={step === "begin" || step === "stops"}
+          disabled={step !== "stops" || loading || orderedStops.length < 2}
           onPress={handleSubmit(onSubmit)}
           mode="contained"
           loading={loading}

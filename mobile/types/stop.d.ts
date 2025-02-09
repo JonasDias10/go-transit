@@ -6,4 +6,5 @@ export type Stop = {
   latitude: number;
   longitude: number;
   routes: Route[];
+  orderInRoute: number;
 };

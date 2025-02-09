@@ -14,6 +14,7 @@ import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { RouteProvider } from "@/contexts/RouteContext";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Toast from "react-native-toast-message";
 
 export default function RootLayout() {
@@ -42,22 +43,24 @@ function RootLayoutNav() {
   const { theme } = useTheme();
 
   return (
-    <PaperProvider theme={theme}>
-      <ErrorBoundaryComponent>
-        <AuthProvider>
-          <RouteProvider>
-            <BusProvider>
-              <StopProvider>
-                <BookmarkProvider>
-                  <Slot />
-                </BookmarkProvider>
-              </StopProvider>
-            </BusProvider>
-          </RouteProvider>
-        </AuthProvider>
-      </ErrorBoundaryComponent>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <PaperProvider theme={theme}>
+        <ErrorBoundaryComponent>
+          <AuthProvider>
+            <RouteProvider>
+              <BusProvider>
+                <StopProvider>
+                  <BookmarkProvider>
+                    <Slot />
+                  </BookmarkProvider>
+                </StopProvider>
+              </BusProvider>
+            </RouteProvider>
+          </AuthProvider>
+        </ErrorBoundaryComponent>
 
-      <Toast config={toastConfig} position="bottom" />
-    </PaperProvider>
+        <Toast config={toastConfig} position="bottom" />
+      </PaperProvider>
+    </GestureHandlerRootView>
   );
 }
