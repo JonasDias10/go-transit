@@ -66,6 +66,8 @@ export function useRating(busId: string) {
             text1: "Erro ao avaliar o Ônibus!",
             position: "top",
           });
+
+          console.error(error);
         } finally {
           setLoading(false);
         }

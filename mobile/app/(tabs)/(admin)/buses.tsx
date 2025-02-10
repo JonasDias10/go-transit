@@ -42,6 +42,8 @@ export default function BusScreen() {
         type: "error",
         text1: BUS_DELETED_ERROR,
       });
+
+      console.error(error);
     }
   };
 

@@ -25,7 +25,7 @@ export default function TabsLayout() {
     };
 
     if (isBlocked && !loading) handleUserBlocked();
-  }, [isBlocked, loading]);
+  }, [isBlocked, loading, signOut]);
 
   if (loading) return <Loading />;
 

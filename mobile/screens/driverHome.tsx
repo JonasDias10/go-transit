@@ -13,15 +13,22 @@ import { moveBus, stopBus } from "@/services/busService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
+import { getDistanceFromLatLonInMeters } from "@/utils/locationUtils";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
+import MapViewDirections from "react-native-maps-directions";
 import { Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
+
+const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 export default function DriverHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [visitedStops, setVisitedStops] = useState<Set<string>>(new Set());
+  const [nextStop, setNextStop] = useState<Stop | null>(null);
 
   const {
     closeModal: closeModalStartRoute,
@@ -52,6 +59,59 @@ export default function DriverHomeScreen() {
   const isRouteStarted = useMemo(() => {
     return selectedData.route !== null && selectedData.bus !== null;
   }, [selectedData]);
+
+  useEffect(() => {
+    if (location && isRouteStarted && selectedData.route) {
+      const checkIfStopIsVisited = () => {
+        const proximityThreshold = 50; // meters
+
+        const { stops: routeStops } = selectedData.route!;
+
+        routeStops.forEach((stop) => {
+          const distance = getDistanceFromLatLonInMeters(
+            {
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            },
+            {
+              latitude: stop.latitude,
+              longitude: stop.longitude,
+            },
+          );
+
+          if (distance <= proximityThreshold && !visitedStops.has(stop.id)) {
+            setVisitedStops((prev) => new Set(prev).add(stop.id));
+          }
+        });
+      };
+
+      checkIfStopIsVisited();
+    }
+  }, [location, isRouteStarted, selectedData, visitedStops]);
+
+  useEffect(() => {
+    if (selectedData.route && selectedData.route.stops.length > 0) {
+      const sortedStops = [...selectedData.route.stops].sort((a, b) => a.orderInRoute - b.orderInRoute);
+
+      const upcomingStop = sortedStops.find((stop) => !visitedStops.has(stop.id));
+
+      const stopCompleted = stops.find((stop) => stop.id === upcomingStop?.id);
+
+      setNextStop(stopCompleted || null);
+    }
+  }, [visitedStops, selectedData, stops]);
+
+  // useEffect(() => {
+  //   if (selectedData.route && visitedStops.size === selectedData.route.stops.length) {
+  //     Toast.show({
+  //       type: "success",
+  //       text1: "Todas as paradas foram visitadas!",
+  //       position: "top",
+  //     });
+
+  //     handleStopRoute();
+  //   }
+  // }, [visitedStops, selectedData]);
 
   useEffect(() => {
     (async () => {
@@ -95,7 +155,7 @@ export default function DriverHomeScreen() {
 
       onBusMove();
     }
-  }, [location, isRouteStarted]);
+  }, [location, isRouteStarted, selectedData?.bus?.id]);
 
   if (errorMsg) {
     return (
@@ -125,6 +185,8 @@ export default function DriverHomeScreen() {
         text1: "Erro ao Finalizar a Rota",
         position: "top",
       });
+
+      console.error(error);
     }
   };
 
@@ -145,6 +207,10 @@ export default function DriverHomeScreen() {
     const action = isRouteStarted ? openStopRouteModal : openModalStartRoute;
     action();
   };
+
+  console.log("Rendered DriverHomeScreen");
+
+  console.log("nextStop", nextStop);
 
   return (
     <ThemedView>
@@ -174,6 +240,26 @@ export default function DriverHomeScreen() {
             title={stop.name}
           />
         ))}
+
+        {isRouteStarted && location && nextStop && (
+          <MapViewDirections
+            origin={{
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            }}
+            destination={{
+              latitude: nextStop.latitude,
+              longitude: nextStop.longitude,
+            }}
+            apikey={String(mapsKey)}
+            strokeWidth={4}
+            strokeColor="blue"
+            optimizeWaypoints={true}
+            onError={(errorMessage) => {
+              console.error("Erro ao calcular rota: ", errorMessage);
+            }}
+          />
+        )}
       </MapView>
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />

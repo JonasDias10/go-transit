@@ -34,9 +34,7 @@ export function RouteForm({ route, onCloseForm }: Props) {
   const [step, setStep] = useState("begin");
   const [loading, setLoading] = useState(false);
 
-  const [orderedStops, setOrderedStops] = useState<StopType[]>(
-    (route?.stops || []).map((stop, index) => ({ ...stop, orderInRoute: index })),
-  );
+  const [orderedStops, setOrderedStops] = useState<StopType[]>(route?.stops || []);
 
   const {
     control,
@@ -80,7 +78,7 @@ export function RouteForm({ route, onCloseForm }: Props) {
     const { name, buses } = data;
 
     const selectedBuses = buses.map((id) => ({ id }) as Bus);
-    const selectedStops = orderedStops.map(({ id, orderInRoute }) => ({ id, orderInRoute }) as Stop);
+    const selectedStops = orderedStops.map(({ id, orderInRoute, name }) => ({ id, orderInRoute, name }) as Stop);
 
     try {
       setLoading(true);

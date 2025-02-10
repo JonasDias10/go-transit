@@ -34,7 +34,7 @@ export function ToggleRouteButton({ isRouteStarted, handleFabAction }: Props) {
     pulse.start();
 
     return () => pulse.stop();
-  }, []);
+  }, [scaleAnim]);
 
   return (
     <Animated.View

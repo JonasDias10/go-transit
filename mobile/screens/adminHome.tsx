@@ -76,7 +76,7 @@ export default function AdminHomeScreen() {
     setTimeout(() => {
       setPressStart(false);
 
-      router.push({
+      router.navigate({
         pathname: "/(tabs)/stops",
         params: { lat: coordinate.latitude, lng: coordinate.longitude },
       });

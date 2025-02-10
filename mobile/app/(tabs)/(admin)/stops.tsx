@@ -38,8 +38,10 @@ export default function StopsScreen() {
         latitude,
         longitude,
         routes: [],
+        orderInRoute: 0,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lng]);
 
   const filteredStops = useMemo(() => {
@@ -63,6 +65,8 @@ export default function StopsScreen() {
         type: "error",
         text1: STOP_DELETED_ERROR,
       });
+
+      console.error(error);
     }
   };
 

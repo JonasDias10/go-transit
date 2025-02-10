@@ -49,8 +49,6 @@ export default function SignUpScreen() {
     handleSubmit,
     formState: { errors },
     reset,
-    getValues,
-    trigger,
   } = useForm<Inputs>({
     resolver: yupResolver(SignSchema),
     defaultValues: {

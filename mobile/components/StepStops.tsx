@@ -3,7 +3,8 @@ import { Stop } from "@/types/stop";
 import { StopType } from "@/types/stopForm";
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
-import DraggableFlatList from "react-native-draggable-flatlist";
+import DraggableFlatList, { ScaleDecorator } from "react-native-draggable-flatlist";
+import { TouchableOpacity } from "react-native-gesture-handler";
 import { Checkbox, IconButton, ProgressBar, Text, TextInput } from "react-native-paper";
 
 type Props = {
@@ -20,9 +21,19 @@ export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Pr
   useEffect(() => {
     setLoadingStops(true);
     getAllStops()
-      .then((data) => setStops(data))
+      .then((data) => {
+        const orderedStopsMap = new Map(orderedStops.map((stop) => [stop.id, stop.orderInRoute]));
+
+        const sortedStops = data.sort((a, b) => {
+          const orderA = orderedStopsMap.get(a.id) ?? Infinity;
+          const orderB = orderedStopsMap.get(b.id) ?? Infinity;
+          return orderA - orderB;
+        });
+
+        setStops(sortedStops);
+      })
       .finally(() => setLoadingStops(false));
-  }, []);
+  }, [orderedStops]);
 
   const filterStops = useMemo(() => {
     if (!search) return stops;
@@ -59,22 +70,30 @@ export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Pr
           data={filterStops}
           onDragEnd={handleDragEnd}
           renderItem={({ item, drag }) => (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 10,
-              }}
-            >
-              <Text style={{ flex: 1 }}>{item.name}</Text>
-              <Checkbox
-                status={orderedStops.some((stop) => stop.id === item.id) ? "checked" : "unchecked"}
-                onPress={() => onCheckboxStopsChange(item)}
-              />
+            <ScaleDecorator>
+              <TouchableOpacity onLongPress={drag}>
+                <View
+                  style={{
+                    borderColor: "#E0E0E0",
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginBottom: 10,
+                    padding: 4,
+                  }}
+                >
+                  <Text style={{ flex: 1 }}>{item.name}</Text>
+                  <Checkbox
+                    status={orderedStops.some((stop) => stop.id === item.id) ? "checked" : "unchecked"}
+                    onPress={() => onCheckboxStopsChange(item)}
+                  />
 
-              <IconButton icon="drag" size={22} onLongPress={drag} />
-            </View>
+                  <IconButton icon="drag" size={22} />
+                </View>
+              </TouchableOpacity>
+            </ScaleDecorator>
           )}
           keyExtractor={(item) => item.id}
         />

@@ -10,7 +10,7 @@ import { Role, UserType } from "@/types/user";
 import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { IconButton, List, Searchbar, Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
 
@@ -169,12 +169,3 @@ export default function UsersScreen() {
     </ThemedView>
   );
 }
-
-const styles = StyleSheet.create({
-  fab: {
-    position: "absolute",
-    margin: 16,
-    right: 0,
-    bottom: 0,
-  },
-});

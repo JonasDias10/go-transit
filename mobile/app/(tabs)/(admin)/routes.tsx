@@ -43,6 +43,8 @@ export default function RoutesScreen() {
         type: "error",
         text1: ROUTE_DELETED_ERROR,
       });
+
+      console.error(error);
     }
   };
 

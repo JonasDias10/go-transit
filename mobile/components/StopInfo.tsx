@@ -50,7 +50,7 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
     const stopsIds = new Set(bookmarks?.stopBookmarks?.map(({ stopId }) => stopId));
 
     return stopsIds.has(completeStop.id);
-  }, [bookmarks?.stopBookmarks, stop?.id]);
+  }, [bookmarks?.stopBookmarks, completeStop]);
 
   const handleFavorite = async () => {
     if (!completeStop) return;

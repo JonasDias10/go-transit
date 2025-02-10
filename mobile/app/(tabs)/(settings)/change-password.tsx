@@ -46,7 +46,6 @@ export default function ChangePasswordScreen() {
     control,
     handleSubmit,
     formState: { errors },
-    getValues,
     reset,
   } = useForm<Inputs>({
     resolver: yupResolver(ChangePasswordSchema),

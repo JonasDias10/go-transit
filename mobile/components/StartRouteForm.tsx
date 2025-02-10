@@ -28,16 +28,29 @@ export function StartRouteForm({ routes, buses, onStartRoute }: Props) {
     if (!search || step !== 1) return routes;
 
     return routes.filter((route) => route.name.toLowerCase().includes(search.toLowerCase()));
-  }, [search, routes]);
+  }, [search, step, routes]);
 
   const filterBuses = useMemo(() => {
     const routeBuses = new Set(route?.buses.map(({ id }) => id) || []);
-    const busesInRoute = buses.filter((bus) => routeBuses.has(bus.id));
 
-    if (!search || step !== 2) return busesInRoute;
+    const availableBusesOnRoute = buses.filter((bus) => routeBuses.has(bus.id) && !bus.onRoute);
 
-    return busesInRoute.filter((bus) => bus.name.toLowerCase().includes(search.toLowerCase()));
-  }, [search, buses, route]);
+    if (!search || step !== 2) return availableBusesOnRoute;
+
+    return availableBusesOnRoute.filter((bus) => bus.name.toLowerCase().includes(search.toLowerCase()));
+  }, [route?.buses, buses, search, step]);
+
+  const getBeginRoute = (route: Route) => {
+    const firstStop = route.stops.find(({ orderInRoute }) => orderInRoute === 0);
+
+    return firstStop ? firstStop.name : "[Sem Início]";
+  };
+
+  const getEndRoute = (route: Route) => {
+    const lastStop = route.stops.find(({ orderInRoute }) => orderInRoute === route.stops.length - 1);
+
+    return lastStop ? lastStop.name : "[Sem Fim]";
+  };
 
   const firstStep = (
     <FlatList
@@ -46,7 +59,7 @@ export function StartRouteForm({ routes, buses, onStartRoute }: Props) {
       renderItem={({ item }) => (
         <List.Item
           title={item.name}
-          description={`Início: ${""} | Fim: ${""}`}
+          description={`Início: ${getBeginRoute(item)} | Fim: ${getEndRoute(item)}`}
           onPress={() => handleSelectRoute(item)}
           style={{ marginBottom: 5, borderRadius: 4, backgroundColor: theme.colors.background, padding: 4 }}
           right={() => <MaterialIcons name="keyboard-arrow-right" size={24} color={theme.colors.primary} />}

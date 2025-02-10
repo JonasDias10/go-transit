@@ -29,10 +29,10 @@ export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
 
   const [userData, setUserData] = useState<UserType | null>(null);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await clearAsyncStorage();
     await signOutFirebase(auth);
-  };
+  }, []);
 
   const fetchUser = useCallback(async () => {
     if (!firebaseUser) {
