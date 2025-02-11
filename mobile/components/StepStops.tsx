@@ -20,6 +20,7 @@ export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Pr
 
   useEffect(() => {
     setLoadingStops(true);
+
     getAllStops()
       .then((data) => {
         const orderedStopsMap = new Map(orderedStops.map((stop) => [stop.id, stop.orderInRoute]));
@@ -33,7 +34,9 @@ export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Pr
         setStops(sortedStops);
       })
       .finally(() => setLoadingStops(false));
-  }, [orderedStops]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filterStops = useMemo(() => {
     if (!search) return stops;

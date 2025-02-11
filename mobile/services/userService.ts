@@ -31,10 +31,12 @@ export const getAllUsers = async (): Promise<UserType[]> => {
 
 export const updateUser = async (userId: string, data: Partial<UserType>): Promise<void> => {
   const collectionRef = collection(db, USERS_COLLECTION_NAME);
+
   await setDoc(doc(collectionRef, userId), data, { merge: true });
 };
 
 export const blockUser = async (userId: string): Promise<void> => {
   const collectionRef = collection(db, USERS_COLLECTION_NAME);
+
   await setDoc(doc(collectionRef, userId), { blocked: true }, { merge: true });
 };

@@ -13,7 +13,6 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
-
 import Toast from "react-native-toast-message";
 
 export default function StopsScreen() {

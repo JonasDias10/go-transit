@@ -20,3 +20,5 @@ export const getDistanceFromLatLonInMeters = (loc1: LatLng, loc2: LatLng): numbe
 
   return R * c; // Distance in meters
 };
+
+export const PROXIMITY_THRESHOLD_METERS = 80;

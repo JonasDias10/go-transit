@@ -1,11 +1,9 @@
-import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
-
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { getUserData } from "@/services/userService";
 import { UserType } from "@/types/user";
 import { onAuthStateChanged, signOut as signOutFirebase, User } from "firebase/auth";
-
+import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { ContextProps } from "./contextTypes";
 
 export interface AuthContextType {

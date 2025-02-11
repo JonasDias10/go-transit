@@ -1,4 +1,6 @@
-import { BackHandler, View } from "react-native";
+import { addLog } from "@/services/logService";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
 import ErrorBoundary from "react-native-error-boundary";
 import { Button, Text } from "react-native-paper";
 
@@ -7,7 +9,27 @@ type Props = {
 };
 
 export function ErrorBoundaryComponent({ children }: Props) {
-  const closeApp = () => BackHandler.exitApp();
+  const [error, setError] = useState({
+    stackTrace: "",
+    error: new Error(""),
+  });
+
+  const sendLogs = useCallback(async () => {
+    console.log(error);
+    try {
+      await addLog({
+        stackTrace: error.stackTrace,
+        error: error.error.message,
+      });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setError({
+        stackTrace: "",
+        error: new Error(""),
+      });
+    }
+  }, [error]);
 
   const Fallback = () => (
     <View
@@ -23,15 +45,15 @@ export function ErrorBoundaryComponent({ children }: Props) {
         <Text variant="bodyLarge">Por favor, tente novamente mais tarde.</Text>
       </View>
 
-      <Button mode="contained" style={{ borderRadius: 10 }} onPress={closeApp}>
-        Fechar App e Enviar Logs
+      <Button mode="contained" style={{ borderRadius: 10 }} onPress={sendLogs}>
+        Enviar Logs
       </Button>
     </View>
   );
 
-  const errorHandler = (error: Error, stackTrace: string) => {
-    console.error(error, stackTrace);
-  };
+  const errorHandler = useCallback((error: Error, stackTrace: string) => {
+    setError({ error, stackTrace });
+  }, []);
 
   return (
     <ErrorBoundary FallbackComponent={Fallback} onError={errorHandler}>

@@ -13,7 +13,7 @@ import { moveBus, stopBus } from "@/services/busService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
-import { getDistanceFromLatLonInMeters } from "@/utils/locationUtils";
+import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/utils/locationUtils";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
@@ -63,19 +63,22 @@ export default function DriverHomeScreen() {
   useEffect(() => {
     if (location && isRouteStarted && selectedData.route) {
       const checkIfStopIsVisited = () => {
-        const proximityThreshold = 50; // meters
+        const proximityThreshold = PROXIMITY_THRESHOLD_METERS;
 
         const { stops: routeStops } = selectedData.route!;
 
         routeStops.forEach((stop) => {
+          const stopLatitude = stops.find((s) => s.id === stop.id)?.latitude || 0;
+          const stopLongitude = stops.find((s) => s.id === stop.id)?.longitude || 0;
+
           const distance = getDistanceFromLatLonInMeters(
             {
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
             },
             {
-              latitude: stop.latitude,
-              longitude: stop.longitude,
+              latitude: stopLatitude,
+              longitude: stopLongitude,
             },
           );
 
@@ -87,7 +90,7 @@ export default function DriverHomeScreen() {
 
       checkIfStopIsVisited();
     }
-  }, [location, isRouteStarted, selectedData, visitedStops]);
+  }, [isRouteStarted, location, selectedData.route, stops, visitedStops]);
 
   useEffect(() => {
     if (selectedData.route && selectedData.route.stops.length > 0) {
