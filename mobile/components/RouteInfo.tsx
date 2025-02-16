@@ -8,19 +8,20 @@ import { ToggleRouteButton } from "./ToggleRouteButton";
 type Props = {
   isRouteStarted: boolean;
   handleFabAction: () => void;
+  isLoading?: boolean;
   selectedData: {
     route: Route | null;
     bus: Bus | null;
   };
 };
 
-export function RouteInfo({ isRouteStarted, handleFabAction, selectedData }: Props) {
+export function RouteInfo({ isRouteStarted, handleFabAction, selectedData, isLoading }: Props) {
   const { theme } = useTheme();
 
   return (
     <View style={styles.modalContainer}>
       <View style={{ ...styles.container, backgroundColor: theme.colors.background }}>
-        <ToggleRouteButton isRouteStarted={isRouteStarted} handleFabAction={handleFabAction} />
+        <ToggleRouteButton isRouteStarted={isRouteStarted} handleFabAction={handleFabAction} isLoading={isLoading} />
 
         {isRouteStarted && (
           <View style={styles.content}>

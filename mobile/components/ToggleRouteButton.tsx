@@ -6,9 +6,10 @@ import { Button } from "react-native-paper";
 type Props = {
   isRouteStarted: boolean;
   handleFabAction: () => void;
+  isLoading?: boolean;
 };
 
-export function ToggleRouteButton({ isRouteStarted, handleFabAction }: Props) {
+export function ToggleRouteButton({ isRouteStarted, handleFabAction, isLoading }: Props) {
   const theme = useTheme();
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -50,6 +51,7 @@ export function ToggleRouteButton({ isRouteStarted, handleFabAction }: Props) {
         textColor={isRouteStarted ? theme.theme.colors.error : theme.theme.colors.primary}
         icon="directions"
         onPress={handleFabAction}
+        loading={isLoading}
       >
         {isRouteStarted ? "Finalizar Rota" : "Iniciar Rota"}
       </Button>

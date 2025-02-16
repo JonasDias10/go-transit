@@ -14,8 +14,9 @@ import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
 import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/utils/locationUtils";
+import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
 import MapViewDirections from "react-native-maps-directions";
 import { Text } from "react-native-paper";
@@ -29,6 +30,7 @@ export default function DriverHomeScreen() {
 
   const [visitedStops, setVisitedStops] = useState<Set<string>>(new Set());
   const [nextStop, setNextStop] = useState<Stop | null>(null);
+  const [isLoadingStopRoute, setIsLoadingStopRoute] = useState(false);
 
   const {
     closeModal: closeModalStartRoute,
@@ -60,61 +62,70 @@ export default function DriverHomeScreen() {
     return selectedData.route !== null && selectedData.bus !== null;
   }, [selectedData]);
 
+  const checkNextStop = useCallback(
+    (routeStops: Stop[]) => {
+      if (routeStops.length) {
+        const sortedStops = [...routeStops].sort((a, b) => a.orderInRoute - b.orderInRoute);
+        const upcomingStop = sortedStops.find((stop) => !visitedStops.has(stop.id));
+
+        const stopCompleted = stops.find((stop) => stop.id === upcomingStop?.id);
+
+        setNextStop(stopCompleted || null);
+      }
+    },
+    [stops, visitedStops],
+  );
+
+  const checkIfStopIsVisited = useCallback(
+    (routeStops: Stop[]) => {
+      const proximityThreshold = PROXIMITY_THRESHOLD_METERS;
+
+      routeStops.forEach((stop) => {
+        const stopLatitude = stops.find((s) => s.id === stop.id)?.latitude || 0;
+        const stopLongitude = stops.find((s) => s.id === stop.id)?.longitude || 0;
+
+        const distance = getDistanceFromLatLonInMeters(
+          {
+            latitude: location?.coords.latitude || 0,
+            longitude: location?.coords.longitude || 0,
+          },
+          {
+            latitude: stopLatitude,
+            longitude: stopLongitude,
+          },
+        );
+
+        if (distance <= proximityThreshold && !visitedStops.has(stop.id)) {
+          setVisitedStops((prev) => new Set(prev).add(stop.id));
+        }
+      });
+    },
+    [location, stops, visitedStops],
+  );
+
   useEffect(() => {
     if (location && isRouteStarted && selectedData.route) {
-      const checkIfStopIsVisited = () => {
-        const proximityThreshold = PROXIMITY_THRESHOLD_METERS;
+      const routeStops = selectedData.route?.stops || [];
 
-        const { stops: routeStops } = selectedData.route!;
+      checkIfStopIsVisited(routeStops);
 
-        routeStops.forEach((stop) => {
-          const stopLatitude = stops.find((s) => s.id === stop.id)?.latitude || 0;
-          const stopLongitude = stops.find((s) => s.id === stop.id)?.longitude || 0;
-
-          const distance = getDistanceFromLatLonInMeters(
-            {
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-            },
-            {
-              latitude: stopLatitude,
-              longitude: stopLongitude,
-            },
-          );
-
-          if (distance <= proximityThreshold && !visitedStops.has(stop.id)) {
-            setVisitedStops((prev) => new Set(prev).add(stop.id));
-          }
-        });
-      };
-
-      checkIfStopIsVisited();
+      checkNextStop(routeStops);
     }
-  }, [isRouteStarted, location, selectedData.route, stops, visitedStops]);
+  }, [checkIfStopIsVisited, checkNextStop, isRouteStarted, location, selectedData.route]);
 
   useEffect(() => {
-    if (selectedData.route && selectedData.route.stops.length > 0) {
-      const sortedStops = [...selectedData.route.stops].sort((a, b) => a.orderInRoute - b.orderInRoute);
+    const visitedStopsSize = visitedStops.size;
+    const routeStopsSize = selectedData.route?.stops.length || 0;
 
-      const upcomingStop = sortedStops.find((stop) => !visitedStops.has(stop.id));
-
-      const stopCompleted = stops.find((stop) => stop.id === upcomingStop?.id);
-
-      setNextStop(stopCompleted || null);
+    if (visitedStopsSize === routeStopsSize && isRouteStarted) {
+      Toast.show({
+        type: "success",
+        text1: "Todas as paradas foram visitadas!",
+        text2: "Se deseja finalizar a rota, clique em 'Finalizar Rota'",
+        position: "top",
+      });
     }
-  }, [visitedStops, selectedData, stops]);
-
-  // useEffect(() => {
-  //   if (selectedData.route && visitedStops.size === selectedData.route.stops.length) {
-  //     Toast.show({
-  //       type: "success",
-  //       text1: "Todas as paradas foram visitadas!",
-  //       position: "top",
-  //     });
-
-  //     handleStopRoute();
-  //   }
-  // }, [visitedStops, selectedData]);
+  }, [visitedStops, selectedData, isRouteStarted]);
 
   useEffect(() => {
     (async () => {
@@ -132,7 +143,7 @@ export default function DriverHomeScreen() {
         {
           accuracy: Location.Accuracy.High,
           distanceInterval: 2, // in meters
-          timeInterval: 1000, // in milliseconds
+          timeInterval: ONE_SECOND, // in milliseconds
         },
         (newLocation) => setLocation(newLocation),
       );
@@ -172,6 +183,8 @@ export default function DriverHomeScreen() {
 
   const handleStopRoute = async () => {
     try {
+      setIsLoadingStopRoute(true);
+
       const busId = String(selectedData?.bus?.id);
       await stopBus(busId);
       closeStopRouteModal();
@@ -190,6 +203,8 @@ export default function DriverHomeScreen() {
       });
 
       console.error(error);
+    } finally {
+      setIsLoadingStopRoute(false);
     }
   };
 
@@ -210,10 +225,6 @@ export default function DriverHomeScreen() {
     const action = isRouteStarted ? openStopRouteModal : openModalStartRoute;
     action();
   };
-
-  console.log("Rendered DriverHomeScreen");
-
-  console.log("nextStop", nextStop);
 
   return (
     <ThemedView>
@@ -293,7 +304,12 @@ export default function DriverHomeScreen() {
         ]}
       />
 
-      <RouteInfo isRouteStarted={isRouteStarted} handleFabAction={handleFabAction} selectedData={selectedData} />
+      <RouteInfo
+        isRouteStarted={isRouteStarted}
+        handleFabAction={handleFabAction}
+        selectedData={selectedData}
+        isLoading={isLoadingStopRoute}
+      />
     </ThemedView>
   );
 }
