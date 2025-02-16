@@ -8,10 +8,15 @@ import { useBuses } from "@/hooks/useBuses";
 import { useStops } from "@/hooks/useStops";
 import { Bus } from "@/types/bus";
 import { Stop } from "@/types/stop";
+import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
 import MapView from "react-native-maps";
-import { Text } from "react-native-paper";
+import MapViewDirections from "react-native-maps-directions";
+import { Text, TextInput } from "react-native-paper";
+
+const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 export default function UserHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -21,6 +26,8 @@ export default function UserHomeScreen() {
   const { stops, loading: loadingStops } = useStops();
 
   const filteredBuses = useMemo(() => {
+    if (!buses) return [];
+
     return buses.filter((bus) => bus.onRoute);
   }, [buses]);
 
@@ -50,7 +57,7 @@ export default function UserHomeScreen() {
         {
           accuracy: Location.Accuracy.High,
           distanceInterval: 2, // in meters
-          timeInterval: 1000, // in milliseconds
+          timeInterval: ONE_SECOND, // in milliseconds
         },
         (newLocation) => setLocation(newLocation),
       );
@@ -58,6 +65,16 @@ export default function UserHomeScreen() {
       return () => subscription.remove();
     })();
   }, []);
+
+  const stopLocation = useMemo(() => {
+    if (!stopInfo.stop) return null;
+    if (!stopInfo.stop.latitude || !stopInfo.stop.longitude) return null;
+
+    return {
+      stopLat: stopInfo.stop.latitude,
+      stopLon: stopInfo.stop.longitude,
+    };
+  }, [stopInfo.stop]);
 
   if (errorMsg) {
     return (
@@ -123,11 +140,40 @@ export default function UserHomeScreen() {
             }}
           />
         ))}
+
+        {location.coords && stopLocation && (
+          <MapViewDirections
+            origin={{
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            }}
+            destination={{
+              latitude: stopLocation.stopLat || 0,
+              longitude: stopLocation.stopLon || 0,
+            }}
+            apikey={String(mapsKey)}
+            strokeWidth={4}
+            strokeColor="blue"
+            optimizeWaypoints={true}
+            onError={(errorMessage) => {
+              console.error("Erro ao calcular rota: ", errorMessage);
+            }}
+          />
+        )}
       </MapView>
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 
       <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={onDismissBusInfo} />
+
+      <View style={{ position: "absolute", top: 100, left: 0, zIndex: 1, width: "100%", height: 50 }}>
+        <TextInput
+          label="Buscar Paradas"
+          mode="outlined"
+          style={{ width: "94%", marginHorizontal: "auto" }}
+          right={<TextInput.Icon icon="magnify" />}
+        />
+      </View>
     </ThemedView>
   );
 }
