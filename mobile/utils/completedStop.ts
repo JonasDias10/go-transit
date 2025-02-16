@@ -7,7 +7,7 @@ export const completedStop = (stop: Stop, routesMap: Map<string, Route>, busesMa
 
   const stopBuses = new Set(
     stopRoutes
-      .map(({ buses }) => buses)
+      .map((stop) => stop?.buses || [])
       .flat()
       .map(({ id }) => busesMap.get(id) as Bus),
   );

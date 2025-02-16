@@ -2,15 +2,14 @@ import { Loading } from "@/components/Loading";
 import { StopInfo } from "@/components/StopInfo";
 import { StopMarker } from "@/components/StopMarker";
 import { ThemedView } from "@/components/ThemedView";
+import { useStops } from "@/hooks/useStops";
+import { Stop } from "@/types/stop";
+import { ONE_SECOND } from "@/utils/times";
+import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import MapView, { LongPressEvent } from "react-native-maps";
 import { ProgressBar, Text } from "react-native-paper";
-
-import * as Location from "expo-location";
-
-import { useStops } from "@/hooks/useStops";
-import { Stop } from "@/types/stop";
 
 export default function AdminHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -41,7 +40,7 @@ export default function AdminHomeScreen() {
         {
           accuracy: Location.Accuracy.High,
           distanceInterval: 2, // in meters
-          timeInterval: 1000, // in milliseconds
+          timeInterval: ONE_SECOND, // in milliseconds
         },
         (newLocation) => setLocation(newLocation),
       );
@@ -76,11 +75,12 @@ export default function AdminHomeScreen() {
     setTimeout(() => {
       setPressStart(false);
 
-      router.navigate({
-        pathname: "/(tabs)/stops",
+      router.navigate("/(tabs)/(admin)/");
+      router.push({
+        pathname: "/(tabs)/(admin)/stops",
         params: { lat: coordinate.latitude, lng: coordinate.longitude },
       });
-    }, 1000);
+    }, ONE_SECOND);
   };
 
   return (
