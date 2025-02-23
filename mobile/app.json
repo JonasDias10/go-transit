@@ -8,7 +8,7 @@
     "scheme": "go-transit",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/images/go-transit.png",
+      "image": "./assets/images/splash-screen.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },

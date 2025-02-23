@@ -11,6 +11,7 @@ export const addUserData = async (userId: string, user: Partial<UserType>): Prom
     ...user,
     id: userId,
     blocked: false,
+    tourGuide: { userHomeTour: false, driverHomeTour: false, adminHomeTour: false },
   });
 };
 
@@ -39,4 +40,10 @@ export const blockUser = async (userId: string): Promise<void> => {
   const collectionRef = collection(db, USERS_COLLECTION_NAME);
 
   await setDoc(doc(collectionRef, userId), { blocked: true }, { merge: true });
+};
+
+export const completedTour = async (userId: string, data: Partial<UserType>): Promise<void> => {
+  const collectionRef = collection(db, USERS_COLLECTION_NAME);
+
+  await setDoc(doc(collectionRef, userId), data, { merge: true });
 };

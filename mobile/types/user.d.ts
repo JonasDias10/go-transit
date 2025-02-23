@@ -2,6 +2,12 @@ import { Bus } from "./bus";
 
 export type Role = "user" | "driver" | "admin";
 
+export type TourGuide = {
+  userHomeTour: boolean;
+  driverHomeTour: boolean;
+  adminHomeTour: boolean;
+};
+
 export type UserType = {
   id: string;
   name: string;
@@ -10,4 +16,5 @@ export type UserType = {
   driverLicense: string;
   blocked: boolean;
   buses?: Bus[];
+  tourGuide?: TourGuide;
 };
