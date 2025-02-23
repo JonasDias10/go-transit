@@ -8,6 +8,10 @@ export const setAsyncStorage = async (key: string, value: string) => {
   await AsyncStorage.setItem(key, value);
 };
 
+export const removeAsyncStorage = async (key: string) => {
+  await AsyncStorage.removeItem(key);
+};
+
 export const clearAsyncStorage = async () => {
   await AsyncStorage.clear();
 };

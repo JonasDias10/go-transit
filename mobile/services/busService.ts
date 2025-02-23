@@ -1,7 +1,7 @@
 import { db } from "@/config/firebase";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
-import { collection, doc, getDocs, runTransaction, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, increment, runTransaction, setDoc, updateDoc } from "firebase/firestore";
 import { LatLng } from "react-native-maps";
 import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
@@ -70,10 +70,37 @@ export const getAllBuses = async (): Promise<Bus[]> => {
 
 export const moveBus = async (busId: string, position: LatLng): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
-  await setDoc(doc(collectionRef, busId), { position, onRoute: true }, { merge: true });
+  await setDoc(doc(collectionRef, busId), { position, onRoute: true, takenSeats: 0 }, { merge: true });
 };
 
 export const stopBus = async (busId: string): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
-  await setDoc(doc(collectionRef, busId), { position: { latitude: 0, longitude: 0 }, onRoute: false }, { merge: true });
+  await setDoc(
+    doc(collectionRef, busId),
+    { position: { latitude: 0, longitude: 0 }, onRoute: false, takenSeats: 0 },
+    { merge: true },
+  );
+};
+
+export const incrementTakenSeats = async (busId: string): Promise<void> => {
+  const busRef = doc(db, BUSES_COLLECTION_NAME, busId);
+
+  await updateDoc(busRef, {
+    takenSeats: increment(1),
+  });
+};
+
+export const decrementTakenSeats = async (busId: string): Promise<void> => {
+  const busRef = doc(db, BUSES_COLLECTION_NAME, busId);
+  const docSnap = await getDoc(busRef);
+
+  if (docSnap.exists()) {
+    const currentSeats = docSnap.data().takenSeats || 0;
+
+    if (currentSeats > 0) {
+      await updateDoc(busRef, {
+        takenSeats: increment(-1),
+      });
+    }
+  }
 };

@@ -48,7 +48,7 @@ export default function SignInScreen() {
     try {
       setLoading(true);
       await signInWithEmailAndPassword(auth, email, password);
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } catch (error) {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;

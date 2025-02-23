@@ -83,7 +83,7 @@ export default function SignUpScreen() {
         });
       }
 
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } catch (error) {
       if (error instanceof FirebaseError) {
         const errorCode = error.code;

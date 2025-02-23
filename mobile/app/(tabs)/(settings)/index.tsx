@@ -21,11 +21,6 @@ const items: ItemType[] = [
     onPress: () => router.push("/(tabs)/(settings)/bookmarks"),
   },
   {
-    title: "Avaliar",
-    icon: "star",
-    onPress: () => {},
-  },
-  {
     title: "Meu App",
     icon: "bookmark",
     onPress: () => router.push("/(tabs)/(settings)/app-settings"),

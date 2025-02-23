@@ -1,6 +1,7 @@
 import { BusInfo } from "@/components/BusInfo";
 import { BusMarker } from "@/components/BusMarker";
 import { Loading } from "@/components/Loading";
+import { SearchStops } from "@/components/SearchStops";
 import { StopInfo } from "@/components/StopInfo";
 import { StopMarker } from "@/components/StopMarker";
 import { ThemedView } from "@/components/ThemedView";
@@ -11,19 +12,18 @@ import { Stop } from "@/types/stop";
 import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
 import MapView from "react-native-maps";
 import MapViewDirections from "react-native-maps-directions";
-import { Text, TextInput } from "react-native-paper";
+import { Text } from "react-native-paper";
 
 const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 export default function UserHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
   const { buses, loading: loadingBuses } = useBuses();
   const { stops, loading: loadingStops } = useStops();
+  const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
 
   const filteredBuses = useMemo(() => {
     if (!buses) return [];
@@ -65,16 +65,6 @@ export default function UserHomeScreen() {
       return () => subscription.remove();
     })();
   }, []);
-
-  const stopLocation = useMemo(() => {
-    if (!stopInfo.stop) return null;
-    if (!stopInfo.stop.latitude || !stopInfo.stop.longitude) return null;
-
-    return {
-      stopLat: stopInfo.stop.latitude,
-      stopLon: stopInfo.stop.longitude,
-    };
-  }, [stopInfo.stop]);
 
   if (errorMsg) {
     return (
@@ -141,15 +131,15 @@ export default function UserHomeScreen() {
           />
         ))}
 
-        {location.coords && stopLocation && (
+        {location.coords && selectedStop && (
           <MapViewDirections
             origin={{
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
             }}
             destination={{
-              latitude: stopLocation.stopLat || 0,
-              longitude: stopLocation.stopLon || 0,
+              latitude: selectedStop.latitude || 0,
+              longitude: selectedStop.longitude || 0,
             }}
             apikey={String(mapsKey)}
             strokeWidth={4}
@@ -166,14 +156,7 @@ export default function UserHomeScreen() {
 
       <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={onDismissBusInfo} />
 
-      <View style={{ position: "absolute", top: 100, left: 0, zIndex: 1, width: "100%", height: 50 }}>
-        <TextInput
-          label="Buscar Paradas"
-          mode="outlined"
-          style={{ width: "94%", marginHorizontal: "auto" }}
-          right={<TextInput.Icon icon="magnify" />}
-        />
-      </View>
+      <SearchStops stops={stops} setSelectedStop={setSelectedStop} />
     </ThemedView>
   );
 }

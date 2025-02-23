@@ -10,6 +10,7 @@ import { useModalManager } from "@/hooks/useModalManager";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useStops } from "@/hooks/useStops";
 import { moveBus, stopBus } from "@/services/busService";
+import { getAsyncStorage, removeAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
@@ -171,6 +172,20 @@ export default function DriverHomeScreen() {
     }
   }, [location, isRouteStarted, selectedData?.bus?.id]);
 
+  useEffect(() => {
+    const fetchSelectedData = async () => {
+      await getAsyncStorage("selectedData")
+        .then((data) => {
+          if (data) {
+            setSelectedData(JSON.parse(data));
+          }
+        })
+        .catch(console.error);
+    };
+
+    fetchSelectedData();
+  });
+
   if (errorMsg) {
     return (
       <ThemedView>
@@ -184,6 +199,8 @@ export default function DriverHomeScreen() {
   const handleStopRoute = async () => {
     try {
       setIsLoadingStopRoute(true);
+
+      await removeAsyncStorage("selectedData");
 
       const busId = String(selectedData?.bus?.id);
       await stopBus(busId);
@@ -219,6 +236,12 @@ export default function DriverHomeScreen() {
   const handleStartRoute = (route: Route, bus: Bus) => {
     setSelectedData({ route, bus });
     closeModalStartRoute();
+
+    try {
+      setAsyncStorage("selectedData", JSON.stringify({ route, bus }));
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleFabAction = () => {
