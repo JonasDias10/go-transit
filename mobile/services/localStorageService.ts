@@ -15,3 +15,7 @@ export const removeAsyncStorage = async (key: string) => {
 export const clearAsyncStorage = async () => {
   await AsyncStorage.clear();
 };
+
+export const multiGet = async (keys: string[]) => {
+  return await AsyncStorage.multiGet(keys);
+};

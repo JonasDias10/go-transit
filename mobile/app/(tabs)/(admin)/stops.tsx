@@ -25,6 +25,7 @@ export default function StopsScreen() {
   const { routes, loading: loadingRoutes } = useRoutes();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (lat && lng) {
@@ -51,6 +52,8 @@ export default function StopsScreen() {
 
   const handleConfirmDelete = async () => {
     try {
+      setIsDeleting(true);
+
       await deleteStop(activeData!.id);
 
       Toast.show({
@@ -66,6 +69,8 @@ export default function StopsScreen() {
       });
 
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -155,6 +160,7 @@ export default function StopsScreen() {
           {
             label: "Excluir",
             onPress: handleConfirmDelete,
+            isLoading: isDeleting,
             mode: "contained",
           },
         ]}

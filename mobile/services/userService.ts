@@ -36,10 +36,10 @@ export const updateUser = async (userId: string, data: Partial<UserType>): Promi
   await setDoc(doc(collectionRef, userId), data, { merge: true });
 };
 
-export const blockUser = async (userId: string): Promise<void> => {
+export const blockUser = async (userId: string, blocked: boolean): Promise<void> => {
   const collectionRef = collection(db, USERS_COLLECTION_NAME);
 
-  await setDoc(doc(collectionRef, userId), { blocked: true }, { merge: true });
+  await setDoc(doc(collectionRef, userId), { blocked }, { merge: true });
 };
 
 export const completedTour = async (userId: string, data: Partial<UserType>): Promise<void> => {

@@ -20,6 +20,7 @@ export default function BusScreen() {
 
   const { buses, loading: loadingBuses } = useBuses();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const filteredBuses = useMemo(() => {
     if (!searchQuery) return buses;
@@ -29,6 +30,8 @@ export default function BusScreen() {
 
   const handleConfirmDelete = async () => {
     try {
+      setIsDeleting(true);
+
       await deleteBus(activeData!.id);
 
       Toast.show({
@@ -44,6 +47,8 @@ export default function BusScreen() {
       });
 
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -130,6 +135,7 @@ export default function BusScreen() {
           {
             label: "Excluir",
             onPress: handleConfirmDelete,
+            isLoading: isDeleting,
             mode: "contained",
           },
         ]}

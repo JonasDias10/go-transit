@@ -19,6 +19,7 @@ export default function RoutesScreen() {
     useModalManager<Route>();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { routes, loading: loadingRoutes } = useRoutes();
 
@@ -30,6 +31,8 @@ export default function RoutesScreen() {
 
   const handleConfirmDelete = async () => {
     try {
+      setIsDeleting(true);
+
       await deleteRoute(activeData!.id);
 
       Toast.show({
@@ -45,6 +48,8 @@ export default function RoutesScreen() {
       });
 
       console.error(error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -127,6 +132,7 @@ export default function RoutesScreen() {
           },
           {
             label: "Excluir",
+            isLoading: isDeleting,
             onPress: handleConfirmDelete,
             mode: "contained",
           },

@@ -29,6 +29,7 @@ export default function UsersScreen() {
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<UserType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isBlocking, setIsBlocking] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -64,7 +65,9 @@ export default function UsersScreen() {
   const handleConfirmBlockUser = async () => {
     if (activeData) {
       try {
-        await blockUser(activeData.id);
+        setIsBlocking(true);
+
+        await blockUser(activeData.id, !activeData.blocked);
 
         setUsers((prev) => prev.map((u) => (u.id === activeData.id ? { ...u, blocked: !u.blocked } : u)));
 
@@ -79,6 +82,8 @@ export default function UsersScreen() {
           type: "error",
           text1: USER_BLOCKED_ERROR,
         });
+      } finally {
+        setIsBlocking(false);
       }
     }
 
@@ -160,7 +165,8 @@ export default function UsersScreen() {
             mode: "outlined",
           },
           {
-            label: "Bloquear",
+            label: activeData?.blocked ? "Desbloquear" : "Bloquear",
+            isLoading: isBlocking,
             onPress: handleConfirmBlockUser,
             mode: "contained",
           },

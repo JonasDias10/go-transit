@@ -3,6 +3,7 @@ import { Button, Dialog, DialogProps, Portal } from "react-native-paper";
 
 type Action = {
   label: string;
+  isLoading?: boolean;
   onPress: () => void;
   mode?: "text" | "contained" | "outlined";
 };
@@ -35,6 +36,8 @@ export function CustomDialog({
               key={index}
               onPress={action.onPress}
               mode={action.mode || "text"}
+              loading={action.isLoading}
+              disabled={action.isLoading}
               style={{ borderRadius: 10, paddingHorizontal: 10 }}
             >
               {action.label}

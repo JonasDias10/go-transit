@@ -10,12 +10,12 @@ import { useModalManager } from "@/hooks/useModalManager";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useStops } from "@/hooks/useStops";
 import { moveBus, stopBus } from "@/services/busService";
-import { getAsyncStorage, removeAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
+import { multiGet, removeAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
 import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/utils/locationUtils";
-import { ONE_SECOND } from "@/utils/times";
+import { THREE_SECONDS } from "@/utils/times";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
@@ -78,7 +78,7 @@ export default function DriverHomeScreen() {
   );
 
   const checkIfStopIsVisited = useCallback(
-    (routeStops: Stop[]) => {
+    async (routeStops: Stop[]) => {
       const proximityThreshold = PROXIMITY_THRESHOLD_METERS;
 
       routeStops.forEach((stop) => {
@@ -98,6 +98,8 @@ export default function DriverHomeScreen() {
 
         if (distance <= proximityThreshold && !visitedStops.has(stop.id)) {
           setVisitedStops((prev) => new Set(prev).add(stop.id));
+
+          setAsyncStorage("visitedStops", JSON.stringify(Array.from(visitedStops))).catch(console.error);
         }
       });
     },
@@ -136,15 +138,15 @@ export default function DriverHomeScreen() {
         return setErrorMsg("Permissão para acessar a localização foi negada.");
       }
 
-      let initialLocation = await Location.getCurrentPositionAsync({});
+      let initialLocation = await Location.getCurrentPositionAsync();
 
       setLocation(initialLocation);
 
       const subscription = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.High,
-          distanceInterval: 2, // in meters
-          timeInterval: ONE_SECOND, // in milliseconds
+          distanceInterval: 10, // in meters
+          timeInterval: THREE_SECONDS, // in milliseconds
         },
         (newLocation) => setLocation(newLocation),
       );
@@ -173,18 +175,25 @@ export default function DriverHomeScreen() {
   }, [location, isRouteStarted, selectedData?.bus?.id]);
 
   useEffect(() => {
-    const fetchSelectedData = async () => {
-      await getAsyncStorage("selectedData")
-        .then((data) => {
-          if (data) {
-            setSelectedData(JSON.parse(data));
+    const fetchSelectedData = () => {
+      multiGet(["selectedData", "visitedStops"])
+        .then((values) => {
+          const selectedData = values[0][1];
+          const visitedStops = values[1][1];
+
+          if (selectedData) {
+            setSelectedData(JSON.parse(selectedData));
+          }
+
+          if (visitedStops) {
+            setVisitedStops(new Set(JSON.parse(visitedStops)));
           }
         })
         .catch(console.error);
     };
 
     fetchSelectedData();
-  });
+  }, []);
 
   if (errorMsg) {
     return (
@@ -201,6 +210,7 @@ export default function DriverHomeScreen() {
       setIsLoadingStopRoute(true);
 
       await removeAsyncStorage("selectedData");
+      await removeAsyncStorage("visitedStops");
 
       const busId = String(selectedData?.bus?.id);
       await stopBus(busId);

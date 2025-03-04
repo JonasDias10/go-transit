@@ -49,7 +49,7 @@ export default function UserHomeScreen() {
         return setErrorMsg("Permissão para acessar a localização foi negada.");
       }
 
-      let initialLocation = await Location.getCurrentPositionAsync({});
+      let initialLocation = await Location.getCurrentPositionAsync();
 
       setLocation(initialLocation);
 
