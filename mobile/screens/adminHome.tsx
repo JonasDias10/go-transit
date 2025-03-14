@@ -1,14 +1,14 @@
+import { LeafletMap } from "@/components/LeafletMap";
 import { Loading } from "@/components/Loading";
 import { StopInfo } from "@/components/StopInfo";
-import { StopMarker } from "@/components/StopMarker";
 import { ThemedView } from "@/components/ThemedView";
 import { useStops } from "@/hooks/useStops";
+import { LatLng } from "@/types/latLng";
 import { Stop } from "@/types/stop";
 import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import MapView, { LongPressEvent } from "react-native-maps";
 import { ProgressBar, Text } from "react-native-paper";
 
 export default function AdminHomeScreen() {
@@ -67,10 +67,8 @@ export default function AdminHomeScreen() {
     setStopInfo({ open: false, stop: null });
   };
 
-  const onMapPress = (event: LongPressEvent) => {
+  const onMapPress = ({ latitude, longitude }: LatLng) => {
     setPressStart(true);
-
-    const { coordinate } = event.nativeEvent;
 
     setTimeout(() => {
       setPressStart(false);
@@ -78,39 +76,29 @@ export default function AdminHomeScreen() {
       router.navigate("/(tabs)/(admin)/");
       router.push({
         pathname: "/(tabs)/(admin)/stops",
-        params: { lat: coordinate.latitude, lng: coordinate.longitude },
+        params: { lat: latitude, lng: longitude },
       });
     }, ONE_SECOND);
   };
 
   return (
     <ThemedView>
-      <MapView
-        style={{ flex: 1 }}
-        provider="google"
-        showsUserLocation
-        followsUserLocation
-        zoomControlEnabled
-        initialRegion={{
+      <LeafletMap
+        tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        userLocation={{
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          title: "Minha Localização",
         }}
+        markers={stops.map((stop) => ({
+          id: String(stop.id),
+          latitude: stop.latitude,
+          longitude: stop.longitude,
+          title: stop.name,
+        }))}
         onLongPress={onMapPress}
-      >
-        {stops.map((mark, index) => (
-          <StopMarker
-            key={index}
-            onPress={() => onPresStopMarker(mark)}
-            coordinate={{
-              latitude: mark?.latitude || 0,
-              longitude: mark?.longitude || 0,
-            }}
-            title={mark.name}
-          />
-        ))}
-      </MapView>
+        onMarkerClick={(marker) => console.log("onMarkerClick: ", marker.id)}
+      />
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 

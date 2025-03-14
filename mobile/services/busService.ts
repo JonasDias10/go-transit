@@ -1,8 +1,8 @@
 import { db } from "@/config/firebase";
 import { Bus } from "@/types/bus";
+import { LatLng } from "@/types/latLng";
 import { Route } from "@/types/route";
 import { collection, doc, getDoc, getDocs, increment, runTransaction, setDoc, updateDoc } from "firebase/firestore";
-import { LatLng } from "react-native-maps";
 import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
 type AddBusType = Pick<Bus, "name" | "schedule" | "seats" | "licensePlate">;

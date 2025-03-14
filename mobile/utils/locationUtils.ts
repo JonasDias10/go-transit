@@ -1,4 +1,4 @@
-import { LatLng } from "react-native-maps";
+import { LatLng } from "@/types/latLng";
 
 /**
  * Calculates the distance between two coordinates in meters.

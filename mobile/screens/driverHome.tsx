@@ -1,9 +1,9 @@
 import { CustomDialog } from "@/components/CustomDialog";
+import { LeafletMap } from "@/components/LeafletMap";
 import { Loading } from "@/components/Loading";
 import { RouteInfo } from "@/components/RouteInfo";
 import { StartRouteForm } from "@/components/StartRouteForm";
 import { StopInfo } from "@/components/StopInfo";
-import { StopMarker } from "@/components/StopMarker";
 import { ThemedView } from "@/components/ThemedView";
 import { useBuses } from "@/hooks/useBuses";
 import { useModalManager } from "@/hooks/useModalManager";
@@ -18,12 +18,8 @@ import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/uti
 import { THREE_SECONDS } from "@/utils/times";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import MapView from "react-native-maps";
-import MapViewDirections from "react-native-maps-directions";
 import { Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
-
-const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 export default function DriverHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -261,53 +257,22 @@ export default function DriverHomeScreen() {
 
   return (
     <ThemedView>
-      <MapView
-        style={{ flex: 1 }}
-        provider="google"
-        showsUserLocation
-        showsTraffic
-        showsBuildings
-        followsUserLocation
-        zoomControlEnabled={false}
-        initialRegion={{
+      <LeafletMap
+        tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        userLocation={{
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          title: "Minha Localização",
         }}
-      >
-        {stops.map((stop, index) => (
-          <StopMarker
-            key={index}
-            onPress={() => onPresStopMarker(stop)}
-            coordinate={{
-              latitude: stop?.latitude || 0,
-              longitude: stop?.longitude || 0,
-            }}
-            title={stop.name}
-          />
-        ))}
-
-        {isRouteStarted && location && nextStop && (
-          <MapViewDirections
-            origin={{
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-            }}
-            destination={{
-              latitude: nextStop.latitude,
-              longitude: nextStop.longitude,
-            }}
-            apikey={String(mapsKey)}
-            strokeWidth={4}
-            strokeColor="blue"
-            optimizeWaypoints={true}
-            onError={(errorMessage) => {
-              console.error("Erro ao calcular rota: ", errorMessage);
-            }}
-          />
-        )}
-      </MapView>
+        markers={stops.map((stop) => ({
+          id: String(stop.id),
+          latitude: stop.latitude,
+          longitude: stop.longitude,
+          title: stop.name,
+        }))}
+        onLongPress={(latitude, longitude) => console.log(latitude, longitude)}
+        onMarkerClick={(marker) => console.log("onMarkerClick: ", marker.id)}
+      />
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 

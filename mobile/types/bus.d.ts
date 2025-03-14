@@ -1,4 +1,4 @@
-import { LatLng } from "react-native-maps";
+import { LatLng } from "./latLng";
 import { Review } from "./review";
 import { Route } from "./route";
 

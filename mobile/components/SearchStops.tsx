@@ -46,7 +46,7 @@ export function SearchStops({ stops, setSelectedStop }: Props) {
   return (
     <View style={{ position: "absolute", top: 100, left: 0, zIndex: 1, width: "100%" }}>
       <TextInput
-        label="Buscar Paradas"
+        label="Onde Deseja Ir?"
         mode="outlined"
         value={searchQuery}
         onChangeText={handleSearch}

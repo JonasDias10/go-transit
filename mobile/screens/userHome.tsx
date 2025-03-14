@@ -1,22 +1,19 @@
 import { BusInfo } from "@/components/BusInfo";
-import { BusMarker } from "@/components/BusMarker";
+import { LeafletMap } from "@/components/LeafletMap";
 import { Loading } from "@/components/Loading";
 import { SearchStops } from "@/components/SearchStops";
 import { StopInfo } from "@/components/StopInfo";
-import { StopMarker } from "@/components/StopMarker";
 import { ThemedView } from "@/components/ThemedView";
 import { useBuses } from "@/hooks/useBuses";
 import { useStops } from "@/hooks/useStops";
+import { fetchOSRMRoute } from "@/services/osrmService";
 import { Bus } from "@/types/bus";
+import { LatLng } from "@/types/latLng";
 import { Stop } from "@/types/stop";
 import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
-import MapView from "react-native-maps";
-import MapViewDirections from "react-native-maps-directions";
 import { Text } from "react-native-paper";
-
-const mapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 export default function UserHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
@@ -49,9 +46,9 @@ export default function UserHomeScreen() {
         return setErrorMsg("Permissão para acessar a localização foi negada.");
       }
 
-      let initialLocation = await Location.getCurrentPositionAsync();
+      let initialLocation = await Location.getLastKnownPositionAsync();
 
-      setLocation(initialLocation);
+      setLocation(initialLocation as Location.LocationObject);
 
       const subscription = await Location.watchPositionAsync(
         {
@@ -65,6 +62,31 @@ export default function UserHomeScreen() {
       return () => subscription.remove();
     })();
   }, []);
+
+  const [route, setRoute] = useState<LatLng[]>([]);
+
+  useEffect(() => {
+    const fetchRoute = async () => {
+      if (!location?.coords) return [];
+
+      const [lat, lng] = [-11.327038, -41.862882];
+
+      const route = await fetchOSRMRoute({
+        begin: {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        },
+        end: {
+          latitude: lat,
+          longitude: lng,
+        },
+      });
+
+      setRoute(route);
+    };
+
+    fetchRoute();
+  }, [location, selectedStop]);
 
   if (errorMsg) {
     return (
@@ -94,63 +116,22 @@ export default function UserHomeScreen() {
 
   return (
     <ThemedView>
-      <MapView
-        style={{ flex: 1 }}
-        provider="google"
-        showsUserLocation
-        followsUserLocation
-        zoomControlEnabled
-        initialRegion={{
+      <LeafletMap
+        tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        userLocation={{
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          title: "Minha Localização",
         }}
-      >
-        {stops.map((stop, index) => (
-          <StopMarker
-            key={index}
-            onPress={() => onPresStopMarker(stop)}
-            coordinate={{
-              latitude: stop?.latitude || 0,
-              longitude: stop?.longitude || 0,
-            }}
-            title={stop.name}
-          />
-        ))}
-
-        {filteredBuses.map((bus, index) => (
-          <BusMarker
-            key={index}
-            title={bus.name}
-            onPress={() => onPresBusMarker(bus)}
-            coordinate={{
-              latitude: bus?.position?.latitude || 0,
-              longitude: bus?.position?.longitude || 0,
-            }}
-          />
-        ))}
-
-        {location.coords && selectedStop && (
-          <MapViewDirections
-            origin={{
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-            }}
-            destination={{
-              latitude: selectedStop.latitude || 0,
-              longitude: selectedStop.longitude || 0,
-            }}
-            apikey={String(mapsKey)}
-            strokeWidth={4}
-            strokeColor="blue"
-            optimizeWaypoints={true}
-            onError={(errorMessage) => {
-              console.error("Erro ao calcular rota: ", errorMessage);
-            }}
-          />
-        )}
-      </MapView>
+        markers={stops.map((stop) => ({
+          id: String(stop.id),
+          latitude: stop.latitude,
+          longitude: stop.longitude,
+          title: stop.name,
+        }))}
+        onLongPress={({ latitude, longitude }) => console.log(latitude, longitude)}
+        onMarkerClick={(marker) => console.log("onMarkerClick: ", marker.id)}
+      />
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
 
