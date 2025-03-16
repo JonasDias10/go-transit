@@ -24,7 +24,6 @@ import Toast from "react-native-toast-message";
 export default function DriverHomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject>();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
   const [visitedStops, setVisitedStops] = useState<Set<string>>(new Set());
   const [nextStop, setNextStop] = useState<Stop | null>(null);
   const [isLoadingStopRoute, setIsLoadingStopRoute] = useState(false);
@@ -231,8 +230,12 @@ export default function DriverHomeScreen() {
     }
   };
 
-  const onPresStopMarker = (stop: Stop) => {
-    setStopInfo({ open: true, stop });
+  const onPresStopMarker = (stopId: string) => {
+    const stop = stops.find((stop) => String(stop.id) === stopId);
+
+    if (stop) {
+      setStopInfo({ open: true, stop });
+    }
   };
 
   const onDismissStopInfo = () => {
@@ -263,15 +266,22 @@ export default function DriverHomeScreen() {
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
           title: "Minha Localização",
+          icon: "https://cdn0.iconfinder.com/data/icons/map-location-solid-style/91/Map_-_Location_Solid_Style_28-1024.png",
+          type: "user",
         }}
-        markers={stops.map((stop) => ({
+        stops={stops.map((stop) => ({
           id: String(stop.id),
           latitude: stop.latitude,
           longitude: stop.longitude,
           title: stop.name,
+          type: "stop",
+          icon: "https://cdn2.iconfinder.com/data/icons/transportation-133/100/Bus-stop-02-1024.png",
         }))}
-        onLongPress={(latitude, longitude) => console.log(latitude, longitude)}
-        onMarkerClick={(marker) => console.log("onMarkerClick: ", marker.id)}
+        onMarkerClick={(marker) => {
+          if (marker.type === "stop") {
+            onPresStopMarker(String(marker.id));
+          }
+        }}
       />
 
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
