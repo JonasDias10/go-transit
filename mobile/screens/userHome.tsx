@@ -4,6 +4,7 @@ import { Loading } from "@/components/Loading";
 import { SearchStops } from "@/components/SearchStops";
 import { StopInfo } from "@/components/StopInfo";
 import { ThemedView } from "@/components/ThemedView";
+import { useAuth } from "@/hooks/useAuth";
 import { useBuses } from "@/hooks/useBuses";
 import { useStops } from "@/hooks/useStops";
 import { fetchOSRMRoute } from "@/services/osrmService";
@@ -14,8 +15,11 @@ import { ONE_SECOND } from "@/utils/times";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "react-native-paper";
+import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
 export default function UserHomeScreen() {
+  const { tourGuide } = useAuth();
+  const { start } = useTourGuideController();
   const [location, setLocation] = useState<Location.LocationObject>();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const { buses, loading: loadingBuses } = useBuses();
@@ -25,7 +29,6 @@ export default function UserHomeScreen() {
 
   const filteredBuses = useMemo(() => {
     if (!buses) return [];
-
     return buses.filter((bus) => bus.onRoute);
   }, [buses]);
 
@@ -40,15 +43,24 @@ export default function UserHomeScreen() {
   });
 
   useEffect(() => {
+    if (tourGuide.userHomeTour) {
+      setTimeout(() => {
+        console.log("start");
+        start();
+      }, 5000);
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourGuide.userHomeTour]);
+
+  useEffect(() => {
     (async () => {
       let { status } = await Location.requestForegroundPermissionsAsync();
-
       if (status !== "granted") {
         return setErrorMsg("Permissão para acessar a localização foi negada.");
       }
 
       let initialLocation = await Location.getLastKnownPositionAsync();
-
       setLocation(initialLocation as Location.LocationObject);
 
       const subscription = await Location.watchPositionAsync(
@@ -97,32 +109,30 @@ export default function UserHomeScreen() {
 
   if (!location || loadingStops || loadingBuses) return <Loading />;
 
-  const onPresStopMarker = (stopId: string) => {
-    const stop = stops.find((stop) => String(stop.id) === stopId);
-
-    if (stop) {
-      setStopInfo({ open: true, stop });
-    }
-  };
-
-  const onDismissStopInfo = () => {
-    setStopInfo({ open: false, stop: null });
-  };
-
-  const onPresBusMarker = (busId: string) => {
-    const bus = buses.find((bus) => String(bus.id) === busId);
-
-    if (bus) {
-      setBusInfo({ open: true, bus });
-    }
-  };
-
-  const onDismissBusInfo = () => {
-    setBusInfo({ open: false, bus: null });
-  };
-
   return (
     <ThemedView>
+      <TourGuideZoneByPosition
+        shape="rectangle"
+        top={140}
+        left={0}
+        height={50}
+        width="100%"
+        zone={1}
+        text="Busque um destino e selecione para ver o melhor trajeto até ele."
+        isTourGuide
+      />
+
+      <TourGuideZoneByPosition
+        shape="rectangle"
+        top={0}
+        left={0}
+        height="90%"
+        width="100%"
+        zone={2}
+        text="Selecione parada ou ônibus para ver suas informações."
+        isTourGuide
+      />
+
       <LeafletMap
         tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
         userLocation={{
@@ -155,20 +165,12 @@ export default function UserHomeScreen() {
             color: "red",
           },
         ]}
-        onMarkerClick={(marker) => {
-          if (marker.type === "stop") {
-            onPresStopMarker(String(marker.id));
-          } else if (marker.type === "bus") {
-            onPresBusMarker(String(marker.id));
-          }
-        }}
       />
 
-      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
-
-      <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={onDismissBusInfo} />
-
       <SearchStops stops={stops} setSelectedStop={setSelectedStop} />
+
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={() => setStopInfo({ open: false, stop: null })} />
+      <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={() => setBusInfo({ open: false, bus: null })} />
     </ThemedView>
   );
 }

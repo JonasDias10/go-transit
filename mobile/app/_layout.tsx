@@ -14,9 +14,9 @@ import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { RouteProvider } from "@/contexts/RouteContext";
-import { CopilotProvider } from "react-native-copilot";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Toast from "react-native-toast-message";
+import { TourGuideProvider } from "rn-tourguide";
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -46,23 +46,31 @@ function RootLayoutNav() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PaperProvider theme={theme}>
-        <CopilotProvider>
-          <ErrorBoundaryComponent>
-            <AuthProvider>
-              <RouteProvider>
-                <BusProvider>
-                  <StopProvider>
-                    <BookmarkProvider>
+        <ErrorBoundaryComponent>
+          <AuthProvider>
+            <RouteProvider>
+              <BusProvider>
+                <StopProvider>
+                  <BookmarkProvider>
+                    <TourGuideProvider
+                      preventOutsideInteraction
+                      labels={{
+                        finish: "Finalizar",
+                        next: "Próximo",
+                        previous: "Anterior",
+                        skip: "Pular",
+                      }}
+                    >
                       <Slot />
-                    </BookmarkProvider>
-                  </StopProvider>
-                </BusProvider>
-              </RouteProvider>
-            </AuthProvider>
-          </ErrorBoundaryComponent>
+                    </TourGuideProvider>
+                  </BookmarkProvider>
+                </StopProvider>
+              </BusProvider>
+            </RouteProvider>
+          </AuthProvider>
+        </ErrorBoundaryComponent>
 
-          <Toast config={toastConfig} position="bottom" />
-        </CopilotProvider>
+        <Toast config={toastConfig} position="bottom" />
       </PaperProvider>
     </GestureHandlerRootView>
   );

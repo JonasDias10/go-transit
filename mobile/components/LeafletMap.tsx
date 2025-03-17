@@ -154,6 +154,12 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"/>
           </head>
+          <style>
+            html, body {
+              margin: 0;
+              padding: 0;
+            }
+          </style>
           <body>
             <div id="map" style="width:100%; height:100vh;"></div>
             <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>

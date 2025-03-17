@@ -1,7 +1,7 @@
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { getUserData } from "@/services/userService";
-import { UserType } from "@/types/user";
+import { TourGuide, UserType } from "@/types/user";
 import { onAuthStateChanged, signOut as signOutFirebase, User } from "firebase/auth";
 import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { ContextProps } from "./contextTypes";
@@ -10,6 +10,7 @@ export interface AuthContextType {
   authenticated: boolean;
   loading: boolean;
   user: User | null;
+  tourGuide: TourGuide;
   isAdmin: boolean;
   isUser: boolean;
   isDriver: boolean;
@@ -74,6 +75,14 @@ export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
     return {
       user: firebaseUser,
       authenticated: !!firebaseUser,
+      tourGuide:
+        userData?.tourGuide ||
+        ({
+          userHomeTour: false,
+          adminHomeTour: false,
+          adminManagerTour: false,
+          driverHomeTour: false,
+        } as TourGuide),
       isBlocked: userData?.blocked || false,
       loading,
       isDriver,

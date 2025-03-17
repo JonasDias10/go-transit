@@ -11,7 +11,12 @@ export const addUserData = async (userId: string, user: Partial<UserType>): Prom
     ...user,
     id: userId,
     blocked: false,
-    tourGuide: { userHomeTour: false, driverHomeTour: false, adminHomeTour: false },
+    tourGuide: {
+      userHomeTour: true,
+      driverHomeTour: true,
+      adminHomeTour: true,
+      adminManagerTour: true,
+    },
   });
 };
 
