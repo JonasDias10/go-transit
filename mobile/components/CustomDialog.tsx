@@ -4,7 +4,7 @@ import { Button, Dialog, DialogProps, Portal } from "react-native-paper";
 type Action = {
   label: string;
   isLoading?: boolean;
-  onPress: () => void;
+  onPress: VoidFunction;
   mode?: "text" | "contained" | "outlined";
 };
 

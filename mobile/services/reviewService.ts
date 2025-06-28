@@ -43,12 +43,3 @@ export const getReviewByBusAndUser = async (busId: string, userId: string): Prom
 
   return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Review)[0] || null;
 };
-
-export const getAllReviewsByBus = async (busId: string): Promise<Review[]> => {
-  const collectionRef = collection(db, REVIEWS_COLLECTION_NAME);
-  const q = query(collectionRef, where("busId", "==", busId));
-
-  const querySnapshot = await getDocs(q);
-
-  return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Review) || [];
-};

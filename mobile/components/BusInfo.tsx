@@ -101,7 +101,13 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
             contentContainerStyle={{ ...styles.content }}
             data={completeBus.stops}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <StopCard stop={item} />}
+            renderItem={({ item }) => (
+              <StopCard
+                stop={item}
+                isNextStop={item.id === completeBus.nextStopId}
+                etaToNextStopInSeconds={completeBus.etaToNextStopInSeconds}
+              />
+            )}
             ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
           />
 

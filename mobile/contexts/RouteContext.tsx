@@ -53,7 +53,7 @@ export const RouteProvider: React.FC<ContextProps> = ({ children }) => {
   }, [authenticated]);
 
   const memorizedValue = useMemo(() => {
-    return { routes, loading, error };
+    return { routes: routes ?? [], loading, error };
   }, [routes, loading, error]);
 
   return <RouteContext.Provider value={memorizedValue}>{children}</RouteContext.Provider>;

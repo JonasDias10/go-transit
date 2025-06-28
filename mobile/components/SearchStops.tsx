@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { Stop } from "@/types/stop";
 import React, { useCallback, useMemo, useState } from "react";
 import { FlatList, Keyboard, View } from "react-native";
@@ -6,9 +7,13 @@ import { List, TextInput } from "react-native-paper";
 type Props = {
   stops: Stop[];
   setSelectedStop: React.Dispatch<React.SetStateAction<Stop | null>>;
+  selectedStop: Stop | null;
+  clearRoute: VoidFunction;
 };
 
-export function SearchStops({ stops, setSelectedStop }: Props) {
+export function SearchStops({ stops, setSelectedStop, selectedStop, clearRoute }: Props) {
+  const { isDarkTheme } = useTheme();
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredStops = useMemo(() => {
@@ -29,6 +34,11 @@ export function SearchStops({ stops, setSelectedStop }: Props) {
     [setSelectedStop],
   );
 
+  const handleClearRoute = useCallback(() => {
+    setSelectedStop(null);
+    clearRoute();
+  }, [clearRoute, setSelectedStop]);
+
   const renderItem = (stop: Stop) => (
     <List.Item
       onPress={() => handleSelectStop(stop)}
@@ -44,9 +54,9 @@ export function SearchStops({ stops, setSelectedStop }: Props) {
   );
 
   return (
-    <View style={{ position: "absolute", top: 80, left: 0, zIndex: 1, width: "100%" }}>
+    <View style={{ position: "absolute", top: 60, left: 0, zIndex: 1, width: "100%" }}>
       <TextInput
-        label="Onde Deseja Ir?"
+        label="Tem alguma parada em mente?"
         mode="outlined"
         value={searchQuery}
         onChangeText={handleSearch}
@@ -54,12 +64,29 @@ export function SearchStops({ stops, setSelectedStop }: Props) {
         right={<TextInput.Icon icon="magnify" />}
       />
 
+      {selectedStop && (
+        <List.Item
+          onPress={handleClearRoute}
+          style={{
+            backgroundColor: isDarkTheme ? "#333" : "#f0f0f0",
+            marginBottom: 5,
+            marginHorizontal: "3%",
+            borderRadius: 5,
+            flexDirection: "row",
+            justifyContent: "space-between",
+          }}
+          title={selectedStop.name}
+          left={(props) => <List.Icon {...props} icon="map-marker" />}
+          right={(props) => <List.Icon {...props} icon="close" />}
+        />
+      )}
+
       {filteredStops.length > 0 && (
         <FlatList
           data={filteredStops}
           keyExtractor={(item) => String(item.id)}
           style={{
-            backgroundColor: "white",
+            backgroundColor: isDarkTheme ? "black" : "white",
             position: "absolute",
             top: 60,
             left: "3%",

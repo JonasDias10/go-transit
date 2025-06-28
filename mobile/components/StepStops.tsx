@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { getAllStops } from "@/services/stopService";
 import { Stop } from "@/types/stop";
 import { StopType } from "@/types/stopForm";
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Props) {
+  const { isDarkTheme, theme } = useTheme();
+
   const [search, setSearch] = useState("");
   const [stops, setStops] = useState<Stop[]>([]);
   const [loadingStops, setLoadingStops] = useState(true);
@@ -78,6 +81,7 @@ export function StepStops({ orderedStops, onDragEnd, onCheckboxStopsChange }: Pr
                 <View
                   style={{
                     borderColor: "#E0E0E0",
+                    backgroundColor: isDarkTheme ? theme.colors.surface : theme.colors.background,
                     borderWidth: 1,
                     borderRadius: 10,
                     flexDirection: "row",

@@ -60,6 +60,7 @@ function RootLayoutNav() {
                         previous: "Anterior",
                         skip: "Pular",
                       }}
+                      backdropColor={theme.colors.backdrop}
                     >
                       <Slot />
                     </TourGuideProvider>
@@ -70,7 +71,7 @@ function RootLayoutNav() {
           </AuthProvider>
         </ErrorBoundaryComponent>
 
-        <Toast config={toastConfig} position="bottom" />
+        <Toast config={toastConfig} position="top" />
       </PaperProvider>
     </GestureHandlerRootView>
   );

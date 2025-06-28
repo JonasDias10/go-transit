@@ -1,4 +1,5 @@
 import { CustomFormField } from "@/components/CustomFormField";
+import { useTheme } from "@/hooks/useTheme";
 import { addRoute, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
@@ -31,6 +32,8 @@ type Props = {
 };
 
 export function RouteForm({ route, onCloseForm }: Props) {
+  const { theme } = useTheme();
+
   const [step, setStep] = useState("begin");
   const [loading, setLoading] = useState(false);
 
@@ -133,8 +136,20 @@ export function RouteForm({ route, onCloseForm }: Props) {
         value={step}
         onValueChange={setStep}
         buttons={[
-          { value: "begin", label: "Início", icon: "bus" },
-          { value: "buses", label: "Ônibus", icon: "bus" },
+          {
+            value: "begin",
+            label: "Início",
+            icon: "home",
+            style: {
+              backgroundColor: !!errors.name?.message ? theme.colors.errorContainer : undefined,
+            },
+          },
+          {
+            value: "buses",
+            label: "Ônibus",
+            icon: "bus",
+            style: { backgroundColor: !!errors.buses?.message ? theme.colors.errorContainer : undefined },
+          },
           { value: "stops", label: "Paradas", icon: "map-marker" },
         ]}
         style={{ marginBottom: 15, borderRadius: 6 }}

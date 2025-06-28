@@ -4,9 +4,10 @@ import { getUserData } from "@/services/userService";
 import { TourGuide, UserType } from "@/types/user";
 import { onAuthStateChanged, signOut as signOutFirebase, User } from "firebase/auth";
 import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import Toast from "react-native-toast-message";
 import { ContextProps } from "./contextTypes";
 
-export interface AuthContextType {
+export type AuthContextType = {
   authenticated: boolean;
   loading: boolean;
   user: User | null;
@@ -15,82 +16,129 @@ export interface AuthContextType {
   isUser: boolean;
   isDriver: boolean;
   isBlocked: boolean;
-  signOut: () => void;
-}
+  signOut: VoidFunction;
+  handleUpdateTourGuide: (tourGuide: Partial<TourGuide>) => void;
+};
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
+const defaultTourGuide: TourGuide = {
+  userHomeTour: false,
+  adminHomeTour: false,
+  driverHomeTour: false,
+};
+
 export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-
-  const [loadingFirebaseUser, setLoadingFirebaseUser] = useState<boolean>(true);
-  const [loadingUserData, setLoadingUserData] = useState<boolean>(true);
-
+  const [loadingFirebaseUser, setLoadingFirebaseUser] = useState(true);
+  const [loadingUserData, setLoadingUserData] = useState(true);
   const [userData, setUserData] = useState<UserType | null>(null);
 
   const signOut = useCallback(async () => {
-    await clearAsyncStorage();
-    await signOutFirebase(auth);
+    try {
+      await signOutFirebase(auth);
+      await clearAsyncStorage();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+
+      Toast.show({
+        type: "error",
+        text1: "Falha ao realizar logout.",
+      });
+
+      console.error("Error signing out:", message);
+    }
   }, []);
 
-  const fetchUser = useCallback(async () => {
-    if (!firebaseUser) {
-      setLoadingUserData(false);
-      return;
+  const fetchUserData = useCallback(async () => {
+    if (!firebaseUser?.uid) {
+      return setLoadingUserData(false);
     }
 
     try {
-      const userData = await getUserData(firebaseUser!.uid);
+      setLoadingUserData(true);
+
+      const userData = await getUserData(firebaseUser.uid);
 
       setUserData(userData);
     } catch (error) {
-      console.error(error);
+      const message = error instanceof Error ? error.message : String(error);
+
+      console.error("Error fetching user data:", message);
+
+      setUserData(null);
     } finally {
       setLoadingUserData(false);
     }
-  }, [firebaseUser]);
+  }, [firebaseUser?.uid]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setFirebaseUser(user);
+    let isMounted = true;
 
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!isMounted) return;
+
+      setFirebaseUser(user);
       setLoadingFirebaseUser(false);
 
-      if (user) return fetchUser();
+      if (user) {
+        return fetchUserData();
+      }
 
       setUserData(null);
       setLoadingUserData(false);
     });
 
-    return () => unsubscribe();
-  }, [fetchUser]);
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [fetchUserData]);
+
+  const handleUpdateTourGuide = useCallback(
+    (tourGuide: Partial<TourGuide>) => {
+      setUserData(
+        (prevState) =>
+          ({
+            ...prevState,
+            tourGuide: {
+              ...prevState?.tourGuide,
+              ...tourGuide,
+            },
+          }) as UserType,
+      );
+    },
+    [setUserData],
+  );
 
   const memorizedValue = useMemo(() => {
-    const isDriver = userData?.role === "driver" || false;
-    const isAdmin = userData?.role === "admin" || false;
-    const isUser = userData?.role === "user" || false;
-
-    const loading = loadingFirebaseUser || loadingUserData;
+    const role = userData?.role;
+    const isDriver = role === "driver";
+    const isAdmin = role === "admin";
+    const isUser = role === "user";
 
     return {
       user: firebaseUser,
       authenticated: !!firebaseUser,
-      tourGuide:
-        userData?.tourGuide ||
-        ({
-          userHomeTour: false,
-          adminHomeTour: false,
-          adminManagerTour: false,
-          driverHomeTour: false,
-        } as TourGuide),
-      isBlocked: userData?.blocked || false,
-      loading,
+      tourGuide: userData?.tourGuide ?? defaultTourGuide,
+      isBlocked: userData?.blocked ?? false,
+      loading: loadingFirebaseUser || loadingUserData,
       isDriver,
       isAdmin,
       isUser,
       signOut,
+      handleUpdateTourGuide,
     };
-  }, [firebaseUser, loadingFirebaseUser, signOut, loadingUserData, userData]);
+  }, [
+    firebaseUser,
+    userData?.role,
+    userData?.tourGuide,
+    userData?.blocked,
+    loadingFirebaseUser,
+    loadingUserData,
+    signOut,
+    handleUpdateTourGuide,
+  ]);
 
   return <AuthContext.Provider value={memorizedValue}>{children}</AuthContext.Provider>;
 };

@@ -4,17 +4,17 @@
   "description": "Go Transit Mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "private": true,
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "expo lint",
     "tunnel": "expo start --tunnel",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\"",
-    "build-preview": "eas build --profile preview --platform android"
+    "build-preview-android": "eas build --profile preview --platform android"
   },
   "jest": {
     "preset": "jest-expo"
@@ -68,6 +68,5 @@
     "prettier": "^3.5.0",
     "react-test-renderer": "18.2.0",
     "typescript": "~5.3.3"
-  },
-  "private": true
+  }
 }

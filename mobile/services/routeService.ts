@@ -32,7 +32,6 @@ export const addRoute = async (route: AddRouteType): Promise<void> => {
     transaction.set(routeDocRef, {
       ...route,
       id: routeId,
-      reviews: [],
     });
 
     route.buses.forEach(({ id }) => {

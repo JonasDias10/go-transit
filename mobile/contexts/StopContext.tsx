@@ -53,7 +53,7 @@ export const StopProvider: React.FC<ContextProps> = ({ children }) => {
   }, [authenticated]);
 
   const memorizedValue = useMemo(() => {
-    return { stops, loading, error };
+    return { stops: stops ?? [], loading, error };
   }, [stops, loading, error]);
 
   return <StopContext.Provider value={memorizedValue}>{children}</StopContext.Provider>;

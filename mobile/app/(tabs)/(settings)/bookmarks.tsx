@@ -2,14 +2,22 @@ import { Loading } from "@/components/Loading";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/hooks/useAuth";
 import { useBookmarks } from "@/hooks/useBookmarks";
+import { useBuses } from "@/hooks/useBuses";
 import { removeBusBookmark, removeStopBookmark } from "@/services/bookmarkService";
-import { IconButton, List } from "react-native-paper";
+import { useMemo } from "react";
+import { View } from "react-native";
+import { IconButton, List, Text } from "react-native-paper";
 
 export default function BookmarksScreen() {
   const { bookmarks, loading: loadingBookmarks } = useBookmarks();
+
   const { user } = useAuth();
 
-  if (loadingBookmarks) return <Loading />;
+  const { buses, loading: loadingBuses } = useBuses();
+
+  const busMap = useMemo(() => new Map(buses.map((bus) => [bus.id, bus])), [buses]);
+
+  if (loadingBookmarks || loadingBuses) return <Loading />;
 
   const stopBookmarks = bookmarks?.stopBookmarks || [];
   const busBookmarks = bookmarks?.busBookmarks || [];
@@ -34,6 +42,14 @@ export default function BookmarksScreen() {
             <List.Item
               key={busId}
               title={name}
+              description={
+                <View>
+                  <Text variant="bodySmall">Horários: {busMap.get(busId)?.schedule.join(" - ")}</Text>
+                  <Text variant="bodySmall">
+                    Status: {busMap.get(busId)?.onRoute ? "Está em rota." : "Está fora de rota."}
+                  </Text>
+                </View>
+              }
               right={(props) => (
                 <IconButton {...props} icon="delete" onPress={() => removeBusBookmark(user!.uid, busId)} />
               )}

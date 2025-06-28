@@ -59,7 +59,7 @@ export function StartRouteForm({ routes, buses, onStartRoute }: Props) {
       renderItem={({ item }) => (
         <List.Item
           title={item.name}
-          description={`Início: ${getBeginRoute(item)} | Fim: ${getEndRoute(item)}`}
+          description={`Início em ${getBeginRoute(item)} - Fim em ${getEndRoute(item)}`}
           onPress={() => handleSelectRoute(item)}
           style={{ marginBottom: 5, borderRadius: 4, backgroundColor: theme.colors.background, padding: 4 }}
           right={() => <MaterialIcons name="keyboard-arrow-right" size={24} color={theme.colors.primary} />}

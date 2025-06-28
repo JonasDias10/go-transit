@@ -1,13 +1,20 @@
 {
-    "build": {
-        "preview": {
-            "android": {
-                "buildType": "apk"
-            },
-            "env": {}
-        }
-    },
-    "cli": {
-        "appVersionSource": "remote"
+  "build": {
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_KEY": "REDACTED_GOOGLE_API_KEY",
+        "EXPO_PUBLIC_AUTH_DOMAIN": "go-transit-tcc-1.firebaseapp.com",
+        "EXPO_PUBLIC_PROJECT_ID": "go-transit-tcc-1",
+        "EXPO_PUBLIC_STORAGE_BUCKET": "go-transit-tcc-1.firebasestorage.app",
+        "EXPO_PUBLIC_MESSAGING_SENDER_ID": "911918143889",
+        "EXPO_PUBLIC_APP_ID": "1:911918143889:web:293f88f1b273e4a1772230"
+      }
     }
+  },
+  "cli": {
+    "appVersionSource": "remote"
+  }
 }

@@ -2,6 +2,7 @@ import { db } from "@/config/firebase";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
 import { collection, doc, getDocs, runTransaction, setDoc } from "firebase/firestore";
+import { removeAllBookmarksForEntity } from "./bookmarkService";
 import { ROUTES_COLLECTION_NAME, STOPS_COLLECTION_NAME } from "./collections";
 
 type AddStopType = Pick<Stop, "name" | "latitude" | "longitude">;
@@ -29,6 +30,12 @@ export const deleteStop = async (stopId: string): Promise<void> => {
 
     const stop = stopSnap.data() as Stop;
     const routes = stop.routes;
+
+    await removeAllBookmarksForEntity({
+      id: stopId,
+      type: "stop",
+      transaction,
+    });
 
     for (const { id } of routes) {
       const routeDocRef = doc(db, ROUTES_COLLECTION_NAME, id);

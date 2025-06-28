@@ -3,9 +3,19 @@ import { Bus } from "@/types/bus";
 import { LatLng } from "@/types/latLng";
 import { Route } from "@/types/route";
 import { collection, doc, getDoc, getDocs, increment, runTransaction, setDoc, updateDoc } from "firebase/firestore";
+import { removeAllBookmarksForEntity } from "./bookmarkService";
 import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME, ROUTES_COLLECTION_NAME } from "./collections";
 
+type PartialBus = Partial<Bus>;
+
 type AddBusType = Pick<Bus, "name" | "schedule" | "seats" | "licensePlate">;
+
+type MoveBusType = {
+  busId: string;
+  currentPosition: LatLng;
+  nextStopId: string | null;
+  etaToNextStopInSeconds: number;
+};
 
 export const addBus = async (bus: AddBusType): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
@@ -17,8 +27,8 @@ export const addBus = async (bus: AddBusType): Promise<void> => {
     onRoute: false,
     routes: [],
     reviews: [],
-    position: { latitude: 0, longitude: 0 },
-  });
+    currentPosition: { latitude: 0, longitude: 0 },
+  } as PartialBus);
 };
 
 export const updateBus = async (busId: string, bus: Partial<AddBusType>): Promise<void> => {
@@ -37,6 +47,12 @@ export const deleteBus = async (busId: string): Promise<void> => {
     const bus = busSnap.data() as Bus;
     const routes = bus.routes;
     const reviews = bus.reviews;
+
+    await removeAllBookmarksForEntity({
+      id: busId,
+      type: "bus",
+      transaction,
+    });
 
     reviews.forEach(({ id }) => {
       const reviewDocRef = doc(db, REVIEWS_COLLECTION_NAME, id);
@@ -68,16 +84,33 @@ export const getAllBuses = async (): Promise<Bus[]> => {
   return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Bus) || [];
 };
 
-export const moveBus = async (busId: string, position: LatLng): Promise<void> => {
+export const moveBus = async ({
+  busId,
+  currentPosition,
+  nextStopId,
+  etaToNextStopInSeconds,
+}: MoveBusType): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
-  await setDoc(doc(collectionRef, busId), { position, onRoute: true, takenSeats: 0 }, { merge: true });
+
+  await setDoc(
+    doc(collectionRef, busId),
+    { currentPosition, onRoute: true, takenSeats: 0, nextStopId, etaToNextStopInSeconds } as PartialBus,
+    { merge: true },
+  );
 };
 
 export const stopBus = async (busId: string): Promise<void> => {
   const collectionRef = collection(db, BUSES_COLLECTION_NAME);
+
   await setDoc(
     doc(collectionRef, busId),
-    { position: { latitude: 0, longitude: 0 }, onRoute: false, takenSeats: 0 },
+    {
+      currentPosition: { latitude: 0, longitude: 0 },
+      onRoute: false,
+      takenSeats: 0,
+      nextStopId: null,
+      etaToNextStopInSeconds: 0,
+    } as PartialBus,
     { merge: true },
   );
 };

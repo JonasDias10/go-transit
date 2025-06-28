@@ -6,7 +6,6 @@ export type TourGuide = {
   userHomeTour: boolean;
   driverHomeTour: boolean;
   adminHomeTour: boolean;
-  adminManagerTour: boolean;
 };
 
 export type UserType = {

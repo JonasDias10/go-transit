@@ -5,44 +5,55 @@ import { RouteInfo } from "@/components/RouteInfo";
 import { StartRouteForm } from "@/components/StartRouteForm";
 import { StopInfo } from "@/components/StopInfo";
 import { ThemedView } from "@/components/ThemedView";
+import { useAuth } from "@/hooks/useAuth";
 import { useBuses } from "@/hooks/useBuses";
-import { useModalManager } from "@/hooks/useModalManager";
 import { useRoutes } from "@/hooks/useRoutes";
+import { useStartDriving } from "@/hooks/useStartDriving";
 import { useStops } from "@/hooks/useStops";
-import { moveBus, stopBus } from "@/services/busService";
-import { multiGet, removeAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
-import { Bus } from "@/types/bus";
-import { Route } from "@/types/route";
+import { useUserLocation } from "@/hooks/useUserLocation";
+import { moveBus } from "@/services/busService";
+import { setAsyncStorage } from "@/services/localStorageService";
+import { completedTour } from "@/services/userService";
 import { Stop } from "@/types/stop";
+import { STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/iconsMap";
 import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/utils/locationUtils";
-import { THREE_SECONDS } from "@/utils/times";
+import { TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
 import * as Location from "expo-location";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
+import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
 export default function DriverHomeScreen() {
-  const [location, setLocation] = useState<Location.LocationObject>();
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [visitedStops, setVisitedStops] = useState<Set<string>>(new Set());
-  const [nextStop, setNextStop] = useState<Stop | null>(null);
-  const [isLoadingStopRoute, setIsLoadingStopRoute] = useState(false);
+  const nextStop = useRef<Stop | null>(null);
+
+  const { tourGuide, user, handleUpdateTourGuide } = useAuth();
+
+  const { start, eventEmitter, canStart } = useTourGuideController();
 
   const {
-    closeModal: closeModalStartRoute,
-    isModalOpen: isStartRouteModalOpen,
-    openModal: openModalStartRoute,
-  } = useModalManager<any>();
+    closeModalStartRoute,
+    closeStopRouteModal,
+    handleFabAction,
+    handleStartRoute,
+    isRouteStarted,
+    isStartRouteModalOpen,
+    isStopRouteModalOpen,
+    selectedData,
+    setVisitedStops,
+    visitedStops,
+    clearRoute,
+    handleFetchRoute,
+    handleStopRoute,
+    isLoadingStopRoute,
+    route,
+  } = useStartDriving();
 
-  const {
-    closeModal: closeStopRouteModal,
-    isModalOpen: isStopRouteModalOpen,
-    openModal: openStopRouteModal,
-  } = useModalManager<any>();
-
-  const [selectedData, setSelectedData] = useState({
-    route: null as Route | null,
-    bus: null as Bus | null,
+  const { errorMsg, location } = useUserLocation({
+    accuracy: Location.Accuracy.High,
+    distanceIntervalInMeters: 20,
+    enableHighAccuracy: false,
+    timeInterval: TEN_SECONDS_MS,
   });
 
   const { routes, loading: loadingRoutes } = useRoutes();
@@ -54,9 +65,32 @@ export default function DriverHomeScreen() {
     stop: {} as Stop | null,
   });
 
-  const isRouteStarted = useMemo(() => {
-    return selectedData.route !== null && selectedData.bus !== null;
-  }, [selectedData]);
+  const handleRouteCompletion = useCallback(() => {
+    clearRoute();
+
+    Toast.show({
+      type: "success",
+      text1: "Todas as paradas foram visitadas!",
+      text2: "Para finalizar a rota, clique no botão 'Finalizar Rota'",
+      position: "top",
+    });
+  }, [clearRoute]);
+
+  const updateBusPosition = useCallback(() => {
+    if (!selectedData?.bus?.id || !location?.coords) return;
+
+    const busId = String(selectedData.bus.id);
+
+    moveBus({
+      busId,
+      currentPosition: {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      },
+      nextStopId: nextStop.current ? String(nextStop.current.id) : null,
+      etaToNextStopInSeconds: nextStop.current ? route.durationInSeconds : 0,
+    }).catch((error) => console.error(error));
+  }, [selectedData.bus?.id, location?.coords, route.durationInSeconds]);
 
   const checkNextStop = useCallback(
     (routeStops: Stop[]) => {
@@ -66,7 +100,7 @@ export default function DriverHomeScreen() {
 
         const stopCompleted = stops.find((stop) => stop.id === upcomingStop?.id);
 
-        setNextStop(stopCompleted || null);
+        nextStop.current = stopCompleted ?? null;
       }
     },
     [stops, visitedStops],
@@ -77,8 +111,10 @@ export default function DriverHomeScreen() {
       const proximityThreshold = PROXIMITY_THRESHOLD_METERS;
 
       routeStops.forEach((stop) => {
-        const stopLatitude = stops.find((s) => s.id === stop.id)?.latitude || 0;
-        const stopLongitude = stops.find((s) => s.id === stop.id)?.longitude || 0;
+        const findStop = stops.find((s) => s.id === stop.id);
+
+        const stopLatitude = findStop?.latitude || 0;
+        const stopLongitude = findStop?.longitude || 0;
 
         const distance = getDistanceFromLatLonInMeters(
           {
@@ -93,142 +129,86 @@ export default function DriverHomeScreen() {
 
         if (distance <= proximityThreshold && !visitedStops.has(stop.id)) {
           setVisitedStops((prev) => new Set(prev).add(stop.id));
-
-          setAsyncStorage("visitedStops", JSON.stringify(Array.from(visitedStops))).catch(console.error);
         }
       });
+
+      setAsyncStorage("visitedStops", JSON.stringify(Array.from(visitedStops))).catch(console.error);
     },
-    [location, stops, visitedStops],
+    [location?.coords.latitude, location?.coords.longitude, setVisitedStops, stops, visitedStops],
   );
 
   useEffect(() => {
-    if (location && isRouteStarted && selectedData.route) {
-      const routeStops = selectedData.route?.stops || [];
+    if (!isRouteStarted || !location?.coords || !selectedData.route) return;
 
-      checkIfStopIsVisited(routeStops);
+    const routeStops = selectedData.route.stops || [];
 
-      checkNextStop(routeStops);
+    checkIfStopIsVisited(routeStops);
+    checkNextStop(routeStops);
+
+    if (visitedStops.size === routeStops.length) {
+      handleRouteCompletion();
+      return;
     }
-  }, [checkIfStopIsVisited, checkNextStop, isRouteStarted, location, selectedData.route]);
 
-  useEffect(() => {
-    const visitedStopsSize = visitedStops.size;
-    const routeStopsSize = selectedData.route?.stops.length || 0;
-
-    if (visitedStopsSize === routeStopsSize && isRouteStarted) {
-      Toast.show({
-        type: "success",
-        text1: "Todas as paradas foram visitadas!",
-        text2: "Se deseja finalizar a rota, clique em 'Finalizar Rota'",
-        position: "top",
-      });
-    }
-  }, [visitedStops, selectedData, isRouteStarted]);
-
-  useEffect(() => {
-    (async () => {
-      let { status } = await Location.requestForegroundPermissionsAsync();
-
-      if (status !== "granted") {
-        return setErrorMsg("Permissão para acessar a localização foi negada.");
-      }
-
-      let initialLocation = await Location.getCurrentPositionAsync();
-
-      setLocation(initialLocation);
-
-      const subscription = await Location.watchPositionAsync(
-        {
-          accuracy: Location.Accuracy.High,
-          distanceInterval: 10, // in meters
-          timeInterval: THREE_SECONDS, // in milliseconds
+    if (nextStop.current && !visitedStops.has(nextStop.current.id)) {
+      handleFetchRoute({
+        begin: {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
         },
-        (newLocation) => setLocation(newLocation),
-      );
-
-      return () => subscription.remove();
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (location && isRouteStarted) {
-      const onBusMove = () => {
-        const busId = String(selectedData?.bus?.id);
-
-        try {
-          moveBus(busId, {
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      };
-
-      onBusMove();
-    }
-  }, [location, isRouteStarted, selectedData?.bus?.id]);
-
-  useEffect(() => {
-    const fetchSelectedData = () => {
-      multiGet(["selectedData", "visitedStops"])
-        .then((values) => {
-          const selectedData = values[0][1];
-          const visitedStops = values[1][1];
-
-          if (selectedData) {
-            setSelectedData(JSON.parse(selectedData));
-          }
-
-          if (visitedStops) {
-            setVisitedStops(new Set(JSON.parse(visitedStops)));
-          }
-        })
-        .catch(console.error);
-    };
-
-    fetchSelectedData();
-  }, []);
-
-  if (errorMsg) {
-    return (
-      <ThemedView>
-        <Text>{errorMsg}</Text>
-      </ThemedView>
-    );
-  }
-
-  if (!location || loadingStops || loadingBuses || loadingRoutes) return <Loading />;
-
-  const handleStopRoute = async () => {
-    try {
-      setIsLoadingStopRoute(true);
-
-      await removeAsyncStorage("selectedData");
-      await removeAsyncStorage("visitedStops");
-
-      const busId = String(selectedData?.bus?.id);
-      await stopBus(busId);
-      closeStopRouteModal();
-      setSelectedData({ route: null, bus: null });
-
-      Toast.show({
-        type: "success",
-        text1: "Rota Finalizada",
-        position: "top",
+        end: {
+          latitude: nextStop.current.latitude,
+          longitude: nextStop.current.longitude,
+        },
       });
+    }
+
+    updateBusPosition();
+  }, [
+    checkIfStopIsVisited,
+    checkNextStop,
+    handleFetchRoute,
+    handleRouteCompletion,
+    isRouteStarted,
+    location?.coords,
+    selectedData.route,
+    updateBusPosition,
+    visitedStops,
+  ]);
+
+  useEffect(() => {
+    if (tourGuide.driverHomeTour && canStart) {
+      const timeout = setTimeout(() => {
+        start();
+      }, THREE_SECONDS_MS);
+
+      return () => clearTimeout(timeout);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourGuide.driverHomeTour, canStart]);
+
+  const handleOnStopTour = useCallback(async () => {
+    try {
+      await completedTour(user?.uid!, { driverHomeTour: false });
+      handleUpdateTourGuide({ driverHomeTour: false });
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "Erro ao Finalizar a Rota",
+        text1: "Erro ao concluir o Tour.",
         position: "top",
       });
-
-      console.error(error);
-    } finally {
-      setIsLoadingStopRoute(false);
+      console.log(error);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    eventEmitter?.on("stop", handleOnStopTour);
+
+    return () => {
+      eventEmitter?.off("stop", handleOnStopTour);
+    };
+  }, [eventEmitter, handleOnStopTour]);
 
   const onPresStopMarker = (stopId: string) => {
     const stop = stops.find((stop) => String(stop.id) === stopId);
@@ -242,31 +222,50 @@ export default function DriverHomeScreen() {
     setStopInfo({ open: false, stop: null });
   };
 
-  const handleStartRoute = (route: Route, bus: Bus) => {
-    setSelectedData({ route, bus });
-    closeModalStartRoute();
+  const isLoading = !location || loadingStops || loadingBuses || loadingRoutes;
 
-    try {
-      setAsyncStorage("selectedData", JSON.stringify({ route, bus }));
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  if (errorMsg && !isLoading) {
+    return (
+      <ThemedView>
+        <Text>{errorMsg}</Text>
+      </ThemedView>
+    );
+  }
 
-  const handleFabAction = () => {
-    const action = isRouteStarted ? openStopRouteModal : openModalStartRoute;
-    action();
-  };
+  if (isLoading) return <Loading />;
 
   return (
     <ThemedView>
+      <TourGuideZoneByPosition
+        shape="rectangle"
+        left={0}
+        bottom={-50}
+        height="10%"
+        width="100%"
+        zone={1}
+        text="Clique aqui para iniciar uma nova rota. Em seguida, você poderá selecionar o trajeto desejado e o ônibus correspondente para começar a viagem."
+        isTourGuide
+      />
+
+      <TourGuideZoneByPosition
+        shape="rectangle"
+        left={0}
+        bottom={200}
+        height="100%"
+        width="100%"
+        zone={2}
+        text="Após o início, o mapa exibirá o trajeto selecionado. Durante a viagem, você poderá atualizar o número de passageiros no veículo conforme necessário. Para encerrar, clique no botão 'Finalizar Viagem' ao concluir o percurso."
+        isTourGuide
+      />
+
       <LeafletMap
         tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        zoomControlPosition="topleft"
         userLocation={{
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
           title: "Minha Localização",
-          icon: "https://cdn0.iconfinder.com/data/icons/map-location-solid-style/91/Map_-_Location_Solid_Style_28-1024.png",
+          icon: USER_LOCATION_ICON,
           type: "user",
         }}
         stops={stops.map((stop) => ({
@@ -275,8 +274,15 @@ export default function DriverHomeScreen() {
           longitude: stop.longitude,
           title: stop.name,
           type: "stop",
-          icon: "https://cdn2.iconfinder.com/data/icons/transportation-133/100/Bus-stop-02-1024.png",
+          icon: STOP_LOCATION_ICON,
         }))}
+        polylines={[
+          {
+            coordinates: route.route,
+            weight: 2,
+            color: "red",
+          },
+        ]}
         onMarkerClick={(marker) => {
           if (marker.type === "stop") {
             onPresStopMarker(String(marker.id));
@@ -295,7 +301,7 @@ export default function DriverHomeScreen() {
 
       <CustomDialog
         visible={isStopRouteModalOpen}
-        title="Finalizar Rota"
+        title="Finalizar Viagem"
         onDismiss={closeStopRouteModal}
         content={<Text>Tem certeza que deseja finalizar a rota?</Text>}
         actions={[
@@ -317,6 +323,7 @@ export default function DriverHomeScreen() {
         handleFabAction={handleFabAction}
         selectedData={selectedData}
         isLoading={isLoadingStopRoute}
+        durationInSeconds={route.durationInSeconds}
       />
     </ThemedView>
   );

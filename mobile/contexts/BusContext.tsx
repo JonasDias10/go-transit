@@ -53,7 +53,7 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
   }, [authenticated]);
 
   const memorizedValue = useMemo(() => {
-    return { buses, loading, error };
+    return { buses: buses ?? [], loading, error };
   }, [buses, loading, error]);
 
   return <BusContext.Provider value={memorizedValue}>{children}</BusContext.Provider>;

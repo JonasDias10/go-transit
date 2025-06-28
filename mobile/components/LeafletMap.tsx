@@ -1,5 +1,6 @@
 import { LatLng } from "@/types/latLng";
-import React, { useMemo } from "react";
+import { BUS_LOCATION_ICON, STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/iconsMap";
+import React, { memo, useMemo } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
@@ -10,6 +11,7 @@ type Marker = {
   title?: string;
   icon?: string;
   type: "stop" | "bus" | "user";
+  size?: { width: number; height: number };
 };
 
 type Polyline = {
@@ -35,19 +37,20 @@ type LeafletMapProps = {
   zoomControlPosition?: "topleft" | "topright" | "bottomleft" | "bottomright";
 };
 
-export const LeafletMap: React.FC<LeafletMapProps> = ({
-  userLocation,
-  stops = [],
-  buses = [],
-  polygons = [],
-  polylines = [],
-  tileLayerUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  onLongPress,
-  onMarkerClick,
-  zoomControlPosition = "bottomright",
-}) => {
-  const injectedJavaScript = useMemo(() => {
-    return `
+export const LeafletMap: React.FC<LeafletMapProps> = memo(
+  ({
+    userLocation,
+    stops = [],
+    buses = [],
+    polygons = [],
+    polylines = [],
+    tileLayerUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    onLongPress,
+    onMarkerClick,
+    zoomControlPosition = "bottomright",
+  }) => {
+    const injectedJavaScript = useMemo(() => {
+      return `
       var map = L.map('map', { zoomControl: false }).setView([${userLocation.latitude}, ${userLocation.longitude}], 12); 
       
       L.tileLayer('${tileLayerUrl}', {
@@ -63,10 +66,10 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       L.control.zoom({ position: '${zoomControlPosition}' }).addTo(map);
 
       var userIcon = L.icon({
-        iconUrl: '${userLocation.icon || "https://leafletjs.com/examples/custom-icons/leaf-red.png"}',
-        iconSize: [32, 32], // Tamanho do ícone [largura, altura]
-        iconAnchor: [16, 32], // Ponto de ancoragem [x, y]
-        popupAnchor: [0, -32] // Posição do popup em relação ao ícone
+        iconUrl: '${userLocation.icon || USER_LOCATION_ICON}',
+        iconSize: [${userLocation.size?.width || 22}, ${userLocation.size?.height || 22}], 
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -32]
       });
 
       L.marker([${userLocation.latitude}, ${userLocation.longitude}], { icon: userIcon })
@@ -77,8 +80,8 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         .map(
           (marker, index) => `
         var markerIcon${index} = L.icon({
-          iconUrl: '${marker.icon || "https://cdn2.iconfinder.com/data/icons/transportation-133/100/Bus-stop-02-1024.png"}',
-          iconSize: [32, 32],
+          iconUrl: '${marker.icon || STOP_LOCATION_ICON}',
+          iconSize: [${marker.size?.width || 32}, ${marker.size?.height || 32}],
           iconAnchor: [16, 32],
           popupAnchor: [0, -32]
         });
@@ -100,8 +103,8 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         .map(
           (marker, index) => `
         var markerIcon${index} = L.icon({
-          iconUrl: '${marker.icon || "https://cdn0.iconfinder.com/data/icons/font-awesome-solid-vol-1/512/bus-alt-1024.png"}',
-          iconSize: [32, 32],
+          iconUrl: '${marker.icon || BUS_LOCATION_ICON}',
+          iconSize: [${marker.size?.width || 32}, ${marker.size?.height || 32}],
           iconAnchor: [16, 32],
           popupAnchor: [0, -32]
         });
@@ -141,13 +144,13 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           )
           .join("")}
     `;
-  }, [userLocation, tileLayerUrl, zoomControlPosition, stops, buses, polygons, polylines]);
+    }, [userLocation, tileLayerUrl, zoomControlPosition, stops, buses, polygons, polylines]);
 
-  return (
-    <View style={{ flex: 1 }}>
-      <WebView
-        source={{
-          html: `
+    return (
+      <View style={{ flex: 1 }}>
+        <WebView
+          source={{
+            html: `
           <!DOCTYPE html>
           <html>
           <head>
@@ -176,19 +179,22 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           </body>
           </html>
         `,
-        }}
-        onMessage={(event) => {
-          const data = JSON.parse(event.nativeEvent.data);
+          }}
+          onMessage={(event) => {
+            const data = JSON.parse(event.nativeEvent.data);
 
-          if (data.clickedMarker && onMarkerClick) {
-            onMarkerClick(data.clickedMarker);
-          }
+            if (data.clickedMarker && onMarkerClick) {
+              onMarkerClick(data.clickedMarker);
+            }
 
-          if (data.latitude && data.longitude && onLongPress) {
-            onLongPress({ latitude: data.latitude, longitude: data.longitude });
-          }
-        }}
-      />
-    </View>
-  );
-};
+            if (data.latitude && data.longitude && onLongPress) {
+              onLongPress({ latitude: data.latitude, longitude: data.longitude });
+            }
+          }}
+        />
+      </View>
+    );
+  },
+);
+
+LeafletMap.displayName = "LeafletMap";

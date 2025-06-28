@@ -4,7 +4,7 @@ import { getAuth } from "firebase/auth";
 import { useCallback, useEffect, useState } from "react";
 import Toast from "react-native-toast-message";
 
-export function useRating(busId: string) {
+export const useRating = (busId: string) => {
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
   const [review, setReview] = useState<Review | null>(null);
@@ -77,4 +77,4 @@ export function useRating(busId: string) {
   );
 
   return { rating, loading, handleRating };
-}
+};

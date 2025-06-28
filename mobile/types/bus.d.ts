@@ -9,7 +9,9 @@ export type Bus = {
   seats: number;
   takenSeats: number;
   licensePlate: string;
-  position: LatLng;
+  currentPosition: LatLng;
+  nextStopId: string | null;
+  etaToNextStopInSeconds: number;
   onRoute: boolean;
   routes: Route[];
   reviews: Review[];

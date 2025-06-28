@@ -2,6 +2,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { decrementTakenSeats, incrementTakenSeats } from "@/services/busService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
+import { formatSeconds } from "@/utils/format-seconds";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { IconButton, Text } from "react-native-paper";
@@ -9,15 +10,16 @@ import { ToggleRouteButton } from "./ToggleRouteButton";
 
 type Props = {
   isRouteStarted: boolean;
-  handleFabAction: () => void;
+  handleFabAction: VoidFunction;
   isLoading?: boolean;
+  durationInSeconds?: number;
   selectedData: {
     route: Route | null;
     bus: Bus | null;
   };
 };
 
-export function RouteInfo({ isRouteStarted, handleFabAction, selectedData, isLoading }: Props) {
+export function RouteInfo({ isRouteStarted, handleFabAction, selectedData, isLoading, durationInSeconds = 0 }: Props) {
   const { theme } = useTheme();
 
   const [takenSeats, setTakenSeats] = useState(0);
@@ -48,12 +50,20 @@ export function RouteInfo({ isRouteStarted, handleFabAction, selectedData, isLoa
 
   return (
     <View style={styles.modalContainer}>
-      <View style={{ ...styles.container, backgroundColor: theme.colors.background }}>
+      <View
+        style={{
+          ...styles.container,
+          backgroundColor: theme.colors.background,
+          height: isRouteStarted ? styles.container.height : 80,
+        }}
+      >
         <ToggleRouteButton isRouteStarted={isRouteStarted} handleFabAction={handleFabAction} isLoading={isLoading} />
 
         {isRouteStarted && (
           <View style={styles.content}>
             <Text>Nome da Rota: {selectedData.route?.name}</Text>
+
+            <Text>Chegada: {formatSeconds(durationInSeconds)}</Text>
 
             <Text>
               Ônibus: {selectedData.bus?.name} - {selectedData.bus?.licensePlate}
