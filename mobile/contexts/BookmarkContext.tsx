@@ -1,16 +1,14 @@
-import { db } from "@/config/firebase";
 import { useAuth } from "@/hooks/useAuth";
-import { Bookmark } from "@/types/bookmark";
-import { doc, onSnapshot } from "firebase/firestore";
-import { createContext, useEffect, useMemo, useState } from "react";
+import { getCompleteBookmarks } from "@/services/bookmarkService";
+import { CompleteBookmarks } from "@/types/bookmark";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useMemo } from "react";
 import { ContextProps } from "./contextTypes";
 
-const COLLECTION_NAME = "bookmarks";
-
 type BookmarkContextType = {
-  bookmarks: Bookmark | null;
-  loading: boolean;
-  error: string | null;
+  bookmarks: CompleteBookmarks;
+  loadingBookmarks: boolean;
+  refetchBookmarks: VoidFunction;
 };
 
 export const BookmarkContext = createContext<BookmarkContextType | null>(null);
@@ -18,43 +16,19 @@ export const BookmarkContext = createContext<BookmarkContextType | null>(null);
 export const BookmarkProvider: React.FC<ContextProps> = ({ children }) => {
   const { user } = useAuth();
 
-  const [bookmarks, setBookmarks] = useState<Bookmark | null>(null);
-  const [loadingBookmarks, setLoadingBookmarks] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (user) {
-      const docRef = doc(db, COLLECTION_NAME, user.uid);
-
-      const unsubscribe = onSnapshot(
-        docRef,
-        (docSnap) => {
-          const data = docSnap.exists() ? (docSnap.data() as Bookmark) : null;
-
-          setBookmarks(data);
-
-          setLoadingBookmarks(false);
-        },
-        (err) => {
-          console.error(`Erro ao escutar bookmarks: ${err}`);
-          setError(err.message);
-          setLoadingBookmarks(false);
-        },
-      );
-
-      return () => unsubscribe();
-    }
-  }, [user]);
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["bookmarks", user?.uid],
+    queryFn: () => getCompleteBookmarks(user?.uid ?? ""),
+    enabled: !!user?.uid,
+  });
 
   const memorizedValue = useMemo(() => {
-    const loading = loadingBookmarks;
-
     return {
-      bookmarks,
-      loading,
-      error,
+      bookmarks: data ?? { buses: [], stops: [] },
+      loadingBookmarks: isLoading,
+      refetchBookmarks: refetch,
     };
-  }, [bookmarks, loadingBookmarks, error]);
+  }, [data, isLoading, refetch]);
 
   return <BookmarkContext.Provider value={memorizedValue}>{children}</BookmarkContext.Provider>;
 };

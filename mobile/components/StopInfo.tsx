@@ -10,9 +10,10 @@ import { completedStop } from "@/utils/completedStop";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { IconButton, Modal, Portal, Text } from "react-native-paper";
+import { ActivityIndicator, IconButton, MD2Colors, Modal, Portal, Text } from "react-native-paper";
 import { BusCard } from "./BusCard";
 
+import { useMutation } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 
 type Props = {
@@ -25,10 +26,26 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
   const { theme, isDarkTheme } = useTheme();
   const { user } = useAuth();
 
-  const { buses, loading: loadingBuses } = useBuses();
-  const { routes, loading: loadingRoutes } = useRoutes();
+  const { buses, loadingBuses } = useBuses();
+  const { routes, loadingRoutes } = useRoutes();
 
-  const { bookmarks, loading: loadingBookmarks } = useBookmarks();
+  const { bookmarks, loadingBookmarks, refetchBookmarks } = useBookmarks();
+
+  const addFavoriteMutation = useMutation({
+    mutationFn: (stop: Stop) => addStopBookmark(user!.uid, { stopId: stop.id, name: stop.name }),
+    onSuccess: () => {
+      refetchBookmarks();
+      Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" });
+    },
+  });
+
+  const removeFavoriteMutation = useMutation({
+    mutationFn: (stopId: string) => removeStopBookmark(user!.uid, stopId),
+    onSuccess: () => {
+      refetchBookmarks();
+      Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" });
+    },
+  });
 
   const busesMap = useMemo(() => {
     return new Map(buses.map((bus) => [bus?.id, bus]));
@@ -47,26 +64,23 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
   const favorite = useMemo(() => {
     if (!completeStop) return false;
 
-    const stopsIds = new Set(bookmarks?.stopBookmarks?.map(({ stopId }) => stopId));
+    const stopsIds = new Set(bookmarks.stops.map(({ id }) => id));
 
     return stopsIds.has(completeStop.id);
-  }, [bookmarks?.stopBookmarks, completeStop]);
+  }, [bookmarks.stops, completeStop]);
 
-  const handleFavorite = async () => {
+  const handleFavorite = () => {
     if (!completeStop) return;
 
     if (favorite) {
-      await removeStopBookmark(user!.uid, completeStop.id).then(() =>
-        Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" }),
-      );
+      removeFavoriteMutation.mutate(completeStop.id);
       return;
     }
 
-    await addStopBookmark(user!.uid, {
-      stopId: completeStop.id,
-      name: completeStop.name,
-    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" }));
+    addFavoriteMutation.mutate(completeStop);
   };
+
+  const isProcessingFavorite = addFavoriteMutation.isPending || removeFavoriteMutation.isPending;
 
   if (loadingBuses || loadingRoutes || loadingBookmarks || !completeStop) {
     return (
@@ -98,12 +112,16 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
                 <Text variant="titleMedium">{completeStop.name}</Text>
               </View>
 
-              <View>
-                <IconButton
-                  iconColor={favorite ? "red" : iconColor}
-                  icon={favorite ? "heart" : "heart-outline"}
-                  onPress={handleFavorite}
-                />
+              <View style={styles.activityIndicatorContainer}>
+                {isProcessingFavorite ? (
+                  <ActivityIndicator animating={true} color={MD2Colors.red800} />
+                ) : (
+                  <IconButton
+                    iconColor={favorite ? "red" : iconColor}
+                    icon={favorite ? "heart" : "heart-outline"}
+                    onPress={handleFavorite}
+                  />
+                )}
               </View>
             </View>
           )}
@@ -138,5 +156,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     flexDirection: "row",
     gap: 5,
+  },
+  activityIndicatorContainer: {
+    width: 48,
+    height: 48,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

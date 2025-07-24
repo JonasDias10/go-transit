@@ -3,12 +3,12 @@ import { addStop, updateStop } from "@/services/stopService";
 import { Stop } from "@/types/stop";
 import { STOP_SAVED_ERROR, STOP_SAVED_SUCCESS } from "@/utils/messages";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
 import { Button } from "react-native-paper";
 import * as Yup from "yup";
 
+import { useMutation } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 
 type Inputs = {
@@ -36,11 +36,43 @@ const StopSchema = Yup.object().shape({
 
 type Props = {
   stop?: Stop;
-  onCloseForm: () => void;
+  onCloseForm: VoidFunction;
 };
 
 export function StopForm({ stop, onCloseForm }: Props) {
-  const [loading, setLoading] = useState(false);
+  const addMutation = useMutation({
+    mutationFn: (data: Inputs) => addStop(data),
+    onSuccess: () => {
+      Toast.show({
+        type: "success",
+        text1: STOP_SAVED_SUCCESS,
+      });
+      onCloseForm();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: STOP_SAVED_ERROR,
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: Inputs) => updateStop(stop!.id, data),
+    onSuccess: () => {
+      Toast.show({
+        type: "success",
+        text1: STOP_SAVED_SUCCESS,
+      });
+      onCloseForm();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: STOP_SAVED_ERROR,
+      });
+    },
+  });
 
   const {
     control,
@@ -56,33 +88,15 @@ export function StopForm({ stop, onCloseForm }: Props) {
     mode: "onChange",
   });
 
-  const onSubmit = async (data: Inputs) => {
+  const onSubmit = (data: Inputs) => {
     const { name, latitude, longitude } = data;
 
-    try {
-      setLoading(true);
-
-      if (stop?.id) {
-        await updateStop(stop.id, { name, latitude, longitude });
-      } else {
-        await addStop({ name, latitude, longitude });
-      }
-
-      Toast.show({
-        type: "success",
-        text1: STOP_SAVED_SUCCESS,
-      });
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: STOP_SAVED_ERROR,
-      });
-
-      console.error(error);
-    } finally {
-      setLoading(false);
-      onCloseForm();
+    if (stop?.id) {
+      updateMutation.mutate({ name, latitude, longitude });
+      return;
     }
+
+    addMutation.mutate({ name, latitude, longitude });
   };
 
   return (
@@ -117,7 +131,7 @@ export function StopForm({ stop, onCloseForm }: Props) {
         <Button
           onPress={handleSubmit(onSubmit)}
           mode="contained"
-          loading={loading}
+          loading={addMutation.isPending || updateMutation.isPending}
           style={{ flex: 1, marginBottom: 15, borderRadius: 6, padding: 1 }}
         >
           Salvar

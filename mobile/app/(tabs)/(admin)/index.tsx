@@ -6,7 +6,7 @@ import { Divider, List } from "react-native-paper";
 type ItemType = {
   title: string;
   icon: string;
-  onPress: () => void;
+  onPress: VoidFunction;
 };
 
 const items: ItemType[] = [

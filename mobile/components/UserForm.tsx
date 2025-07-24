@@ -4,7 +4,7 @@ import { UserType } from "@/types/user";
 import { CNH_INVALID, CNH_REQUIRED, USER_SAVED_ERROR, USER_SAVED_SUCCESS } from "@/utils/messages";
 import { CNH_PATTERN } from "@/utils/validationPatterns";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { Button, SegmentedButtons, Switch, Text } from "react-native-paper";
@@ -30,12 +30,31 @@ const UserSchema = Yup.object().shape({
 
 type Props = {
   user?: UserType;
-  onCloseForm: () => void;
-  setUsers: React.Dispatch<React.SetStateAction<UserType[]>>;
+  onCloseForm: VoidFunction;
 };
 
-export function UserForm({ user, onCloseForm, setUsers }: Props) {
-  const [loading, setLoading] = useState(false);
+export function UserForm({ user, onCloseForm }: Props) {
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: (data: Inputs) => updateUser(user!.id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+
+      Toast.show({
+        type: "success",
+        text1: USER_SAVED_SUCCESS,
+      });
+
+      onCloseForm();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: USER_SAVED_ERROR,
+      });
+    },
+  });
 
   const {
     control,
@@ -56,31 +75,12 @@ export function UserForm({ user, onCloseForm, setUsers }: Props) {
   const onSubmit = async (data: Inputs) => {
     const { role, blocked, driverLicense } = data;
 
-    try {
-      setLoading(true);
-
-      if (user) {
-        await updateUser(user.id, { role, blocked, driverLicense });
-
-        Toast.show({
-          type: "success",
-          text1: USER_SAVED_SUCCESS,
-        });
-
-        setUsers((prev) =>
-          prev.map((u) => (u.id === user.id ? { ...u, role, blocked, driverLicense: driverLicense || "" } : u)),
-        );
-      }
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: USER_SAVED_ERROR,
+    if (user) {
+      updateMutation.mutate({
+        role,
+        blocked,
+        driverLicense: role === "driver" ? driverLicense : undefined,
       });
-
-      console.error(error);
-    } finally {
-      setLoading(false);
-      onCloseForm();
     }
   };
 
@@ -144,7 +144,7 @@ export function UserForm({ user, onCloseForm, setUsers }: Props) {
         <Button
           onPress={handleSubmit(onSubmit)}
           mode="contained"
-          loading={loading}
+          loading={updateMutation.isPending}
           style={{ flex: 1, marginBottom: 15, borderRadius: 6, padding: 1 }}
         >
           Salvar

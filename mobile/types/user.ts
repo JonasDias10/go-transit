@@ -2,6 +2,12 @@ import { Bus } from "./bus";
 
 export type Role = "user" | "driver" | "admin";
 
+export enum UserRole {
+  USER = "user",
+  DRIVER = "driver",
+  ADMIN = "admin",
+}
+
 export type TourGuide = {
   userHomeTour: boolean;
   driverHomeTour: boolean;

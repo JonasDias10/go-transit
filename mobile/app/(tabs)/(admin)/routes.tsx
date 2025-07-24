@@ -8,7 +8,8 @@ import { useRoutes } from "@/hooks/useRoutes";
 import { deleteRoute } from "@/services/routeService";
 import { Route } from "@/types/route";
 import { ROUTE_DELETED_ERROR, ROUTE_DELETED_SUCCESS } from "@/utils/messages";
-import { useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
 
@@ -19,21 +20,13 @@ export default function RoutesScreen() {
     useModalManager<Route>();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  const { routes, loading: loadingRoutes } = useRoutes();
+  const { routes, loadingRoutes, refetchRoutes } = useRoutes();
 
-  const filteredRoutes = useMemo(() => {
-    if (!searchQuery) return routes;
-
-    return routes.filter((route) => route.name.toLowerCase().includes(searchQuery.toLowerCase()));
-  }, [searchQuery, routes]);
-
-  const handleConfirmDelete = async () => {
-    try {
-      setIsDeleting(true);
-
-      await deleteRoute(activeData!.id);
+  const deleteMutation = useMutation({
+    mutationFn: (routeId: string) => deleteRoute(routeId),
+    onSuccess: () => {
+      refetchRoutes();
 
       Toast.show({
         type: "success",
@@ -41,17 +34,29 @@ export default function RoutesScreen() {
       });
 
       closeDeleteModal();
-    } catch (error) {
+    },
+    onError: () => {
       Toast.show({
         type: "error",
         text1: ROUTE_DELETED_ERROR,
       });
+    },
+  });
 
-      console.error(error);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+  const filteredRoutes = useMemo(() => {
+    if (!searchQuery) return routes;
+
+    return routes.filter((route) => route.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [searchQuery, routes]);
+
+  const handleConfirmDelete = useCallback(() => {
+    deleteMutation.mutate(activeData!.id);
+  }, [activeData, deleteMutation]);
+
+  const handleCloseModal = useCallback(() => {
+    closeModal();
+    refetchRoutes();
+  }, [closeModal, refetchRoutes]);
 
   const renderItem = (route: Route) => (
     <List.Item
@@ -79,7 +84,7 @@ export default function RoutesScreen() {
       visible={isModalOpen}
       onDismiss={closeModal}
       title={activeData ? "Editar Rota" : "Nova Rota"}
-      content={<RouteForm route={activeData} onCloseForm={closeModal} />}
+      content={<RouteForm route={activeData} onCloseForm={handleCloseModal} />}
       actions={[]}
     />
   );
@@ -132,7 +137,7 @@ export default function RoutesScreen() {
           },
           {
             label: "Excluir",
-            isLoading: isDeleting,
+            isLoading: deleteMutation.isPending,
             onPress: handleConfirmDelete,
             mode: "contained",
           },

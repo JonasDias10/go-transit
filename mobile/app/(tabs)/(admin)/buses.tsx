@@ -18,7 +18,7 @@ export default function BusScreen() {
   const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
     useModalManager<Bus>();
 
-  const { buses, loading: loadingBuses } = useBuses();
+  const { buses, loadingBuses } = useBuses();
   const [searchQuery, setSearchQuery] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 

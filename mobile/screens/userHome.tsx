@@ -5,12 +5,14 @@ import { SearchStops } from "@/components/SearchStops";
 import { StopInfo } from "@/components/StopInfo";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/hooks/useAuth";
+import { useBusAndStopInfos } from "@/hooks/useBusAndStopInfos";
 import { useBuses } from "@/hooks/useBuses";
+import { useDrawingBusesRoute } from "@/hooks/useDrawingBusesRoute";
 import { useRouteOnMap } from "@/hooks/useRoute";
+import { useRoutes } from "@/hooks/useRoutes";
 import { useStops } from "@/hooks/useStops";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { completedTour } from "@/services/userService";
-import { Bus } from "@/types/bus";
 import { Stop } from "@/types/stop";
 import { BUS_LOCATION_ICON, STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/iconsMap";
 import { TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
@@ -21,14 +23,13 @@ import Toast from "react-native-toast-message";
 import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
 export default function UserHomeScreen() {
-  const { tourGuide, user, handleUpdateTourGuide } = useAuth();
-
+  const { tourGuide, user, refetchUserData } = useAuth();
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
-
   const { start, eventEmitter, canStart } = useTourGuideController();
-
-  const { stops, loading: loadingStops } = useStops();
-  const { buses, loading: loadingBuses } = useBuses();
+  const { busInfo, stopInfo, openBusInfo, closeBusInfo, openStopInfo, closeStopInfo } = useBusAndStopInfos();
+  const { stops, loadingStops } = useStops();
+  const { buses, loadingBuses } = useBuses();
+  const { routes, loadingRoutes } = useRoutes();
 
   const { errorMsg, location } = useUserLocation({
     accuracy: Location.Accuracy.High,
@@ -45,14 +46,9 @@ export default function UserHomeScreen() {
     return buses.filter((bus) => bus.onRoute);
   }, [buses]);
 
-  const [stopInfo, setStopInfo] = useState({
-    open: false,
-    stop: {} as Stop | null,
-  });
-
-  const [busInfo, setBusInfo] = useState({
-    open: false,
-    bus: {} as Bus | null,
+  const busRoutes = useDrawingBusesRoute({
+    busesOnRoute: filteredBuses,
+    routes,
   });
 
   useEffect(() => {
@@ -69,7 +65,7 @@ export default function UserHomeScreen() {
   const handleOnStopTour = useCallback(async () => {
     try {
       await completedTour(user?.uid!, { userHomeTour: false });
-      handleUpdateTourGuide({ userHomeTour: false });
+      refetchUserData();
     } catch (error) {
       Toast.show({
         type: "error",
@@ -78,7 +74,7 @@ export default function UserHomeScreen() {
       });
       console.log(error);
     }
-  }, [user?.uid, handleUpdateTourGuide]);
+  }, [user?.uid, refetchUserData]);
 
   useEffect(() => {
     eventEmitter?.on("stop", handleOnStopTour);
@@ -112,25 +108,21 @@ export default function UserHomeScreen() {
     (stopId: string) => {
       const stop = stops.find((stop) => String(stop.id) === stopId);
 
-      if (stop) {
-        setStopInfo({ open: true, stop });
-      }
+      if (stop) openStopInfo(stop);
     },
-    [stops],
+    [openStopInfo, stops],
   );
 
   const onPresBusMarker = useCallback(
     (busId: string) => {
       const bus = buses.find((bus) => String(bus.id) === busId);
 
-      if (bus) {
-        setBusInfo({ open: true, bus });
-      }
+      if (bus) openBusInfo(bus);
     },
-    [buses],
+    [buses, openBusInfo],
   );
 
-  const isLoading = loadingBuses || loadingStops || !location;
+  const isLoading = loadingBuses || loadingStops || !location || loadingRoutes;
 
   if (errorMsg && !isLoading) {
     return (
@@ -197,6 +189,11 @@ export default function UserHomeScreen() {
             weight: 2,
             color: "red",
           },
+          ...busRoutes.map((busRoute) => ({
+            coordinates: busRoute.coordinates,
+            weight: busRoute.weight,
+            color: busRoute.color,
+          })),
         ]}
         onMarkerClick={(marker) => {
           if (marker.type === "stop") {
@@ -214,9 +211,9 @@ export default function UserHomeScreen() {
         clearRoute={clearRoute}
       />
 
-      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={() => setStopInfo({ open: false, stop: null })} />
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={closeStopInfo} />
 
-      <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={() => setBusInfo({ open: false, bus: null })} />
+      <BusInfo open={busInfo.open} bus={busInfo.bus} onDismiss={closeBusInfo} />
     </ThemedView>
   );
 }

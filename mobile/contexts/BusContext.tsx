@@ -8,8 +8,7 @@ import { ContextProps } from "./contextTypes";
 
 type BusContextType = {
   buses: Bus[];
-  loading: boolean;
-  error: string | null;
+  loadingBuses: boolean;
 };
 
 export const BusContext = createContext<BusContextType | null>(null);
@@ -18,12 +17,11 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
   const { authenticated } = useAuth();
 
   const [buses, setBuses] = useState<Bus[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadingBuses, setLoadingBuses] = useState(true);
 
   useEffect(() => {
     if (authenticated) {
-      setLoading(true);
+      setLoadingBuses(true);
 
       const collectionRef = collection(db, BUSES_COLLECTION_NAME);
 
@@ -40,12 +38,9 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
 
           setBuses(array);
 
-          setLoading(false);
+          setLoadingBuses(false);
         },
-        (err) => {
-          setError(err.message);
-          setLoading(false);
-        },
+        () => setLoadingBuses(false),
       );
 
       return () => unsubscribe();
@@ -53,8 +48,11 @@ export const BusProvider: React.FC<ContextProps> = ({ children }) => {
   }, [authenticated]);
 
   const memorizedValue = useMemo(() => {
-    return { buses: buses ?? [], loading, error };
-  }, [buses, loading, error]);
+    return {
+      buses: buses ?? [],
+      loadingBuses,
+    };
+  }, [buses, loadingBuses]);
 
   return <BusContext.Provider value={memorizedValue}>{children}</BusContext.Provider>;
 };

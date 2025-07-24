@@ -1,7 +1,8 @@
 import { auth } from "@/config/firebase";
 import { clearAsyncStorage } from "@/services/localStorageService";
 import { getUserData } from "@/services/userService";
-import { TourGuide, UserType } from "@/types/user";
+import { TourGuide, UserRole } from "@/types/user";
+import { useQuery } from "@tanstack/react-query";
 import { onAuthStateChanged, signOut as signOutFirebase, User } from "firebase/auth";
 import React, { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import Toast from "react-native-toast-message";
@@ -17,7 +18,7 @@ export type AuthContextType = {
   isDriver: boolean;
   isBlocked: boolean;
   signOut: VoidFunction;
-  handleUpdateTourGuide: (tourGuide: Partial<TourGuide>) => void;
+  refetchUserData: VoidFunction;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -31,8 +32,12 @@ const defaultTourGuide: TourGuide = {
 export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [loadingFirebaseUser, setLoadingFirebaseUser] = useState(true);
-  const [loadingUserData, setLoadingUserData] = useState(true);
-  const [userData, setUserData] = useState<UserType | null>(null);
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ["userData", firebaseUser?.uid],
+    queryFn: () => getUserData(firebaseUser?.uid ?? ""),
+    enabled: !!firebaseUser?.uid,
+  });
 
   const signOut = useCallback(async () => {
     try {
@@ -50,95 +55,33 @@ export const AuthProvider: React.FC<ContextProps> = ({ children }) => {
     }
   }, []);
 
-  const fetchUserData = useCallback(async () => {
-    if (!firebaseUser?.uid) {
-      return setLoadingUserData(false);
-    }
-
-    try {
-      setLoadingUserData(true);
-
-      const userData = await getUserData(firebaseUser.uid);
-
-      setUserData(userData);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      console.error("Error fetching user data:", message);
-
-      setUserData(null);
-    } finally {
-      setLoadingUserData(false);
-    }
-  }, [firebaseUser?.uid]);
-
   useEffect(() => {
-    let isMounted = true;
-
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!isMounted) return;
-
       setFirebaseUser(user);
       setLoadingFirebaseUser(false);
-
-      if (user) {
-        return fetchUserData();
-      }
-
-      setUserData(null);
-      setLoadingUserData(false);
     });
 
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [fetchUserData]);
-
-  const handleUpdateTourGuide = useCallback(
-    (tourGuide: Partial<TourGuide>) => {
-      setUserData(
-        (prevState) =>
-          ({
-            ...prevState,
-            tourGuide: {
-              ...prevState?.tourGuide,
-              ...tourGuide,
-            },
-          }) as UserType,
-      );
-    },
-    [setUserData],
-  );
+    return () => unsubscribe();
+  }, []);
 
   const memorizedValue = useMemo(() => {
-    const role = userData?.role;
-    const isDriver = role === "driver";
-    const isAdmin = role === "admin";
-    const isUser = role === "user";
+    const isDriver = data?.role === UserRole.DRIVER;
+    const isAdmin = data?.role === UserRole.ADMIN;
+    const isUser = data?.role === UserRole.USER;
 
     return {
       user: firebaseUser,
       authenticated: !!firebaseUser,
-      tourGuide: userData?.tourGuide ?? defaultTourGuide,
-      isBlocked: userData?.blocked ?? false,
-      loading: loadingFirebaseUser || loadingUserData,
+      tourGuide: data?.tourGuide ?? defaultTourGuide,
+      isBlocked: data?.blocked ?? false,
+      loading: loadingFirebaseUser || isLoading,
       isDriver,
       isAdmin,
       isUser,
       signOut,
-      handleUpdateTourGuide,
+      refetchUserData: refetch,
     };
-  }, [
-    firebaseUser,
-    userData?.role,
-    userData?.tourGuide,
-    userData?.blocked,
-    loadingFirebaseUser,
-    loadingUserData,
-    signOut,
-    handleUpdateTourGuide,
-  ]);
+  }, [firebaseUser, loadingFirebaseUser, signOut, refetch, data, isLoading]);
 
   return <AuthContext.Provider value={memorizedValue}>{children}</AuthContext.Provider>;
 };

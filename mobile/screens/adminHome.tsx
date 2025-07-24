@@ -3,11 +3,11 @@ import { Loading } from "@/components/Loading";
 import { StopInfo } from "@/components/StopInfo";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/hooks/useAuth";
+import { useBusAndStopInfos } from "@/hooks/useBusAndStopInfos";
 import { useStops } from "@/hooks/useStops";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { completedTour } from "@/services/userService";
 import { LatLng } from "@/types/latLng";
-import { Stop } from "@/types/stop";
 import { STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/iconsMap";
 import { ONE_SECOND_MS, TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
 import * as Location from "expo-location";
@@ -19,17 +19,10 @@ import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
 export default function AdminHomeScreen() {
   const [addingNewStop, setAddingNewStop] = useState(false);
-
-  const [stopInfo, setStopInfo] = useState({
-    open: false,
-    stop: {} as Stop | null,
-  });
-
-  const { user, tourGuide, handleUpdateTourGuide } = useAuth();
-
+  const { stopInfo, openStopInfo, closeStopInfo } = useBusAndStopInfos();
+  const { user, tourGuide, refetchUserData } = useAuth();
   const { canStart, start, eventEmitter } = useTourGuideController();
-
-  const { stops, loading: loadingStops } = useStops();
+  const { stops, loadingStops } = useStops();
 
   const { errorMsg, location } = useUserLocation({
     accuracy: Location.Accuracy.High,
@@ -52,7 +45,7 @@ export default function AdminHomeScreen() {
   const handleOnStopTour = useCallback(async () => {
     try {
       await completedTour(user?.uid!, { adminHomeTour: false });
-      handleUpdateTourGuide({ adminHomeTour: false });
+      refetchUserData();
     } catch (error) {
       Toast.show({
         type: "error",
@@ -76,16 +69,10 @@ export default function AdminHomeScreen() {
     (stopId: string) => {
       const stop = stops.find((stop) => String(stop.id) === stopId);
 
-      if (stop) {
-        setStopInfo({ open: true, stop });
-      }
+      if (stop) openStopInfo(stop);
     },
-    [stops],
+    [openStopInfo, stops],
   );
-
-  const onDismissStopInfo = useCallback(() => {
-    setStopInfo({ open: false, stop: null });
-  }, []);
 
   const onMapPress = useCallback(({ latitude, longitude }: LatLng) => {
     setAddingNewStop(true);
@@ -154,7 +141,7 @@ export default function AdminHomeScreen() {
         }}
       />
 
-      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={closeStopInfo} />
 
       {addingNewStop && (
         <ProgressBar indeterminate color="blue" style={{ position: "absolute", bottom: 10, left: 10, right: 10 }} />

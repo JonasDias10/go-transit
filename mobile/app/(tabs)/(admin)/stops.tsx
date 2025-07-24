@@ -9,8 +9,9 @@ import { useStops } from "@/hooks/useStops";
 import { deleteStop } from "@/services/stopService";
 import { Stop } from "@/types/stop";
 import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
+import { useMutation } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
@@ -21,11 +22,29 @@ export default function StopsScreen() {
 
   const { lat, lng } = useLocalSearchParams();
 
-  const { stops, loading: loadingStops } = useStops();
-  const { routes, loading: loadingRoutes } = useRoutes();
+  const { stops, loadingStops, refreshStops } = useStops();
+  const { routes, loadingRoutes } = useRoutes();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+
+  const deleteMutation = useMutation({
+    mutationFn: (stopId: string) => deleteStop(stopId),
+    onSuccess: () => {
+      refreshStops();
+
+      Toast.show({
+        type: "success",
+        text1: STOP_DELETED_SUCCESS,
+      });
+      closeDeleteModal();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: STOP_DELETED_ERROR,
+      });
+    },
+  });
 
   useEffect(() => {
     if (lat && lng) {
@@ -50,34 +69,22 @@ export default function StopsScreen() {
     return stops.filter((stop) => stop.name.toLowerCase().includes(searchQuery.toLowerCase()));
   }, [stops, searchQuery]);
 
-  const handleConfirmDelete = async () => {
-    try {
-      setIsDeleting(true);
+  const handleCloseModal = useCallback(() => {
+    closeModal();
+    refreshStops();
+  }, [closeModal, refreshStops]);
 
-      await deleteStop(activeData!.id);
+  const handleConfirmDelete = useCallback(() => {
+    deleteMutation.mutate(activeData!.id);
+  }, [activeData, deleteMutation]);
 
-      Toast.show({
-        type: "success",
-        text1: STOP_DELETED_SUCCESS,
-      });
-
-      closeDeleteModal();
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: STOP_DELETED_ERROR,
-      });
-
-      console.error(error);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const getRouteName = (busId: string) => {
-    const route = routes.find(({ id }) => id === busId);
-    return route ? route.name : "";
-  };
+  const getRouteName = useCallback(
+    (busId: string) => {
+      const route = routes.find(({ id }) => id === busId);
+      return route ? route.name : "";
+    },
+    [routes],
+  );
 
   const renderItem = (stop: Stop) => (
     <List.Item
@@ -106,7 +113,7 @@ export default function StopsScreen() {
       visible={isModalOpen}
       onDismiss={closeModal}
       title={activeData?.id ? "Editar Parada" : "Nova Parada"}
-      content={<StopForm stop={activeData} onCloseForm={closeModal} />}
+      content={<StopForm stop={activeData} onCloseForm={handleCloseModal} />}
       actions={[]}
     />
   );
@@ -160,7 +167,7 @@ export default function StopsScreen() {
           {
             label: "Excluir",
             onPress: handleConfirmDelete,
-            isLoading: isDeleting,
+            isLoading: deleteMutation.isPending,
             mode: "contained",
           },
         ]}

@@ -1,5 +1,5 @@
 import { getAsyncStorage, setAsyncStorage } from "@/services/localStorageService";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import { MD3DarkTheme, MD3LightTheme, MD3Theme } from "react-native-paper";
 import { ContextProps } from "./contextTypes";
 
@@ -7,7 +7,7 @@ const THEME_KEY = "theme";
 
 export interface ThemeContextType {
   theme: MD3Theme;
-  toggleTheme: () => void;
+  toggleTheme: VoidFunction;
   isDarkTheme: boolean;
 }
 
@@ -18,22 +18,24 @@ export const ThemeProvider: React.FC<ContextProps> = ({ children }) => {
 
   const theme = isDarkTheme ? MD3DarkTheme : MD3LightTheme;
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setIsDarkTheme(!isDarkTheme);
 
-    setAsyncStorage(THEME_KEY, String(!isDarkTheme))
-      .then(() => console.log("Theme saved"))
-      .catch((error) => console.error(error));
-  };
+    setAsyncStorage(THEME_KEY, String(!isDarkTheme)).catch((error) => console.error(error));
+  }, [isDarkTheme]);
 
   useEffect(() => {
-    getAsyncStorage(THEME_KEY)
-      .then((value) => {
-        const isDarkTheme = value === "true";
-        setIsDarkTheme(isDarkTheme);
-      })
-      .catch((error) => console.error(error));
-  });
+    const fetchStoredTheme = async () => {
+      try {
+        const storedTheme = await getAsyncStorage(THEME_KEY);
+        setIsDarkTheme(storedTheme === "true");
+      } catch (error) {
+        console.error("Error fetching stored theme:", error);
+      }
+    };
+
+    fetchStoredTheme();
+  }, []);
 
   return <ThemeContext.Provider value={{ theme, toggleTheme, isDarkTheme }}>{children}</ThemeContext.Provider>;
 };

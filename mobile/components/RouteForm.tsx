@@ -1,12 +1,13 @@
 import { CustomFormField } from "@/components/CustomFormField";
 import { useTheme } from "@/hooks/useTheme";
-import { addRoute, updateRoute } from "@/services/routeService";
+import { addRoute, AddRouteType, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
 import { Route } from "@/types/route";
 import { Stop } from "@/types/stop";
 import { StopType } from "@/types/stopForm";
 import { ROUTE_SAVED_ERROR, ROUTE_SAVED_SUCCESS } from "@/utils/messages";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
@@ -28,16 +29,49 @@ const RouteSchema = Yup.object().shape({
 
 type Props = {
   route?: Route;
-  onCloseForm: () => void;
+  onCloseForm: VoidFunction;
 };
 
 export function RouteForm({ route, onCloseForm }: Props) {
   const { theme } = useTheme();
 
   const [step, setStep] = useState("begin");
-  const [loading, setLoading] = useState(false);
 
   const [orderedStops, setOrderedStops] = useState<StopType[]>(route?.stops || []);
+
+  const addMutation = useMutation({
+    mutationFn: (data: AddRouteType) => addRoute(data),
+    onSuccess: () => {
+      Toast.show({
+        type: "success",
+        text1: ROUTE_SAVED_SUCCESS,
+      });
+      onCloseForm();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: ROUTE_SAVED_ERROR,
+      });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: Partial<AddRouteType>) => updateRoute(route!.id, data),
+    onSuccess: () => {
+      Toast.show({
+        type: "success",
+        text1: ROUTE_SAVED_SUCCESS,
+      });
+      onCloseForm();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: ROUTE_SAVED_ERROR,
+      });
+    },
+  });
 
   const {
     control,
@@ -77,35 +111,28 @@ export function RouteForm({ route, onCloseForm }: Props) {
     setOrderedStops(data.map((stop, index) => ({ ...stop, orderInRoute: index })));
   };
 
-  const onSubmit = async (data: Inputs) => {
+  const onSubmit = (data: Inputs) => {
     const { name, buses } = data;
 
     const selectedBuses = buses.map((id) => ({ id }) as Bus);
-    const selectedStops = orderedStops.map(({ id, orderInRoute, name }) => ({ id, orderInRoute, name }) as Stop);
+    const selectedStops = orderedStops as Stop[];
 
-    try {
-      setLoading(true);
-
-      if (route) {
-        await updateRoute(route.id, { ...route, name, stops: selectedStops, buses: selectedBuses });
-      } else {
-        await addRoute({ name, stops: selectedStops, buses: selectedBuses });
-      }
-
-      Toast.show({
-        type: "success",
-        text1: ROUTE_SAVED_SUCCESS,
+    if (route) {
+      updateMutation.mutate({
+        ...route,
+        name,
+        stops: selectedStops,
+        buses: selectedBuses,
       });
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: ROUTE_SAVED_ERROR,
-      });
-      console.error(error);
-    } finally {
-      setLoading(false);
-      onCloseForm();
+
+      return;
     }
+
+    addMutation.mutate({
+      name,
+      stops: selectedStops,
+      buses: selectedBuses,
+    });
   };
 
   const renderFirstStep = (
@@ -169,10 +196,10 @@ export function RouteForm({ route, onCloseForm }: Props) {
         </Button>
 
         <Button
-          disabled={step !== "stops" || loading || orderedStops.length < 2}
+          disabled={step !== "stops" || addMutation.isPending || updateMutation.isPending || orderedStops.length < 2}
           onPress={handleSubmit(onSubmit)}
           mode="contained"
-          loading={loading}
+          loading={addMutation.isPending || updateMutation.isPending}
           style={{ flex: 1, marginBottom: 15, borderRadius: 6, padding: 1 }}
         >
           Salvar

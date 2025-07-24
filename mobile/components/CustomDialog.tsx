@@ -10,7 +10,7 @@ type Action = {
 
 type Props = {
   visible: boolean;
-  onDismiss: () => void;
+  onDismiss: VoidFunction;
   title?: string;
   content?: React.ReactNode;
   actions?: Action[];
@@ -29,7 +29,9 @@ export function CustomDialog({
     <Portal>
       <Dialog visible={visible} onDismiss={onDismiss} style={style}>
         {title && <Dialog.Title>{title}</Dialog.Title>}
+
         {content && <Dialog.Content>{content}</Dialog.Content>}
+
         <Dialog.Actions>
           {actions.map((action, index) => (
             <Button

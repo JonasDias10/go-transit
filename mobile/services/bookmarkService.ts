@@ -1,7 +1,9 @@
 import { db } from "@/config/firebase";
-import { Bookmark, BusBookmark, StopBookmark } from "@/types/bookmark";
-import { collection, doc, getDoc, getDocs, setDoc, Transaction } from "firebase/firestore";
-import { BOOKMARKS_COLLECTION_NAME } from "./collections";
+import { Bookmark, BusBookmark, CompleteBookmarks, StopBookmark } from "@/types/bookmark";
+import { Bus } from "@/types/bus";
+import { Stop } from "@/types/stop";
+import { collection, doc, getDoc, getDocs, query, setDoc, Transaction, where } from "firebase/firestore";
+import { BOOKMARKS_COLLECTION_NAME, BUSES_COLLECTION_NAME, STOPS_COLLECTION_NAME } from "./collections";
 
 const getBookmarks = async (userId: string): Promise<Bookmark | null> => {
   const collectionRef = collection(db, BOOKMARKS_COLLECTION_NAME);
@@ -9,6 +11,50 @@ const getBookmarks = async (userId: string): Promise<Bookmark | null> => {
   const docSnap = await getDoc(docRef);
 
   return docSnap.exists() ? (docSnap.data() as Bookmark) : null;
+};
+
+export const getCompleteBookmarks = async (userId: string): Promise<CompleteBookmarks> => {
+  const bookmarks = await getBookmarks(userId);
+
+  if (!bookmarks) return { buses: [], stops: [] };
+
+  const busIds = bookmarks.busBookmarks || [];
+  const stopIds = bookmarks.stopBookmarks || [];
+
+  let buses: Bus[] = [];
+  let stops: Stop[] = [];
+
+  if (busIds.length > 0) {
+    const busDocs = await getDocs(
+      query(
+        collection(db, BUSES_COLLECTION_NAME),
+        where(
+          "id",
+          "in",
+          busIds.map((b) => b.busId),
+        ),
+      ),
+    );
+
+    buses = busDocs.docs.map((doc) => doc.data() as Bus);
+  }
+
+  if (stopIds.length > 0) {
+    const stopDocs = await getDocs(
+      query(
+        collection(db, STOPS_COLLECTION_NAME),
+        where(
+          "id",
+          "in",
+          stopIds.map((s) => s.stopId),
+        ),
+      ),
+    );
+
+    stops = stopDocs.docs.map((doc) => doc.data() as Stop);
+  }
+
+  return { buses, stops };
 };
 
 export const addStopBookmark = async (userId: string, stop: StopBookmark): Promise<void> => {

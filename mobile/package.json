@@ -14,7 +14,8 @@
     "lint": "expo lint",
     "tunnel": "expo start --tunnel",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\"",
-    "build-preview-android": "eas build --profile preview --platform android"
+    "build-preview-android": "eas build --profile preview --platform android",
+    "build-production-android": "eas build --profile production --platform android"
   },
   "jest": {
     "preset": "jest-expo"
@@ -24,6 +25,7 @@
     "@hookform/resolvers": "^3.9.1",
     "@react-native-async-storage/async-storage": "1.23.1",
     "@react-navigation/native": "^6.0.2",
+    "@tanstack/react-query": "^5.83.0",
     "expo": "~51.0.37",
     "expo-constants": "~16.0.2",
     "expo-font": "~12.0.9",

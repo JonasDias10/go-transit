@@ -56,7 +56,7 @@ export function SearchStops({ stops, setSelectedStop, selectedStop, clearRoute }
   return (
     <View style={{ position: "absolute", top: 60, left: 0, zIndex: 1, width: "100%" }}>
       <TextInput
-        label="Tem alguma parada em mente?"
+        label="Quer ir onde? Diga aí!"
         mode="outlined"
         value={searchQuery}
         onChangeText={handleSearch}

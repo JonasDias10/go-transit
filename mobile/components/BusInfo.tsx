@@ -10,24 +10,49 @@ import { completedBus } from "@/utils/completeBus";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { IconButton, Modal, Portal, Text } from "react-native-paper";
+import { ActivityIndicator, IconButton, MD2Colors, Modal, Portal, Text } from "react-native-paper";
 import { StopCard } from "./StopCard";
 
+import { useMutation } from "@tanstack/react-query";
 import Toast from "react-native-toast-message";
 import { RatingBus } from "./RatingBus";
 
 type Props = {
   open: boolean;
   bus: Bus | null;
-  onDismiss: () => void;
+  onDismiss: VoidFunction;
 };
 
 export function BusInfo({ open, bus, onDismiss }: Props) {
   const { theme, isDarkTheme } = useTheme();
   const { user } = useAuth();
-  const { stops, loading: loadingStops } = useStops();
-  const { routes, loading: loadingRoutes } = useRoutes();
-  const { bookmarks, loading: loadingBookmarks } = useBookmarks();
+
+  const { stops, loadingStops } = useStops();
+  const { routes, loadingRoutes } = useRoutes();
+
+  const { bookmarks, loadingBookmarks, refetchBookmarks } = useBookmarks();
+
+  const addFavoriteMutation = useMutation({
+    mutationFn: (busId: string) =>
+      addBusBookmark(user!.uid, {
+        busId,
+        name: bus?.name || "",
+      }),
+    onSuccess: () => {
+      Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" });
+      refetchBookmarks();
+    },
+  });
+
+  const removeFavoriteMutation = useMutation({
+    mutationFn: (busId: string) => removeBusBookmark(user!.uid, busId),
+    onSuccess: () => {
+      Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" });
+      refetchBookmarks();
+    },
+  });
+
+  const isProcessingFavorite = addFavoriteMutation.isPending || removeFavoriteMutation.isPending;
 
   const stopsMap = useMemo(() => {
     return new Map(stops.map((stop) => [stop.id, stop]));
@@ -46,24 +71,19 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
   const favorite = useMemo(() => {
     if (!completeBus) return false;
 
-    const busesIds = new Set(bookmarks?.busBookmarks?.map(({ busId }) => busId));
+    const busesIds = new Set(bookmarks.buses.map(({ id }) => id));
     return busesIds.has(completeBus.id);
-  }, [bookmarks?.busBookmarks, completeBus]);
+  }, [bookmarks.buses, completeBus]);
 
-  const handleFavorite = async () => {
+  const handleFavorite = () => {
     if (!completeBus) return;
 
     if (favorite) {
-      await removeBusBookmark(user!.uid, completeBus.id).then(() =>
-        Toast.show({ type: "success", text1: "Removido dos favoritos!", position: "top" }),
-      );
+      removeFavoriteMutation.mutate(completeBus.id);
       return;
     }
 
-    await addBusBookmark(user!.uid, {
-      busId: completeBus.id,
-      name: completeBus.name,
-    }).then(() => Toast.show({ type: "success", text1: "Adicionado aos favoritos!", position: "top" }));
+    addFavoriteMutation.mutate(completeBus.id);
   };
 
   if (loadingStops || loadingRoutes || loadingBookmarks || !completeBus) {
@@ -88,12 +108,16 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
               <Text variant="titleMedium">{completeBus.name}</Text>
             </View>
 
-            <View>
-              <IconButton
-                iconColor={favorite ? "red" : iconColor}
-                icon={favorite ? "heart" : "heart-outline"}
-                onPress={handleFavorite}
-              />
+            <View style={styles.activityIndicatorContainer}>
+              {isProcessingFavorite ? (
+                <ActivityIndicator animating={true} color={MD2Colors.red800} />
+              ) : (
+                <IconButton
+                  iconColor={favorite ? "red" : iconColor}
+                  icon={favorite ? "heart" : "heart-outline"}
+                  onPress={handleFavorite}
+                />
+              )}
             </View>
           </View>
 
@@ -144,5 +168,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     flexDirection: "row",
     gap: 5,
+  },
+  activityIndicatorContainer: {
+    width: 48,
+    height: 48,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

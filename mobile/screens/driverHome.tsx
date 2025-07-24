@@ -6,6 +6,7 @@ import { StartRouteForm } from "@/components/StartRouteForm";
 import { StopInfo } from "@/components/StopInfo";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/hooks/useAuth";
+import { useBusAndStopInfos } from "@/hooks/useBusAndStopInfos";
 import { useBuses } from "@/hooks/useBuses";
 import { useRoutes } from "@/hooks/useRoutes";
 import { useStartDriving } from "@/hooks/useStartDriving";
@@ -19,17 +20,19 @@ import { STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/iconsMap";
 import { getDistanceFromLatLonInMeters, PROXIMITY_THRESHOLD_METERS } from "@/utils/locationUtils";
 import { TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
 import * as Location from "expo-location";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
 import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
 export default function DriverHomeScreen() {
   const nextStop = useRef<Stop | null>(null);
-
-  const { tourGuide, user, handleUpdateTourGuide } = useAuth();
-
+  const { tourGuide, user, refetchUserData } = useAuth();
   const { start, eventEmitter, canStart } = useTourGuideController();
+  const { stopInfo, openStopInfo, closeStopInfo } = useBusAndStopInfos();
+  const { routes, loadingRoutes } = useRoutes();
+  const { buses, loadingBuses } = useBuses();
+  const { stops, loadingStops } = useStops();
 
   const {
     closeModalStartRoute,
@@ -54,15 +57,6 @@ export default function DriverHomeScreen() {
     distanceIntervalInMeters: 20,
     enableHighAccuracy: false,
     timeInterval: TEN_SECONDS_MS,
-  });
-
-  const { routes, loading: loadingRoutes } = useRoutes();
-  const { buses, loading: loadingBuses } = useBuses();
-  const { stops, loading: loadingStops } = useStops();
-
-  const [stopInfo, setStopInfo] = useState({
-    open: false,
-    stop: {} as Stop | null,
   });
 
   const handleRouteCompletion = useCallback(() => {
@@ -190,7 +184,7 @@ export default function DriverHomeScreen() {
   const handleOnStopTour = useCallback(async () => {
     try {
       await completedTour(user?.uid!, { driverHomeTour: false });
-      handleUpdateTourGuide({ driverHomeTour: false });
+      refetchUserData();
     } catch (error) {
       Toast.show({
         type: "error",
@@ -213,13 +207,7 @@ export default function DriverHomeScreen() {
   const onPresStopMarker = (stopId: string) => {
     const stop = stops.find((stop) => String(stop.id) === stopId);
 
-    if (stop) {
-      setStopInfo({ open: true, stop });
-    }
-  };
-
-  const onDismissStopInfo = () => {
-    setStopInfo({ open: false, stop: null });
+    if (stop) openStopInfo(stop);
   };
 
   const isLoading = !location || loadingStops || loadingBuses || loadingRoutes;
@@ -290,7 +278,7 @@ export default function DriverHomeScreen() {
         }}
       />
 
-      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={onDismissStopInfo} />
+      <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={closeStopInfo} />
 
       <CustomDialog
         visible={isStartRouteModalOpen}
@@ -314,6 +302,7 @@ export default function DriverHomeScreen() {
             label: "Confirmar",
             mode: "contained",
             onPress: handleStopRoute,
+            isLoading: isLoadingStopRoute,
           },
         ]}
       />

@@ -94,7 +94,13 @@ export const moveBus = async ({
 
   await setDoc(
     doc(collectionRef, busId),
-    { currentPosition, onRoute: true, takenSeats: 0, nextStopId, etaToNextStopInSeconds } as PartialBus,
+    {
+      currentPosition,
+      onRoute: true,
+      takenSeats: 0,
+      nextStopId,
+      etaToNextStopInSeconds,
+    } as PartialBus,
     { merge: true },
   );
 };

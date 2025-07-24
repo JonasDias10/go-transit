@@ -9,7 +9,8 @@ import { blockUser, getAllUsers } from "@/services/userService";
 import { Role, UserType } from "@/types/user";
 import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 import { IconButton, List, Searchbar, Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
@@ -24,30 +25,41 @@ export default function UsersScreen() {
   const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
     useModalManager<UserType>();
 
+  const queryClient = useQueryClient();
+
   const { theme } = useTheme();
 
-  const [loading, setLoading] = useState(false);
-  const [users, setUsers] = useState<UserType[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isBlocking, setIsBlocking] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
+  const { data: usersData, isLoading: loadingUsers } = useQuery({
+    queryKey: ["users"],
+    queryFn: getAllUsers,
+  });
 
-    const fetchUsers = async () => {
-      try {
-        const data = await getAllUsers();
+  const blockMutation = useMutation({
+    mutationFn: (userId: string) => blockUser(userId, !activeData?.blocked),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
 
-        setUsers(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      Toast.show({
+        type: "success",
+        text1: USER_BLOCKED_SUCCESS,
+      });
 
-    fetchUsers();
-  }, []);
+      closeDeleteModal();
+    },
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: USER_BLOCKED_ERROR,
+      });
+    },
+  });
+
+  const users = useMemo(() => {
+    if (!usersData) return [];
+    return usersData.sort((a, b) => a.name.localeCompare(b.name));
+  }, [usersData]);
 
   const filteredUsers = useMemo(() => {
     if (searchQuery) {
@@ -64,30 +76,8 @@ export default function UsersScreen() {
 
   const handleConfirmBlockUser = async () => {
     if (activeData) {
-      try {
-        setIsBlocking(true);
-
-        await blockUser(activeData.id, !activeData.blocked);
-
-        setUsers((prev) => prev.map((u) => (u.id === activeData.id ? { ...u, blocked: !u.blocked } : u)));
-
-        Toast.show({
-          type: "success",
-          text1: USER_BLOCKED_SUCCESS,
-        });
-      } catch (error) {
-        console.error(error);
-
-        Toast.show({
-          type: "error",
-          text1: USER_BLOCKED_ERROR,
-        });
-      } finally {
-        setIsBlocking(false);
-      }
+      blockMutation.mutate(activeData.id);
     }
-
-    closeDeleteModal();
   };
 
   const renderItem = (user: UserType) => (
@@ -122,7 +112,7 @@ export default function UsersScreen() {
     />
   );
 
-  if (loading) return <Loading />;
+  if (loadingUsers) return <Loading />;
 
   if (users.length === 0) {
     return <DefaultZeroState title="Nenhum usuário cadastrado!" />;
@@ -149,7 +139,7 @@ export default function UsersScreen() {
         visible={isModalOpen}
         onDismiss={closeModal}
         title="Editar Usuário"
-        content={<UserForm user={activeData} onCloseForm={closeModal} setUsers={setUsers} />}
+        content={<UserForm user={activeData} onCloseForm={closeModal} />}
         actions={[]}
       />
 
@@ -166,7 +156,7 @@ export default function UsersScreen() {
           },
           {
             label: activeData?.blocked ? "Desbloquear" : "Bloquear",
-            isLoading: isBlocking,
+            isLoading: blockMutation.isPending,
             onPress: handleConfirmBlockUser,
             mode: "contained",
           },

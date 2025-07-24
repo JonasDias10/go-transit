@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import { BUSES_COLLECTION_NAME, ROUTES_COLLECTION_NAME, STOPS_COLLECTION_NAME } from "./collections";
 
-type AddRouteType = Pick<Route, "name" | "buses" | "stops">;
+export type AddRouteType = Pick<Route, "name" | "buses" | "stops">;
 
 type IdType = {
   id: string;

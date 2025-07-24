@@ -5,7 +5,7 @@ import { Button } from "react-native-paper";
 
 type Props = {
   isRouteStarted: boolean;
-  handleFabAction: () => void;
+  handleFabAction: VoidFunction;
   isLoading?: boolean;
 };
 
