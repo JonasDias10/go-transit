@@ -1,4 +1,5 @@
 import { CustomFormField } from "@/components/CustomFormField";
+import { useStops } from "@/hooks/useStops";
 import { useTheme } from "@/hooks/useTheme";
 import { addRoute, AddRouteType, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
@@ -39,6 +40,8 @@ export function RouteForm({ route, onCloseForm }: Props) {
 
   const [orderedStops, setOrderedStops] = useState<StopType[]>(route?.stops || []);
 
+  const { refreshStops } = useStops();
+
   const addMutation = useMutation({
     mutationFn: (data: AddRouteType) => addRoute(data),
     onSuccess: () => {
@@ -47,6 +50,8 @@ export function RouteForm({ route, onCloseForm }: Props) {
         text1: ROUTE_SAVED_SUCCESS,
       });
       onCloseForm();
+
+      refreshStops();
     },
     onError: () => {
       Toast.show({
@@ -64,6 +69,7 @@ export function RouteForm({ route, onCloseForm }: Props) {
         text1: ROUTE_SAVED_SUCCESS,
       });
       onCloseForm();
+      refreshStops();
     },
     onError: () => {
       Toast.show({
