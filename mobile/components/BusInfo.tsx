@@ -122,7 +122,6 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
           </View>
 
           <FlatList
-            contentContainerStyle={{ ...styles.content }}
             data={completeBus.stops}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
@@ -156,9 +155,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 16,
     elevation: 4,
     height: 340,
-  },
-  content: {
-    height: 220,
   },
   header: {
     flexDirection: "row",

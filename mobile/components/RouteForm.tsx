@@ -1,5 +1,4 @@
 import { CustomFormField } from "@/components/CustomFormField";
-import { useStops } from "@/hooks/useStops";
 import { useTheme } from "@/hooks/useTheme";
 import { addRoute, AddRouteType, updateRoute } from "@/services/routeService";
 import { Bus } from "@/types/bus";
@@ -8,7 +7,7 @@ import { Stop } from "@/types/stop";
 import { StopType } from "@/types/stopForm";
 import { ROUTE_SAVED_ERROR, ROUTE_SAVED_SUCCESS } from "@/utils/messages";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
@@ -38,9 +37,9 @@ export function RouteForm({ route, onCloseForm }: Props) {
 
   const [step, setStep] = useState("begin");
 
-  const [orderedStops, setOrderedStops] = useState<StopType[]>(route?.stops || []);
+  const queryClient = useQueryClient();
 
-  const { refreshStops } = useStops();
+  const [orderedStops, setOrderedStops] = useState<StopType[]>(route?.stops || []);
 
   const addMutation = useMutation({
     mutationFn: (data: AddRouteType) => addRoute(data),
@@ -51,7 +50,7 @@ export function RouteForm({ route, onCloseForm }: Props) {
       });
       onCloseForm();
 
-      refreshStops();
+      queryClient.invalidateQueries({ queryKey: ["stops"] });
     },
     onError: () => {
       Toast.show({
@@ -69,7 +68,8 @@ export function RouteForm({ route, onCloseForm }: Props) {
         text1: ROUTE_SAVED_SUCCESS,
       });
       onCloseForm();
-      refreshStops();
+
+      queryClient.invalidateQueries({ queryKey: ["stops"] });
     },
     onError: () => {
       Toast.show({

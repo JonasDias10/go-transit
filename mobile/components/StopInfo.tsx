@@ -97,36 +97,33 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
   return (
     <Portal>
       <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
-        <FlatList
-          style={{
-            ...styles.content,
-            backgroundColor: theme.colors.background,
-          }}
-          data={completeStop.buses}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <BusCard bus={item} />}
-          ListHeaderComponent={() => (
-            <View style={styles.header}>
-              <View style={styles.headerTitle}>
-                <Ionicons name="location-sharp" size={24} color={iconColor} />
-                <Text variant="titleMedium">{completeStop.name}</Text>
-              </View>
-
-              <View style={styles.activityIndicatorContainer}>
-                {isProcessingFavorite ? (
-                  <ActivityIndicator animating={true} color={MD2Colors.red800} />
-                ) : (
-                  <IconButton
-                    iconColor={favorite ? "red" : iconColor}
-                    icon={favorite ? "heart" : "heart-outline"}
-                    onPress={handleFavorite}
-                  />
-                )}
-              </View>
+        <View style={{ ...styles.container, backgroundColor: theme.colors.surface }}>
+          <View style={styles.header}>
+            <View style={styles.headerTitle}>
+              <Ionicons name="location-sharp" size={24} color={iconColor} />
+              <Text variant="titleMedium">{completeStop.name}</Text>
             </View>
-          )}
-          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-        />
+
+            <View style={styles.activityIndicatorContainer}>
+              {isProcessingFavorite ? (
+                <ActivityIndicator animating={true} color={MD2Colors.red800} />
+              ) : (
+                <IconButton
+                  iconColor={favorite ? "red" : iconColor}
+                  icon={favorite ? "heart" : "heart-outline"}
+                  onPress={handleFavorite}
+                />
+              )}
+            </View>
+          </View>
+
+          <FlatList
+            data={completeStop.buses}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <BusCard bus={item} />}
+            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          />
+        </View>
       </Modal>
     </Portal>
   );
@@ -139,14 +136,13 @@ const styles = StyleSheet.create({
     margin: 0,
     width: "100%",
   },
-  content: {
+  container: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     elevation: 4,
-    height: 300,
-    paddingBottom: 10,
+    height: 340,
   },
   header: {
     flexDirection: "row",
