@@ -1,6 +1,6 @@
 import { db } from "@/config/firebase";
 import { Review } from "@/types/review";
-import { arrayUnion, collection, doc, getDocs, query, runTransaction, setDoc, where } from "firebase/firestore";
+import { arrayUnion, collection, doc, getDocs, limit, query, runTransaction, setDoc, where } from "firebase/firestore";
 import { BUSES_COLLECTION_NAME, REVIEWS_COLLECTION_NAME } from "./collections";
 
 type AddReviewType = Omit<Review, "id" | "createdAt" | "busId">;
@@ -37,7 +37,7 @@ export const updateReview = async (reviewId: string, review: UpdateReviewType): 
 
 export const getReviewByBusAndUser = async (busId: string, userId: string): Promise<Review | null> => {
   const collectionRef = collection(db, REVIEWS_COLLECTION_NAME);
-  const q = query(collectionRef, where("busId", "==", busId), where("userId", "==", userId));
+  const q = query(collectionRef, where("busId", "==", busId), where("userId", "==", userId), limit(1));
 
   const querySnapshot = await getDocs(q);
 
