@@ -13,7 +13,7 @@ import { ONE_SECOND_MS, TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
 import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ProgressBar, Text } from "react-native-paper";
+import { ProgressBar } from "react-native-paper";
 import Toast from "react-native-toast-message";
 import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
@@ -24,8 +24,8 @@ export default function AdminHomeScreen() {
   const { canStart, start, eventEmitter } = useTourGuideController();
   const { stops, loadingStops } = useStops();
 
-  const { errorMsg, location } = useUserLocation({
-    accuracy: Location.Accuracy.High,
+  const { location } = useUserLocation({
+    accuracy: Location.Accuracy.Balanced,
     distanceIntervalInMeters: 10,
     enableHighAccuracy: false,
     timeInterval: TEN_SECONDS_MS,
@@ -91,17 +91,7 @@ export default function AdminHomeScreen() {
     return () => clearTimeout(timeout);
   }, []);
 
-  const isLoading = !location || loadingStops;
-
-  if (errorMsg && !isLoading) {
-    return (
-      <ThemedView>
-        <Text>{errorMsg}</Text>
-      </ThemedView>
-    );
-  }
-
-  if (isLoading) return <Loading />;
+  if (loadingStops) return <Loading />;
 
   return (
     <ThemedView>

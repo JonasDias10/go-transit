@@ -52,8 +52,8 @@ export default function DriverHomeScreen() {
     route,
   } = useStartDriving();
 
-  const { errorMsg, location } = useUserLocation({
-    accuracy: Location.Accuracy.High,
+  const { location } = useUserLocation({
+    accuracy: Location.Accuracy.Balanced,
     distanceIntervalInMeters: 20,
     enableHighAccuracy: false,
     timeInterval: TEN_SECONDS_MS,
@@ -210,15 +210,7 @@ export default function DriverHomeScreen() {
     if (stop) openStopInfo(stop);
   };
 
-  const isLoading = !location || loadingStops || loadingBuses || loadingRoutes;
-
-  if (errorMsg && !isLoading) {
-    return (
-      <ThemedView>
-        <Text>{errorMsg}</Text>
-      </ThemedView>
-    );
-  }
+  const isLoading = loadingStops || loadingBuses || loadingRoutes;
 
   if (isLoading) return <Loading />;
 

@@ -5,6 +5,7 @@ import { Route } from "@/types/route";
 import { generatePolylineColorById } from "@/utils/map";
 import { ONE_HOUR_MS } from "@/utils/times";
 import { useQueries } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 type Props = {
   busesOnRoute: Bus[];
@@ -18,40 +19,42 @@ type ReturnType = {
   isLoading: boolean;
 };
 
+const getStopsKey = (stops: LatLng[]) => JSON.stringify(stops.map((s) => [s.latitude, s.longitude]));
+
 export const useDrawingBusesRoute = ({ busesOnRoute, routes }: Props): ReturnType[] => {
-  const busIdsOnRoute = busesOnRoute.map((bus) => bus.id);
+  const { validRoutes, busPositionsByRouteId } = useMemo(() => {
+    const busIdsOnRoute = new Set(busesOnRoute.map((bus) => bus.id));
 
-  const validRoutes = routes.filter(
-    (route) => route.buses.some((bus) => busIdsOnRoute.includes(bus.id)) && route.stops.length > 0,
-  );
+    const validRoutes = routes
+      .filter((route) => route.buses.some((bus) => busIdsOnRoute.has(bus.id)) && route.stops.length > 0)
+      .map((route) => ({
+        ...route,
+        stops: [...route.stops].sort((a, b) => a.orderInRoute - b.orderInRoute),
+      }));
 
-  const busPositionsByRouteId = busesOnRoute.reduce(
-    (acc, bus) => {
+    const busPositionsByRouteId = busesOnRoute.reduce<Record<string, LatLng>>((acc, bus) => {
       bus.routes.forEach((route) => {
         acc[route.id] = bus.currentPosition;
       });
       return acc;
-    },
-    {} as Record<string, LatLng>,
-  );
+    }, {});
+
+    return { validRoutes, busPositionsByRouteId };
+  }, [routes, busesOnRoute]);
 
   const routeQueries = useQueries({
     queries: validRoutes.map((route) => {
-      const stopsKey = route.stops.map((stop) => `${stop.latitude},${stop.longitude}`).join("|");
+      const stops = route.stops.map((stop) => ({
+        latitude: stop.latitude,
+        longitude: stop.longitude,
+      }));
+      const stopsKey = getStopsKey(stops);
+      const busPosition = busPositionsByRouteId[route.id];
 
       return {
-        queryKey: ["route", route.id, stopsKey],
+        queryKey: ["route", route.id, stopsKey, busPosition],
         queryFn: async () => {
-          const busPosition = busPositionsByRouteId[route.id];
-
-          const points = [
-            ...(busPosition ? [busPosition] : []),
-            ...route.stops.map((stop) => ({
-              latitude: stop.latitude,
-              longitude: stop.longitude,
-            })),
-          ];
-
+          const points = [...(busPosition ? [busPosition] : []), ...stops];
           const coordinates = await fetchOSRMRouteFromManyPoints(points);
 
           return {
@@ -61,16 +64,15 @@ export const useDrawingBusesRoute = ({ busesOnRoute, routes }: Props): ReturnTyp
           };
         },
         staleTime: ONE_HOUR_MS,
+        enabled: stops.length > 0,
       };
     }),
   });
 
-  return routeQueries
-    .map((query) => ({
-      coordinates: query.data?.coordinates || [],
-      weight: query.data?.weight || 2,
-      color: query.data?.color || "#F00000",
-      isLoading: query.isLoading,
-    }))
-    .filter((item) => item.coordinates.length > 0 && !item.isLoading);
+  return routeQueries.map((query) => ({
+    coordinates: query.data?.coordinates ?? [],
+    weight: query.data?.weight ?? 2,
+    color: query.data?.color ?? "#F00000",
+    isLoading: query.isLoading,
+  }));
 };

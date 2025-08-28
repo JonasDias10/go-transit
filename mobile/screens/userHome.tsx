@@ -18,7 +18,6 @@ import { BUS_LOCATION_ICON, STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/uti
 import { TEN_SECONDS_MS, THREE_SECONDS_MS } from "@/utils/times";
 import * as Location from "expo-location";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Text } from "react-native-paper";
 import Toast from "react-native-toast-message";
 import { TourGuideZoneByPosition, useTourGuideController } from "rn-tourguide";
 
@@ -31,8 +30,8 @@ export default function UserHomeScreen() {
   const { buses, loadingBuses } = useBuses();
   const { routes, loadingRoutes } = useRoutes();
 
-  const { errorMsg, location } = useUserLocation({
-    accuracy: Location.Accuracy.High,
+  const { location } = useUserLocation({
+    accuracy: Location.Accuracy.Balanced,
     distanceIntervalInMeters: 10,
     enableHighAccuracy: false,
     timeInterval: TEN_SECONDS_MS,
@@ -122,15 +121,7 @@ export default function UserHomeScreen() {
     [buses, openBusInfo],
   );
 
-  const isLoading = loadingBuses || loadingStops || !location || loadingRoutes;
-
-  if (errorMsg && !isLoading) {
-    return (
-      <ThemedView>
-        <Text>{errorMsg}</Text>
-      </ThemedView>
-    );
-  }
+  const isLoading = loadingBuses || loadingStops || loadingRoutes;
 
   if (isLoading) return <Loading />;
 

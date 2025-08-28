@@ -1,6 +1,7 @@
 import { fetchOSRMRoute, RouteResponse } from "@/services/osrmService";
 import { LatLng } from "@/types/latLng";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
 
 type RouteType = {
   begin: LatLng;
@@ -9,7 +10,6 @@ type RouteType = {
 };
 
 export const useRouteOnMap = () => {
-  const [loadingRoute, setLoadingRoute] = useState(false);
   const [cords, setCords] = useState<RouteType>();
   const [route, setRoute] = useState<RouteResponse>({ route: [], durationInSeconds: 0 });
 
@@ -22,30 +22,15 @@ export const useRouteOnMap = () => {
     setRoute({ route: [], durationInSeconds: 0 });
   }, []);
 
-  const fetchRoute = useCallback(async () => {
-    try {
-      if (!cords) return { route: [], durationInSeconds: 0 };
+  const { data: routeData, isLoading: loadingRoute } = useQuery({
+    queryKey: ["route", cords],
+    enabled: !!cords,
+    queryFn: () => fetchOSRMRoute(cords!),
+  });
 
-      const route = await fetchOSRMRoute(cords);
-
-      return route;
-    } catch (error) {
-      console.error(error);
-
-      return { route: [], durationInSeconds: 0 };
-    }
-  }, [cords]);
-
-  useEffect(() => {
-    const getRoute = async () => {
-      setLoadingRoute(true);
-      const route = await fetchRoute();
-      setRoute(route);
-      setLoadingRoute(false);
-    };
-
-    getRoute();
-  }, [cords, fetchRoute]);
+  useMemo(() => {
+    setRoute(routeData || { route: [], durationInSeconds: 0 });
+  }, [routeData]);
 
   return useMemo(
     () => ({
