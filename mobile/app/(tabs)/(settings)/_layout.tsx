@@ -9,7 +9,13 @@ export default function SettingsLayout() {
 
   return (
     <Stack>
-      <Stack.Screen options={{ headerShown: false }} name="index" />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarColor: theme.colors.surfaceVariant,
+        }}
+        name="index"
+      />
       <Stack.Screen
         name="app-settings"
         options={{

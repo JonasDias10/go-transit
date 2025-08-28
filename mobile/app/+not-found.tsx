@@ -7,8 +7,10 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: "Oops!" }} />
+
       <View style={styles.container}>
         <Text style={styles.title}>Essa página não foi encontrada!</Text>
+
         <View style={styles.linkContainer}>
           <Link href="/">
             <Text style={styles.linkText}>Voltar para o início</Text>

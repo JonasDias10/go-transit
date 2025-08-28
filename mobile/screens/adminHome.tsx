@@ -105,7 +105,6 @@ export default function AdminHomeScreen() {
         text="Selecione uma parada para visualizar suas informações. Você também pode criar novas paradas pressionando diretamente no mapa no local desejado ou, se preferir, acessar a tela de gerenciamento para criar paradas, ônibus e rotas."
         isTourGuide
       />
-
       <LeafletMap
         tileLayerUrl="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
         userLocation={{
@@ -130,9 +129,7 @@ export default function AdminHomeScreen() {
           }
         }}
       />
-
       <StopInfo open={stopInfo.open} stop={stopInfo.stop} onDismiss={closeStopInfo} />
-
       {addingNewStop && (
         <ProgressBar indeterminate color="blue" style={{ position: "absolute", bottom: 10, left: 10, right: 10 }} />
       )}

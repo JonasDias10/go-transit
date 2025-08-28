@@ -9,7 +9,7 @@ export default function AdminLayout() {
 
   return (
     <Stack>
-      <Stack.Screen options={{ headerShown: false }} name="index" />
+      <Stack.Screen options={{ headerShown: false, statusBarColor: theme.colors.surfaceVariant }} name="index" />
       <Stack.Screen
         name="buses"
         options={{
