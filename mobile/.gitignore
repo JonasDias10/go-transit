@@ -19,5 +19,6 @@ web-build/
 .env
 eas.json
 expo-env.d.ts
+.expo/
 
 # @end expo-cli
