@@ -14,8 +14,8 @@
     "lint": "expo lint",
     "tunnel": "expo start --tunnel",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\"",
-    "build-preview-android": "eas build --profile preview --platform android",
-    "build-production-android": "eas build --profile production --platform android"
+    "preview:android": "eas build --profile preview --platform android",
+    "production:android": "eas build --profile production --platform android"
   },
   "jest": {
     "preset": "jest-expo"
