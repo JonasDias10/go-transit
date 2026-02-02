@@ -2,21 +2,20 @@ import { ErrorBoundaryComponent } from "@/components/ErrorComponent";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BookmarkProvider } from "@/contexts/BookmarkContext";
 import { BusProvider } from "@/contexts/BusContext";
+import { RouteProvider } from "@/contexts/RouteContext";
 import { StopProvider } from "@/contexts/StopContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useTheme } from "@/hooks/useTheme";
+import { TEN_SECONDS_MS } from "@/utils/times";
 import { toastConfig } from "@/utils/toastConfig";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { hideAsync as SplashScreen } from "expo-splash-screen";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-
-import { RouteProvider } from "@/contexts/RouteContext";
-import { TEN_SECONDS_MS } from "@/utils/times";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Toast from "react-native-toast-message";
 import { TourGuideProvider } from "rn-tourguide";
 

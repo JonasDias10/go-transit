@@ -21,9 +21,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 import { Text } from "react-native-paper";
-import * as Yup from "yup";
-
 import Toast from "react-native-toast-message";
+import * as Yup from "yup";
 
 type Inputs = {
   name: string;
