@@ -17,6 +17,8 @@ import * as Yup from "yup";
 import { StepBuses } from "./StepBuses";
 import { StepStops } from "./StepStops";
 
+type SegmentedProps = { hasError: boolean; isActive: boolean };
+
 type Inputs = {
   name: string;
   buses: string[];
@@ -163,6 +165,12 @@ export function RouteForm({ route, onCloseForm }: Props) {
     />
   );
 
+  const getSegmentBackgroundColor = ({ hasError, isActive }: SegmentedProps) => {
+    if (hasError) return theme.colors.errorContainer;
+    if (isActive) return theme.colors.primaryContainer;
+    return theme.colors.surface;
+  };
+
   return (
     <View>
       <SegmentedButtons
@@ -174,16 +182,34 @@ export function RouteForm({ route, onCloseForm }: Props) {
             label: "Início",
             icon: "home",
             style: {
-              backgroundColor: !!errors.name?.message ? theme.colors.errorContainer : undefined,
+              backgroundColor: getSegmentBackgroundColor({
+                hasError: !!errors.name,
+                isActive: step === "begin",
+              }),
             },
           },
           {
             value: "buses",
             label: "Ônibus",
             icon: "bus",
-            style: { backgroundColor: !!errors.buses?.message ? theme.colors.errorContainer : undefined },
+            style: {
+              backgroundColor: getSegmentBackgroundColor({
+                hasError: !!errors.buses,
+                isActive: step === "buses",
+              }),
+            },
           },
-          { value: "stops", label: "Paradas", icon: "map-marker" },
+          {
+            value: "stops",
+            label: "Paradas",
+            icon: "map-marker",
+            style: {
+              backgroundColor: getSegmentBackgroundColor({
+                hasError: false,
+                isActive: step === "stops",
+              }),
+            },
+          },
         ]}
         style={{ marginBottom: 15, borderRadius: 6 }}
       />

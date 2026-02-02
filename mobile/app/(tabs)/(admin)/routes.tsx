@@ -50,7 +50,7 @@ export default function RoutesScreen() {
   }, [searchQuery, routes]);
 
   const handleConfirmDelete = useCallback(() => {
-    deleteMutation.mutate(activeData!.id);
+    deleteMutation.mutate(activeData?.id as string);
   }, [activeData, deleteMutation]);
 
   const handleCloseModal = useCallback(() => {
@@ -118,7 +118,6 @@ export default function RoutesScreen() {
         data={filteredRoutes}
         renderItem={({ item }) => renderItem(item)}
         keyExtractor={(item) => item.id}
-        onEndReached={() => {}}
         onEndReachedThreshold={0.1}
       />
 
