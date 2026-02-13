@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
-    "scheme": "br.com.go-transit.app",
+    "scheme": "com.gotransit",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/icons/splash-screen.png",
