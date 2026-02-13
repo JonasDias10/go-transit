@@ -4,7 +4,7 @@ import { commonOptionStyles } from "@/utils/stack-options"
 import { Stack } from "expo-router"
 
 export default function AdminLayout() {
-  const { theme } = useTheme()
+  const { theme, isDarkTheme } = useTheme()
 
   const optionStyles = commonOptionStyles(theme)
 
@@ -12,7 +12,7 @@ export default function AdminLayout() {
     <Stack
       screenOptions={{
         header: Header,
-        statusBarStyle: "dark",
+        statusBarStyle: isDarkTheme ? "light" : "dark",
       }}
     >
       <Stack.Screen options={{ headerShown: false }} name="index" />
