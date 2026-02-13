@@ -1,53 +1,21 @@
-import { ThemedView } from "@/components/ThemedView";
-import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
-import { getAuthErrorMessage } from "@/utils/firebaseErrors";
-import { router } from "expo-router";
-import { FirebaseError } from "firebase/app";
-import { updateProfile } from "firebase/auth";
-import { useMemo, useState } from "react";
-import { Avatar, Button, Card, List, TextInput } from "react-native-paper";
-import Toast from "react-native-toast-message";
+import { useAuth } from "@/auth/use-auth"
+import { ThemedView } from "@/components/ui/themed-view"
+import { useTheme } from "@/hooks"
+import { useRouter } from "expo-router"
+import { Avatar, Card, List } from "react-native-paper"
 
 export default function AccountScreen() {
-  const { theme } = useTheme();
-  const { signOut, user } = useAuth();
+  const { theme } = useTheme()
+  const { signOut, profile, user } = useAuth()
 
-  const [loading, setLoading] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.displayName || "");
-
-  const nameInvalid = useMemo(() => {
-    return !displayName || displayName.length < 3;
-  }, [displayName]);
-
-  const onChangeDisplayName = async () => {
-    try {
-      setLoading(true);
-      await updateProfile(user!, { displayName });
-    } catch (error) {
-      if (error instanceof FirebaseError) {
-        const errorCode = error.code;
-        const errorMessage = getAuthErrorMessage(errorCode);
-
-        Toast.show({
-          type: "error",
-          text1: errorMessage,
-        });
-      }
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { push } = useRouter()
 
   return (
     <ThemedView>
       <Card.Title
-        title={user?.email}
-        subtitle={user?.displayName || user?.email?.substring(0, 10)}
-        left={(props) => (
-          <Avatar.Text {...props} label={user?.displayName?.substring(0, 2).toLocaleUpperCase() || ""} />
-        )}
+        title={user?.email || profile?.name || "Usuário"}
+        subtitle={profile?.name || "Usuário"}
+        left={(props) => <Avatar.Text {...props} label={profile?.name ? profile.name.charAt(0) : "U"} />}
         style={{
           borderWidth: 1,
           marginHorizontal: 10,
@@ -58,38 +26,11 @@ export default function AccountScreen() {
       />
 
       <List.Section>
-        <List.Accordion title="Alterar Nome" left={(props) => <List.Icon {...props} icon="account" />}>
-          <TextInput
-            style={{ marginHorizontal: 10 }}
-            value={displayName}
-            error={nameInvalid}
-            onChangeText={setDisplayName}
-          />
-
-          {nameInvalid && (
-            <List.Item
-              titleStyle={{ color: theme.colors.error }}
-              title="Nome deve ter pelo menos 3 caracteres"
-              left={(props) => <List.Icon {...props} icon="alert-circle" color={theme.colors.error} />}
-            />
-          )}
-
-          <Button
-            mode="contained"
-            onPress={onChangeDisplayName}
-            loading={loading}
-            style={{ margin: 10, borderRadius: 10 }}
-            disabled={nameInvalid}
-          >
-            Alterar Nome
-          </Button>
-        </List.Accordion>
-
         <List.Item
-          title="Alterar Senha"
-          left={(props) => <List.Icon {...props} icon="lock" />}
+          title="Meus Perfil"
+          left={(props) => <List.Icon {...props} icon="account-edit" />}
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
-          onPress={() => router.push("/(tabs)/(settings)/change-password")}
+          onPress={() => push("/(tabs)/(settings)/profile")}
         />
 
         <List.Item
@@ -100,5 +41,5 @@ export default function AccountScreen() {
         />
       </List.Section>
     </ThemedView>
-  );
+  )
 }

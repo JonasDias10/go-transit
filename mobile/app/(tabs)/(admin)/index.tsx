@@ -1,13 +1,13 @@
-import { ThemedView } from "@/components/ThemedView";
-import { router } from "expo-router";
-import { View } from "react-native";
-import { Divider, List } from "react-native-paper";
+import { ThemedView } from "@/components/ui/themed-view"
+import { router } from "expo-router"
+import { View } from "react-native"
+import { Divider, List } from "react-native-paper"
 
 type ItemType = {
-  title: string;
-  icon: string;
-  onPress: VoidFunction;
-};
+  title: string
+  icon: string
+  onPress: VoidFunction
+}
 
 const items: ItemType[] = [
   {
@@ -30,7 +30,7 @@ const items: ItemType[] = [
     icon: "account",
     onPress: () => router.push("/(tabs)/(admin)/users"),
   },
-];
+]
 
 export default function AdminScreen() {
   return (
@@ -50,5 +50,5 @@ export default function AdminScreen() {
         ))}
       </List.Section>
     </ThemedView>
-  );
+  )
 }

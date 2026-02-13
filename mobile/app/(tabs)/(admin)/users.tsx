@@ -1,122 +1,57 @@
-import { CustomDialog } from "@/components/CustomDialog";
-import { DefaultZeroState } from "@/components/DefaultZeroState";
-import { Loading } from "@/components/Loading";
-import { ThemedView } from "@/components/ThemedView";
-import { UserForm } from "@/components/UserForm";
-import { useModalManager } from "@/hooks/useModalManager";
-import { useTheme } from "@/hooks/useTheme";
-import { blockUser, getAllUsers } from "@/services/userService";
-import { Role, UserType } from "@/types/user";
-import { USER_BLOCKED_ERROR, USER_BLOCKED_SUCCESS } from "@/utils/messages";
-import { Ionicons } from "@expo/vector-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { FlatList, View } from "react-native";
-import { IconButton, List, Searchbar, Text } from "react-native-paper";
-import Toast from "react-native-toast-message";
+import { Dialog, ThemedView } from "@/components/ui"
+import { UserForm, UsersList } from "@/components/users"
+import { useDebounce, useModal, useTheme } from "@/hooks"
+import { getProfiles } from "@/services/profile-service"
+import { PageParams } from "@/types/app"
+import { Profile } from "@/types/profiles"
+import { rolesOptions, RoleType } from "@/types/roles"
+import { FIVE_HUNDRED_MS } from "@/utils/times"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { useCallback, useMemo, useState } from "react"
+import { FlatList, View } from "react-native"
+import { Searchbar, Text, TouchableRipple } from "react-native-paper"
 
-const roleLabels: Record<Role, string> = {
-  admin: "Administrador",
-  user: "Usuário",
-  driver: "Motorista",
-};
+const PROFILES_PER_PAGE = 20
 
 export default function UsersScreen() {
-  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
-    useModalManager<UserType>();
+  const { theme } = useTheme()
 
-  const queryClient = useQueryClient();
+  const [roles, setRoles] = useState<RoleType[]>([])
+  const [searchQuery, setSearchQuery] = useState("")
 
-  const { theme } = useTheme();
+  const modal = useModal<Profile>()
+  const searchDebounced = useDebounce({ value: searchQuery, delay: FIVE_HUNDRED_MS })
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const {
+    data: profilesData,
+    isLoading: loadingProfiles,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["users", searchDebounced, roles],
+    initialPageParam: null,
+    queryFn: ({ pageParam }: PageParams) =>
+      getProfiles({
+        search: searchDebounced,
+        limit: PROFILES_PER_PAGE,
+        nextCursor: pageParam,
+        roles,
+      }),
+    getNextPageParam: (lastPage) => lastPage.nextCursor || null,
+  })
 
-  const { data: usersData, isLoading: loadingUsers } = useQuery({
-    queryKey: ["users"],
-    queryFn: getAllUsers,
-  });
+  const profiles = useMemo(() => profilesData?.pages.flatMap((page) => page.data) || [], [profilesData])
 
-  const blockMutation = useMutation({
-    mutationFn: (userId: string) => blockUser(userId, !activeData?.blocked),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-
-      Toast.show({
-        type: "success",
-        text1: USER_BLOCKED_SUCCESS,
-      });
-
-      closeDeleteModal();
-    },
-    onError: () => {
-      Toast.show({
-        type: "error",
-        text1: USER_BLOCKED_ERROR,
-      });
-    },
-  });
-
-  const users = useMemo(() => {
-    if (!usersData) return [];
-    return usersData.sort((a, b) => a.name.localeCompare(b.name));
-  }, [usersData]);
-
-  const filteredUsers = useMemo(() => {
-    if (searchQuery) {
-      return users.filter(
-        (user) =>
-          user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          roleLabels[user.role].toLowerCase().includes(searchQuery.toLowerCase()),
-      );
+  const onEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage()
     }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage])
 
-    return users;
-  }, [searchQuery, users]);
-
-  const handleConfirmBlockUser = async () => {
-    if (activeData) {
-      blockMutation.mutate(activeData.id);
-    }
-  };
-
-  const renderItem = (user: UserType) => (
-    <List.Item
-      style={{
-        borderColor: theme.colors.elevation.level5,
-        borderWidth: 1,
-        marginBottom: 5,
-        borderRadius: 10,
-        flexDirection: "row",
-        justifyContent: "space-between",
-      }}
-      title={`${user.name} - ${roleLabels[user.role]}`}
-      description={
-        <View>
-          <Text variant="bodyMedium">{user.email}</Text>
-
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-            <Text variant="bodyMedium">{user.blocked ? "Bloqueado" : "Ativo"}</Text>
-
-            <Ionicons name={user.blocked ? "lock-closed" : "lock-open"} size={16} color="black" />
-          </View>
-        </View>
-      }
-      left={(props) => <List.Icon {...props} icon="account" />}
-      right={() => (
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <IconButton icon="pencil" size={22} onPress={() => openModal(user)} style={{ marginRight: 4 }} />
-          <IconButton icon="block-helper" size={22} onPress={() => openDeleteModal(user)} />
-        </View>
-      )}
-    />
-  );
-
-  if (loadingUsers) return <Loading />;
-
-  if (users.length === 0) {
-    return <DefaultZeroState title="Nenhum usuário cadastrado!" />;
-  }
+  const onToggleRole = useCallback((role: RoleType) => {
+    setRoles((prevRoles) => (prevRoles.includes(role) ? prevRoles.filter((r) => r !== role) : [...prevRoles, role]))
+  }, [])
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -127,41 +62,59 @@ export default function UsersScreen() {
         style={{ marginBottom: 10, borderRadius: 8, marginTop: 0 }}
       />
 
-      <FlatList
-        data={filteredUsers}
-        renderItem={({ item }) => renderItem(item)}
-        keyExtractor={(item) => item.email}
-        onEndReached={() => {}}
-        onEndReachedThreshold={0.1}
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <FlatList
+          data={rolesOptions}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(role) => role.value}
+          style={{ marginBottom: 10, maxHeight: 40 }}
+          ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
+          renderItem={({ item: role }) => {
+            const isSelected = roles.includes(role.value as RoleType)
+
+            return (
+              <TouchableRipple
+                onPress={() => onToggleRole(role.value as RoleType)}
+                borderless
+                style={{
+                  backgroundColor: isSelected ? theme.colors.primary : theme.colors.elevation.level2,
+                  borderRadius: 10,
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderWidth: isSelected ? 1 : 0,
+                  borderColor: theme.colors.primary,
+                }}
+              >
+                <Text
+                  style={{
+                    color: isSelected ? theme.colors.onPrimary : theme.colors.onSurface,
+                    fontWeight: isSelected ? "600" : "400",
+                    fontSize: 13,
+                  }}
+                >
+                  {role.label}
+                </Text>
+              </TouchableRipple>
+            )
+          }}
+        />
+      </View>
+
+      <UsersList
+        profiles={profiles}
+        onEndReached={onEndReached}
+        isFetchingNextPage={isFetchingNextPage}
+        loadingProfiles={loadingProfiles}
+        onEditProfile={modal.openModal}
       />
 
-      <CustomDialog
-        visible={isModalOpen}
-        onDismiss={closeModal}
+      <Dialog
+        visible={modal.isModalOpen}
+        onDismiss={modal.closeModal}
         title="Editar Usuário"
-        content={<UserForm user={activeData} onCloseForm={closeModal} />}
-        actions={[]}
-      />
-
-      <CustomDialog
-        visible={isDeleteModalOpen}
-        onDismiss={closeDeleteModal}
-        title="Bloquear Usuário"
-        content={<Text>Tem certeza que deseja bloquear o usuário {activeData?.name}?</Text>}
-        actions={[
-          {
-            label: "Cancelar",
-            onPress: closeDeleteModal,
-            mode: "outlined",
-          },
-          {
-            label: activeData?.blocked ? "Desbloquear" : "Bloquear",
-            isLoading: blockMutation.isPending,
-            onPress: handleConfirmBlockUser,
-            mode: "contained",
-          },
-        ]}
+        content={<UserForm profile={modal.data ?? null} onCloseForm={modal.closeModal} />}
       />
     </ThemedView>
-  );
+  )
 }

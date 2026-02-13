@@ -1,13 +1,13 @@
-import { ThemedView } from "@/components/ThemedView";
-import { router } from "expo-router";
-import { View } from "react-native";
-import { Divider, List } from "react-native-paper";
+import { ThemedView } from "@/components/ui/themed-view"
+import { router } from "expo-router"
+import { View } from "react-native"
+import { Divider, List } from "react-native-paper"
 
 type ItemType = {
-  title: string;
-  icon: string;
-  onPress: () => void;
-};
+  title: string
+  icon: string
+  onPress: () => void
+}
 
 const items: ItemType[] = [
   {
@@ -20,12 +20,7 @@ const items: ItemType[] = [
     icon: "heart",
     onPress: () => router.push("/(tabs)/(settings)/bookmarks"),
   },
-  {
-    title: "Meu App",
-    icon: "bookmark",
-    onPress: () => router.push("/(tabs)/(settings)/app-settings"),
-  },
-];
+]
 
 export default function SettingsScreen() {
   return (
@@ -45,5 +40,5 @@ export default function SettingsScreen() {
         ))}
       </List.Section>
     </ThemedView>
-  );
+  )
 }

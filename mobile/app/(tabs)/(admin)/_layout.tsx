@@ -1,15 +1,22 @@
-import { useTheme } from "@/hooks/useTheme";
-import { commonOptionStyles } from "@/utils/stackOptions";
-import { Stack } from "expo-router";
+import { Header } from "@/components/navigation"
+import { useTheme } from "@/hooks"
+import { commonOptionStyles } from "@/utils/stack-options"
+import { Stack } from "expo-router"
 
 export default function AdminLayout() {
-  const { theme } = useTheme();
+  const { theme } = useTheme()
 
-  const optionStyles = commonOptionStyles(theme);
+  const optionStyles = commonOptionStyles(theme)
 
   return (
-    <Stack>
-      <Stack.Screen options={{ headerShown: false, statusBarColor: theme.colors.surfaceVariant }} name="index" />
+    <Stack
+      screenOptions={{
+        header: Header,
+        statusBarStyle: "dark",
+      }}
+    >
+      <Stack.Screen options={{ headerShown: false }} name="index" />
+
       <Stack.Screen
         name="buses"
         options={{
@@ -17,6 +24,7 @@ export default function AdminLayout() {
           ...optionStyles,
         }}
       />
+
       <Stack.Screen
         name="stops"
         options={{
@@ -24,13 +32,14 @@ export default function AdminLayout() {
           ...optionStyles,
         }}
       />
+
       <Stack.Screen
         name="routes"
         options={{
-          title: "Rotas",
-          ...optionStyles,
+          headerShown: false,
         }}
       />
+
       <Stack.Screen
         name="users"
         options={{
@@ -39,5 +48,5 @@ export default function AdminLayout() {
         }}
       />
     </Stack>
-  );
+  )
 }

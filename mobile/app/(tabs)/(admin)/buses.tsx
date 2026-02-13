@@ -1,106 +1,48 @@
-import { BusForm } from "@/components/BusForm";
-import { CustomDialog } from "@/components/CustomDialog";
-import { DefaultZeroState } from "@/components/DefaultZeroState";
-import { Loading } from "@/components/Loading";
-import { ThemedView } from "@/components/ThemedView";
-import { useBuses } from "@/hooks/useBuses";
-import { useModalManager } from "@/hooks/useModalManager";
-import { deleteBus } from "@/services/busService";
-import { Bus } from "@/types/bus";
-import { BUS_DELETED_ERROR, BUS_DELETED_SUCCESS } from "@/utils/messages";
-import { useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
-import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
+import { BusesList, BusForm } from "@/components/buses"
+import { Dialog, ThemedView } from "@/components/ui"
+import { useDebounce, useModal } from "@/hooks"
+import { getBuses } from "@/services/bus-service"
+import { PageParams } from "@/types/app"
+import { Bus } from "@/types/buses"
+import { FIVE_HUNDRED_MS } from "@/utils/times"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { useCallback, useMemo, useState } from "react"
+import { StyleSheet } from "react-native"
+import { FAB, Searchbar } from "react-native-paper"
 
-import Toast from "react-native-toast-message";
+const BUSES_PER_PAGE = 20
 
 export default function BusScreen() {
-  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
-    useModalManager<Bus>();
+  const [searchQuery, setSearchQuery] = useState("")
 
-  const { buses, loadingBuses } = useBuses();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  const modal = useModal<Bus>()
+  const searchDebounced = useDebounce({ value: searchQuery, delay: FIVE_HUNDRED_MS })
 
-  const filteredBuses = useMemo(() => {
-    if (!searchQuery) return buses;
+  const {
+    data: busesData,
+    isLoading: loadingBuses,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["buses", searchDebounced],
+    initialPageParam: null,
+    queryFn: ({ pageParam }: PageParams) =>
+      getBuses({
+        search: searchDebounced,
+        limit: BUSES_PER_PAGE,
+        nextCursor: pageParam,
+      }),
+    getNextPageParam: (lastPage) => lastPage.nextCursor || null,
+  })
 
-    return buses.filter((bus) => bus.name.toLowerCase().includes(searchQuery.toLowerCase()));
-  }, [searchQuery, buses]);
+  const buses = useMemo(() => busesData?.pages.flatMap((page) => page.data) || [], [busesData])
 
-  const handleConfirmDelete = async () => {
-    try {
-      setIsDeleting(true);
-
-      await deleteBus(activeData!.id);
-
-      Toast.show({
-        type: "success",
-        text1: BUS_DELETED_SUCCESS,
-      });
-
-      closeDeleteModal();
-    } catch (error) {
-      Toast.show({
-        type: "error",
-        text1: BUS_DELETED_ERROR,
-      });
-
-      console.error(error);
-    } finally {
-      setIsDeleting(false);
+  const onEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage()
     }
-  };
-
-  const renderItem = (bus: Bus) => {
-    return (
-      <List.Item
-        style={{
-          borderColor: "#E0E0E0",
-          borderWidth: 1,
-          marginBottom: 5,
-          borderRadius: 10,
-          flexDirection: "row",
-          justifyContent: "space-between",
-        }}
-        title={bus?.name}
-        description={`Horários: ${bus?.schedule?.join(" | ")}`}
-        left={(props) => <List.Icon {...props} icon="bus" />}
-        right={() => (
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <IconButton icon="pencil" size={22} onPress={() => openModal(bus)} style={{ marginRight: 4 }} />
-            <IconButton icon="delete" size={22} onPress={() => openDeleteModal(bus)} />
-          </View>
-        )}
-      />
-    );
-  };
-
-  const renderForm = (
-    <CustomDialog
-      visible={isModalOpen}
-      onDismiss={closeModal}
-      title={activeData ? "Editar Ônibus" : "Novo Ônibus"}
-      content={<BusForm bus={activeData} onCloseForm={closeModal} />}
-      actions={[]}
-    />
-  );
-
-  if (loadingBuses) return <Loading />;
-
-  if (buses.length === 0) {
-    return (
-      <DefaultZeroState
-        title="Nenhum ônibus cadastrado!"
-        children={
-          <View>
-            {renderForm}
-            <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
-          </View>
-        }
-      />
-    );
-  }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage])
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -111,39 +53,24 @@ export default function BusScreen() {
         style={{ marginBottom: 10, borderRadius: 8 }}
       />
 
-      <FlatList
-        data={filteredBuses}
-        renderItem={({ item }) => renderItem(item)}
-        keyExtractor={(item) => item.id}
-        onEndReached={() => {}}
-        onEndReachedThreshold={0.1}
+      <BusesList
+        buses={buses}
+        loadingBuses={loadingBuses}
+        isFetchingNextPage={isFetchingNextPage}
+        onEndReached={onEndReached}
+        onEditBus={modal.openModal}
       />
 
-      {renderForm}
-
-      <CustomDialog
-        visible={isDeleteModalOpen}
-        onDismiss={closeDeleteModal}
-        title="Excluir Ônibus"
-        content={<Text>Tem certeza que deseja excluir esse ônibus?</Text>}
-        actions={[
-          {
-            label: "Cancelar",
-            onPress: closeDeleteModal,
-            mode: "outlined",
-          },
-          {
-            label: "Excluir",
-            onPress: handleConfirmDelete,
-            isLoading: isDeleting,
-            mode: "contained",
-          },
-        ]}
+      <Dialog
+        visible={modal.isModalOpen}
+        onDismiss={modal.closeModal}
+        title={modal.data ? "Editar Ônibus" : "Novo Ônibus"}
+        content={<BusForm bus={modal.data} onCloseForm={modal.closeModal} />}
       />
 
-      <FAB icon="plus" style={styles.fab} onPress={() => openModal(undefined)} />
+      <FAB icon="plus" style={styles.fab} onPress={() => modal.openModal()} />
     </ThemedView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -153,4 +80,4 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-});
+})

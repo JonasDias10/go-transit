@@ -1,41 +1,79 @@
-# Go Transit
+# 🚌 GoTransit
 
-**GoTransit** is a **React Native** bus tracking application built with **Expo, TypeScript, and Yarn**. It helps users track buses in real-time, view routes, and find stops, while providing management tools for drivers and admins.  
+O **GoTransit** é um aplicativo mobile de rastreamento de ônibus desenvolvido com **React Native (Expo)** como Trabalho de Conclusão de Curso (TCC) do curso de **Análise e Desenvolvimento de Sistemas**.
 
----
-
-## 🚀 **Features**  
-
-### **For Passengers**  
-📍 **Real-time bus tracking** on an interactive map  
-🔍 **Search for stops** with improved filtering  
-🗺️ **View bus routes** with stop information  
-🆕 **Tour guide** for first-time users  
-
-### **For Drivers**  
-🚌 **Start/stop routes** with assigned stops  
-📍 **Optimized navigation** with ordered stops  
-📱 **Live updates** on passenger demand  
-
-### **For Admins**  
-👥 **Manage users** (block/edit roles)  
-🚏 **Add/edit bus stops & buses**  
-🚍 **Manage routes & schedules**  
+O projeto tem como objetivo oferecer uma solução eficiente para acompanhamento **em tempo real** do transporte público em cidades de médio porte, facilitando o acesso a informações como localização dos ônibus, rotas e pontos de parada.
 
 ---
 
-## 🛠 **Tech Stack**  
-- **Frontend**: React Native (Expo)  
-- **Language**: TypeScript  
-- **Package Manager**: Yarn  
-- **Maps**: **Leaflet**
-- **State Management**: Context API  
-- **Styling**: Custom components & responsive design  
+## 📱 Sobre o Projeto
+
+O GoTransit foi idealizado para melhorar a experiência de mobilidade urbana, permitindo que passageiros acompanhem o transporte público de forma prática e intuitiva, enquanto motoristas e administradores possuem ferramentas para gerenciamento operacional.
+
+A aplicação é dividida em três perfis principais:
+
+- 👤 Passageiros
+- 🚌 Motoristas
+- 🛠 Administradores
 
 ---
 
-## 📧 **Contact**  
-**Author**: Jonas Dias  
-**Email**: zdias1413@gmail.com  
+## 🚀 Funcionalidades
 
-🚌 **Happy Tracking!** 🚏
+### 👤 Passageiros
+
+- 📍 **Rastreamento em tempo real** dos ônibus em mapa interativo
+- 📌 **Filtragem automática de pontos próximos** com base na latitude e longitude do usuário
+- 🗺 Visualização de **pontos, ônibus e horários**
+
+---
+
+### 🚌 Motoristas
+
+- ▶️ **Início e finalização de rotas**
+- 📍 **Visualização de pontos atribuídos**
+- 🔄 **Ordenação inteligente das paradas**
+- 📱 Atualizações em tempo real relacionadas à demanda de passageiros
+
+---
+
+### 🛠 Administradores
+
+- 👥 **Gerenciamento de usuários** (edição de permissões e bloqueio)
+- 🚏 **Cadastro e edição de pontos de parada**
+- 🚍 **Cadastro e gerenciamento de ônibus**
+- 🕒 **Gerenciamento de rotas e horários**
+
+---
+
+## 🛠 Tecnologias Utilizadas
+
+### 📱 Frontend
+
+- React Native (Expo)
+- TypeScript
+- Context API (Gerenciamento de estado)
+
+### 🗄 Backend & Infraestrutura
+
+- Supabase (Banco de dados e backend)
+- Supabase Auth (Autenticação com Google)
+
+### 🗺 Mapas
+
+- Leaflet
+
+### 📦 Gerenciamento de Pacotes
+
+- Yarn
+
+---
+
+## 📧 Contato
+
+**Autor:** Jonas Dias
+📩 **Email:** [zdias1413@gmail.com](mailto:zdias1413@gmail.com)
+
+---
+
+🚌 _Facilitando a mobilidade urbana com tecnologia._ 🚏

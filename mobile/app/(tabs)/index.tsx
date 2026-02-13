@@ -1,15 +1,18 @@
-import { Loading } from "@/components/Loading";
-import { useAuth } from "@/hooks/useAuth";
-import { AdminHomeScreen, DriverHomeScreen, UserHomeScreen } from "@/screens";
+import { useAuth } from "@/auth/use-auth"
+import { AdminHome, DriverHome, UserHome } from "@/components/home"
+import { Loading } from "@/components/ui/loading"
+import { Redirect } from "expo-router"
 
 export default function HomeScreen() {
-  const { loading, isAdmin, isDriver } = useAuth();
+  const { loading, isAdmin, isDriver, authenticated } = useAuth()
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading />
 
-  if (isAdmin) return <AdminHomeScreen />;
+  if (!authenticated) return <Redirect href="/(auth)/sign-in" />
 
-  if (isDriver) return <DriverHomeScreen />;
+  if (isAdmin) return <AdminHome />
 
-  return <UserHomeScreen />;
+  if (isDriver) return <DriverHome />
+
+  return <UserHome />
 }

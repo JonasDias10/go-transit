@@ -1,24 +1,31 @@
-import { Link, Stack } from "expo-router";
-import React from "react";
-import { StyleSheet, View } from "react-native";
-import { Text } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons"
+import { Link, Stack } from "expo-router"
+import React from "react"
+import { StyleSheet, View } from "react-native"
+import { Button, Text } from "react-native-paper"
 
 export default function NotFoundScreen() {
   return (
     <>
-      <Stack.Screen options={{ title: "Oops!" }} />
+      <Stack.Screen options={{ title: "Página não encontrada" }} />
 
       <View style={styles.container}>
-        <Text style={styles.title}>Essa página não foi encontrada!</Text>
+        <MaterialCommunityIcons name="map-marker-question-outline" size={64} color="#232141" style={styles.icon} />
 
-        <View style={styles.linkContainer}>
-          <Link href="/">
-            <Text style={styles.linkText}>Voltar para o início</Text>
-          </Link>
-        </View>
+        <Text style={styles.title}>Opa! Essa página não existe</Text>
+
+        <Text style={styles.description}>
+          A página que você tentou acessar não foi encontrada ou pode ter sido removida.
+        </Text>
+
+        <Link href="/" asChild>
+          <Button mode="contained" style={styles.button} contentStyle={styles.buttonContent}>
+            Voltar ao Início
+          </Button>
+        </Link>
       </View>
     </>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -26,21 +33,28 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: 20,
+    paddingHorizontal: 24,
   },
-  linkContainer: {
-    backgroundColor: "#007AFF",
-    borderRadius: 10,
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    marginTop: 15,
-  },
-  linkText: {
-    fontWeight: "bold",
-    color: "#FFFFFF",
+  icon: {
+    marginBottom: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: "bold",
+    fontSize: 22,
+    fontWeight: "600",
+    textAlign: "center",
+    marginBottom: 8,
   },
-});
+  description: {
+    textAlign: "center",
+    opacity: 0.7,
+    marginBottom: 24,
+  },
+  button: {
+    borderRadius: 10,
+    backgroundColor: "#000000",
+  },
+  buttonContent: {
+    paddingHorizontal: 24,
+    paddingVertical: 6,
+  },
+})

@@ -1,138 +1,49 @@
-import { CustomDialog } from "@/components/CustomDialog";
-import { DefaultZeroState } from "@/components/DefaultZeroState";
-import { Loading } from "@/components/Loading";
-import { StopForm } from "@/components/StopForm";
-import { ThemedView } from "@/components/ThemedView";
-import { useModalManager } from "@/hooks/useModalManager";
-import { useRoutes } from "@/hooks/useRoutes";
-import { useStops } from "@/hooks/useStops";
-import { deleteStop } from "@/services/stopService";
-import { Stop } from "@/types/stop";
-import { STOP_DELETED_ERROR, STOP_DELETED_SUCCESS } from "@/utils/messages";
-import { useMutation } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
-import { FAB, IconButton, List, Searchbar, Text } from "react-native-paper";
-import Toast from "react-native-toast-message";
+import { StopForm, StopsList } from "@/components/stops"
+import { Dialog, ThemedView } from "@/components/ui"
+import { useDebounce, useModal } from "@/hooks"
+import { getStops } from "@/services/stop-service"
+import { PageParams } from "@/types/app"
+import { Stop } from "@/types/stops"
+import { FIVE_HUNDRED_MS } from "@/utils/times"
+import { useInfiniteQuery } from "@tanstack/react-query"
+import { useCallback, useMemo, useState } from "react"
+import { StyleSheet } from "react-native"
+import { FAB, Searchbar } from "react-native-paper"
+
+const STOPS_PER_PAGE = 20
 
 export default function StopsScreen() {
-  const { activeData, closeDeleteModal, isDeleteModalOpen, openDeleteModal, closeModal, isModalOpen, openModal } =
-    useModalManager<Stop>();
+  const modal = useModal<Stop>()
 
-  const { lat, lng } = useLocalSearchParams();
+  const [searchQuery, setSearchQuery] = useState("")
 
-  const { stops, loadingStops, refreshStops } = useStops();
-  const { routes, loadingRoutes } = useRoutes();
+  const searchDebounced = useDebounce({ value: searchQuery, delay: FIVE_HUNDRED_MS })
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const {
+    data: stopsData,
+    isLoading: loadingStops,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["stops", searchDebounced],
+    initialPageParam: null,
+    queryFn: ({ pageParam }: PageParams) =>
+      getStops({
+        search: searchDebounced,
+        limit: STOPS_PER_PAGE,
+        nextCursor: pageParam,
+      }),
+    getNextPageParam: (lastPage) => lastPage.nextCursor || null,
+  })
 
-  const deleteMutation = useMutation({
-    mutationFn: (stopId: string) => deleteStop(stopId),
-    onSuccess: () => {
-      refreshStops();
+  const stops = useMemo(() => stopsData?.pages.flatMap((page) => page.data) || [], [stopsData])
 
-      Toast.show({
-        type: "success",
-        text1: STOP_DELETED_SUCCESS,
-      });
-      closeDeleteModal();
-    },
-    onError: () => {
-      Toast.show({
-        type: "error",
-        text1: STOP_DELETED_ERROR,
-      });
-    },
-  });
-
-  useEffect(() => {
-    if (lat && lng) {
-      const latitude = Number(lat);
-      const longitude = Number(lng);
-
-      openModal({
-        id: "",
-        name: "",
-        latitude,
-        longitude,
-        routes: [],
-        orderInRoute: 0,
-      });
+  const onEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lat, lng]);
-
-  const filteredStops = useMemo(() => {
-    if (!searchQuery) return stops;
-
-    return stops.filter((stop) => stop.name.toLowerCase().includes(searchQuery.toLowerCase()));
-  }, [stops, searchQuery]);
-
-  const handleCloseModal = useCallback(() => {
-    closeModal();
-    refreshStops();
-  }, [closeModal, refreshStops]);
-
-  const handleConfirmDelete = useCallback(() => {
-    deleteMutation.mutate(activeData!.id);
-  }, [activeData, deleteMutation]);
-
-  const getRouteName = useCallback(
-    (busId: string) => {
-      const route = routes.find(({ id }) => id === busId);
-      return route ? route.name : "";
-    },
-    [routes],
-  );
-
-  const renderItem = (stop: Stop) => (
-    <List.Item
-      style={{
-        borderColor: "#E0E0E0",
-        borderWidth: 1,
-        marginBottom: 5,
-        borderRadius: 10,
-        flexDirection: "row",
-        justifyContent: "space-between",
-      }}
-      title={stop?.name}
-      description={`Rotas: ${stop?.routes?.map(({ id }) => getRouteName(id)).join(" | ")}`}
-      left={(props) => <List.Icon {...props} icon="map-marker" />}
-      right={() => (
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <IconButton icon="pencil" size={22} onPress={() => openModal(stop)} style={{ marginRight: 4 }} />
-          <IconButton icon="delete" size={22} onPress={() => openDeleteModal(stop)} />
-        </View>
-      )}
-    />
-  );
-
-  const renderForm = (
-    <CustomDialog
-      visible={isModalOpen}
-      onDismiss={closeModal}
-      title={activeData?.id ? "Editar Parada" : "Nova Parada"}
-      content={<StopForm stop={activeData} onCloseForm={handleCloseModal} />}
-      actions={[]}
-    />
-  );
-
-  if (loadingStops || loadingRoutes) return <Loading />;
-
-  if (stops.length === 0) {
-    return (
-      <DefaultZeroState
-        title="Nenhuma parada cadastrada!"
-        children={
-          <View>
-            {renderForm}
-            <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
-          </View>
-        }
-      />
-    );
-  }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage])
 
   return (
     <ThemedView style={{ paddingVertical: 20, paddingHorizontal: 10 }}>
@@ -143,39 +54,24 @@ export default function StopsScreen() {
         style={{ marginBottom: 10, borderRadius: 8 }}
       />
 
-      <FlatList
-        data={filteredStops}
-        renderItem={({ item }) => renderItem(item)}
-        keyExtractor={(item) => item.id}
-        onEndReached={() => {}}
-        onEndReachedThreshold={0.1}
+      <StopsList
+        stops={stops}
+        loadingStops={loadingStops}
+        isFetchingNextPage={isFetchingNextPage}
+        onEndReached={onEndReached}
+        onEditStop={modal.openModal}
       />
 
-      {renderForm}
-
-      <CustomDialog
-        visible={isDeleteModalOpen}
-        onDismiss={closeDeleteModal}
-        title="Excluir Parada"
-        content={<Text>Tem certeza que deseja excluir essa parada?</Text>}
-        actions={[
-          {
-            label: "Cancelar",
-            onPress: closeDeleteModal,
-            mode: "outlined",
-          },
-          {
-            label: "Excluir",
-            onPress: handleConfirmDelete,
-            isLoading: deleteMutation.isPending,
-            mode: "contained",
-          },
-        ]}
+      <Dialog
+        visible={modal.isModalOpen}
+        onDismiss={modal.closeModal}
+        title={modal.data?.id ? "Editar Parada" : "Nova Parada"}
+        content={<StopForm stop={modal.data} onCloseForm={modal.closeModal} />}
       />
 
-      <FAB icon="plus" style={styles.fab} onPress={() => openModal()} />
+      <FAB icon="plus" style={styles.fab} onPress={() => modal.openModal()} />
     </ThemedView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -185,4 +81,4 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-});
+})

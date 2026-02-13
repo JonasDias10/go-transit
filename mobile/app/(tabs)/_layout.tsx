@@ -1,52 +1,34 @@
-import { Loading } from "@/components/Loading";
-import { TabBarIcon } from "@/components/navigation/TabBarIcon";
-import { useAuth } from "@/hooks/useAuth";
-import { USER_BLOCKED } from "@/utils/messages";
-import { CommonActions } from "@react-navigation/native";
-import { Redirect, Tabs } from "expo-router";
-import { useEffect } from "react";
-import { BottomNavigation } from "react-native-paper";
+import { useAuth } from "@/auth/use-auth"
+import { TabBarIcon } from "@/components/navigation"
+import { Loading } from "@/components/ui/loading"
+import { CommonActions } from "@react-navigation/native"
+import { Redirect, Tabs } from "expo-router"
+import { BottomNavigation } from "react-native-paper"
 
-import Toast from "react-native-toast-message";
-
-const adminTabs = ["(admin)"];
+const adminTabs = ["(admin)"]
 
 export default function TabsLayout() {
-  const { authenticated, loading, isAdmin, isBlocked, signOut } = useAuth();
+  const { authenticated, loading, isAdmin } = useAuth()
 
-  useEffect(() => {
-    const handleUserBlocked = () => {
-      signOut();
+  if (loading) return <Loading />
 
-      Toast.show({
-        type: "error",
-        text1: USER_BLOCKED,
-      });
-    };
-
-    if (isBlocked && !loading) handleUserBlocked();
-  }, [isBlocked, loading, signOut]);
-
-  if (loading) return <Loading />;
-
-  if (!authenticated) {
-    return <Redirect href="/(auth)/sign-in" />;
-  }
+  if (!authenticated) return <Redirect href="/(auth)/sign-in" />
 
   return (
     <Tabs
+      safeAreaInsets={{ bottom: 0 }}
       tabBar={({ navigation, state, descriptors, insets }) => {
         const filteredRoutes = state.routes.filter(({ name }) => {
-          if (adminTabs.includes(name)) return isAdmin;
+          if (adminTabs.includes(name)) return isAdmin
 
-          return true;
-        });
+          return true
+        })
 
         const filteredState = {
           ...state,
           routes: filteredRoutes,
           index: Math.min(state.index, filteredRoutes.length - 1),
-        };
+        }
 
         return (
           <BottomNavigation.Bar
@@ -58,27 +40,27 @@ export default function TabsLayout() {
                 type: "tabPress",
                 target: route.key,
                 canPreventDefault: true,
-              });
+              })
 
               if (!event.defaultPrevented) {
                 navigation.dispatch({
                   ...CommonActions.navigate(route.name, route.params),
                   target: state.key,
-                });
+                })
               }
             }}
             renderIcon={({ route, focused, color }) => {
-              const { options } = descriptors[route.key];
+              const { options } = descriptors[route.key]
 
               if (options.tabBarIcon) {
-                return options.tabBarIcon({ focused, color, size: 24 });
+                return options.tabBarIcon({ focused, color, size: 20 })
               }
 
-              return null;
+              return null
             }}
             getLabelText={({ route }) => descriptors[route.key].options.title}
           />
-        );
+        )
       }}
     >
       <Tabs.Screen
@@ -110,5 +92,5 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
-  );
+  )
 }
