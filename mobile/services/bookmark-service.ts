@@ -45,8 +45,6 @@ export const saveBookmark = async (input: BookmarkInput): Promise<void> => {
 
     const { data: existingData, error: fetchError } = await query.maybeSingle()
 
-    console.log("Existing bookmark data:", existingData)
-
     if (fetchError) throw fetchError
 
     if (existingData) {

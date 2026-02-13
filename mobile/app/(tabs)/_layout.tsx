@@ -1,6 +1,6 @@
 import { useAuth } from "@/auth/use-auth"
 import { TabBarIcon } from "@/components/navigation"
-import { Loading } from "@/components/ui/loading"
+import { Loading } from "@/components/ui"
 import { CommonActions } from "@react-navigation/native"
 import { Redirect, Tabs } from "expo-router"
 import { BottomNavigation } from "react-native-paper"

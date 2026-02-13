@@ -1,6 +1,6 @@
 import { useAuth } from "@/auth/use-auth"
 import { AdminHome, DriverHome, UserHome } from "@/components/home"
-import { Loading } from "@/components/ui/loading"
+import { Loading } from "@/components/ui"
 import { Redirect } from "expo-router"
 
 export default function HomeScreen() {
