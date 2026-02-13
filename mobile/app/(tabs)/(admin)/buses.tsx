@@ -8,12 +8,13 @@ import { FIVE_HUNDRED_MS } from "@/utils/times"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import { StyleSheet } from "react-native"
-import { FAB, Searchbar } from "react-native-paper"
+import { FAB, Searchbar, SegmentedButtons } from "react-native-paper"
 
 const BUSES_PER_PAGE = 20
 
 export default function BusScreen() {
   const [searchQuery, setSearchQuery] = useState("")
+  const [onRoute, setOnRoute] = useState(false)
 
   const modal = useModal<Bus>()
   const searchDebounced = useDebounce({ value: searchQuery, delay: FIVE_HUNDRED_MS })
@@ -25,13 +26,14 @@ export default function BusScreen() {
     isFetchingNextPage,
     fetchNextPage,
   } = useInfiniteQuery({
-    queryKey: ["buses", searchDebounced],
+    queryKey: ["buses", searchDebounced, onRoute],
     initialPageParam: null,
     queryFn: ({ pageParam }: PageParams) =>
       getBuses({
         search: searchDebounced,
         limit: BUSES_PER_PAGE,
         nextCursor: pageParam,
+        onRoute,
       }),
     getNextPageParam: (lastPage) => lastPage.nextCursor || null,
   })
@@ -51,6 +53,26 @@ export default function BusScreen() {
         onChangeText={setSearchQuery}
         value={searchQuery}
         style={{ marginBottom: 10, borderRadius: 8 }}
+      />
+
+      <SegmentedButtons
+        value={onRoute ? "onRoute" : "all"}
+        onValueChange={(value) => setOnRoute(value === "onRoute")}
+        style={{ marginBottom: 12 }}
+        buttons={[
+          {
+            value: "all",
+            label: "Todos",
+            icon: "bus",
+            style: { borderTopLeftRadius: 6, borderBottomLeftRadius: 6 },
+          },
+          {
+            value: "onRoute",
+            label: "Em Rota",
+            icon: "road-variant",
+            style: { borderTopRightRadius: 6, borderBottomRightRadius: 6 },
+          },
+        ]}
       />
 
       <BusesList

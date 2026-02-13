@@ -1,6 +1,5 @@
 import { useAuth } from "@/auth/use-auth"
-import { FormProvider } from "@/components/form"
-import { RHFField } from "@/components/ui"
+import { FormProvider, RHFField } from "@/components/form"
 import { ThemedView } from "@/components/ui/themed-view"
 import { updateMyProfile } from "@/services/profile-service"
 import { Nullable } from "@/types/app"
