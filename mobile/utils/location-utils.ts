@@ -45,3 +45,6 @@ export const getDistanceFromLatLonInKm = ({ loc1, loc2 }: Params): number => {
 
 // Defines the maximum distance (in kilometers) to consider a bus "close" to a stop (0.2 km = 200 meters)
 export const LOCATION_PROXIMITY_BOUNDARY_KM = 0.2
+
+// Defines the default radius (in kilometers) for searching nearby buses or stops when the user opens the app (50 km is a reasonable default for urban areas)
+export const DEFAULT_RADIUS_KM = 50

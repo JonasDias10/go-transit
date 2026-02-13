@@ -4,6 +4,7 @@ import { CursorPaginationResponse } from "@/types/auth"
 import { Bus, BusInput, MoveBusInput, SeatsInput } from "@/types/buses"
 import { NearbyBus } from "@/types/nearby"
 import { RouteStop } from "@/types/stops"
+import { DEFAULT_RADIUS_KM } from "@/utils/location-utils"
 
 export const saveBus = async (input: BusInput): Promise<Bus> => {
   try {
@@ -173,7 +174,7 @@ type GetNearbyBusesParams = {
 export const getNearbyBuses = async ({
   latitude,
   longitude,
-  radiusInKm = 40,
+  radiusInKm = DEFAULT_RADIUS_KM,
   onlyOnRoute = true,
 }: GetNearbyBusesParams): Promise<NearbyBus[]> => {
   try {

@@ -4,6 +4,7 @@ import { CursorPaginationResponse } from "@/types/auth"
 import { BusWithSchedules } from "@/types/buses"
 import { NearbyStop } from "@/types/nearby"
 import { Stop, StopInput } from "@/types/stops"
+import { DEFAULT_RADIUS_KM } from "@/utils/location-utils"
 
 export const saveStop = async (input: StopInput): Promise<Stop> => {
   try {
@@ -127,7 +128,7 @@ type GetNearbyStopsParams = {
 export const getNearbyStops = async ({
   latitude,
   longitude,
-  radiusInKm = 40,
+  radiusInKm = DEFAULT_RADIUS_KM,
 }: GetNearbyStopsParams): Promise<NearbyStop[]> => {
   try {
     const { data: nearbyStops, error: fetchError } = await supabase.rpc("get_nearby_stops", {
