@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GoTransit — Acompanhe o transporte público em tempo real</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-900 text-gray-200 font-sans">
+    <header class="relative bg-gray-900 py-4">
+      <div class="mx-auto px-4 text-center">
+        <div
+          class="inline-block bg-black/30 backdrop-blur-md rounded-3xl p-10 md:p-16"
+        >
+          <div class="inline-block bg-white/80 p-4 rounded-full mb-6">
+            <img
+              src="/assets/icon.png"
+              alt="GoTransit"
+              class="mx-auto w-36 h-36 md:w-48 md:h-48"
+            />
+          </div>
+
+          <h1
+            class="text-4xl md:text-6xl font-extrabold mb-6 drop-shadow-lg capitalize text-white"
+          >
+            Transporte público em tempo real
+          </h1>
+          <p
+            class="text-lg md:text-2xl text-white/90 drop-shadow-sm leading-relaxed"
+          >
+            Acompanhe ônibus, visualize rotas, pontos de parada e horários,
+            garantindo mobilidade urbana eficiente para passageiros, motoristas
+            e administradores.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <section class="py-20">
+      <div class="max-w-5xl mx-auto px-6 text-center">
+        <h2 class="text-3xl font-bold mb-6 capitalize">Sobre o gotransit</h2>
+        <p class="text-gray-300 text-lg leading-relaxed">
+          Desenvolvido como Trabalho de Conclusão de Curso em Análise e
+          Desenvolvimento de Sistemas, o GoTransit oferece rastreamento em tempo
+          real do transporte público em cidades de médio porte, melhorando a
+          experiência de passageiros e a gestão operacional.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-gray-800 py-20">
+      <div class="max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-bold text-center mb-14 capitalize">
+          Perfis do aplicativo
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div
+            class="p-8 rounded-3xl bg-gray-900 border border-gray-700 shadow-xl hover:scale-105 transform transition"
+          >
+            <h3 class="text-xl font-semibold mb-3 capitalize">
+              👤 Passageiros
+            </h3>
+            <p class="text-gray-300 text-sm">
+              Acompanhe ônibus em tempo real, filtre pontos próximos e visualize
+              horários com praticidade.
+            </p>
+          </div>
+          <div
+            class="p-8 rounded-3xl bg-gray-900 border border-gray-700 shadow-xl hover:scale-105 transform transition"
+          >
+            <h3 class="text-xl font-semibold mb-3 capitalize">🚌 Motoristas</h3>
+            <p class="text-gray-300 text-sm">
+              Gerencie rotas, veja pontos atribuídos, organize paradas e
+              atualize informações em tempo real.
+            </p>
+          </div>
+          <div
+            class="p-8 rounded-3xl bg-gray-900 border border-gray-700 shadow-xl hover:scale-105 transform transition"
+          >
+            <h3 class="text-xl font-semibold mb-3 capitalize">
+              🛠 Administradores
+            </h3>
+            <p class="text-gray-300 text-sm">
+              Controle usuários, cadastre pontos, ônibus e gerencie rotas e
+              horários de forma eficiente.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-gray-900 py-20">
+      <div class="max-w-5xl mx-auto px-6 text-center">
+        <h2 class="text-3xl font-bold mb-6 capitalize">
+          Tecnologias utilizadas
+        </h2>
+        <p class="text-gray-300 text-lg leading-relaxed mb-6">
+          O GoTransit foi desenvolvido com foco em alta performance e integração
+          em tempo real.
+        </p>
+        <div class="flex flex-wrap justify-center gap-6 text-gray-200">
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >React Native (Expo)</span
+          >
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >TypeScript</span
+          >
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >Supabase</span
+          >
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >Leaflet</span
+          >
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >Context API</span
+          >
+          <span
+            class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-full"
+            >Yarn</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <section id="delete-account" class="py-20 bg-gray-800">
+      <div class="max-w-5xl mx-auto px-6 text-center">
+        <div
+          class="bg-gray-900 border border-gray-700 rounded-3xl shadow-2xl p-10"
+        >
+          <h2 class="text-3xl font-bold mb-6 capitalize text-white">
+            Remover meus dados
+          </h2>
+          <p class="text-gray-300 mb-6 text-lg leading-relaxed">
+            Se você deseja que seus dados sejam removidos do GoTransit, você
+            pode enviar uma solicitação diretamente por email.
+          </p>
+          <div class="flex flex-col sm:flex-row justify-center gap-6">
+            <a
+              href="mailto:zdias1413@gmail.com?subject=Solicitação%20de%20remoção%20de%20dados&body=Olá,%20gostaria%20que%20meus%20dados%20fossem%20removidos."
+              class="px-6 py-3 bg-red-600 text-white font-semibold rounded-xl shadow-lg hover:bg-red-500 transition"
+            >
+              Solicitar Remoção
+            </a>
+          </div>
+          <p class="text-gray-400 mt-6 text-sm">
+            Após enviar a solicitação, seus dados serão processados de acordo
+            com a legislação vigente.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-gray-800 border-t border-gray-700">
+      <div
+        class="max-w-6xl mx-auto px-6 py-10 text-center text-sm text-gray-500"
+      >
+        <div class="mb-4 flex justify-center gap-6">
+          <a href="/pt-br/privacy.html" class="hover:text-gray-300"
+            >Política de Privacidade</a
+          >
+          <a href="/pt-br/terms.html" class="hover:text-gray-300"
+            >Termos de Serviço</a
+          >
+        </div>
+        <p>© 2026 GoTransit. Todos os direitos reservados.</p>
+      </div>
+    </footer>
+  </body>
+</html>
