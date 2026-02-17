@@ -3,7 +3,7 @@
   "author": "Jonas Dias",
   "description": "Go Transit Mobile",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
   "scripts": {
     "start": "expo start",
