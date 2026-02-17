@@ -33,7 +33,7 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="profile"
         options={{
-          title: "Minha Perfil",
+          title: "Meu Perfil",
           ...optionStyles,
         }}
       />

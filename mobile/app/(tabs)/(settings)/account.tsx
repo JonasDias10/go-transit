@@ -27,7 +27,7 @@ export default function AccountScreen() {
 
       <List.Section>
         <List.Item
-          title="Meus Perfil"
+          title="Meu Perfil"
           left={(props) => <List.Icon {...props} icon="account-edit" />}
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
           onPress={() => push("/profile")}
