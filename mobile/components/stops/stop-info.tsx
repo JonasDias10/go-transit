@@ -73,7 +73,9 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
     return (
       <Portal>
         <Modal visible={open} contentContainerStyle={styles.modalContainer} onDismiss={onDismiss}>
-          <Loading />
+          <View style={{ ...styles.container, backgroundColor: theme.colors.surface }}>
+            <Loading />
+          </View>
         </Modal>
       </Portal>
     )

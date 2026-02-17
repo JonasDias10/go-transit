@@ -13,22 +13,22 @@ const items: ItemType[] = [
   {
     title: "Gerenciar Ônibus",
     icon: "bus",
-    onPress: () => router.push("/(tabs)/(admin)/buses"),
+    onPress: () => router.push("/buses"),
   },
   {
     title: "Gerenciar Paradas",
     icon: "map-marker",
-    onPress: () => router.push("/(tabs)/(admin)/stops"),
+    onPress: () => router.push("/stops"),
   },
   {
     title: "Gerenciar Rotas",
     icon: "directions",
-    onPress: () => router.push("/(tabs)/(admin)/routes"),
+    onPress: () => router.push("/routes"),
   },
   {
     title: "Gerenciar Usuários",
     icon: "account",
-    onPress: () => router.push("/(tabs)/(admin)/users"),
+    onPress: () => router.push("/users"),
   },
 ]
 

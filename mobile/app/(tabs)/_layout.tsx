@@ -1,6 +1,6 @@
 import { useAuth } from "@/auth/use-auth"
 import { TabBarIcon } from "@/components/navigation"
-import { Loading } from "@/components/ui"
+import { SplashScreen } from "@/components/ui"
 import { CommonActions } from "@react-navigation/native"
 import { Redirect, Tabs } from "expo-router"
 import { BottomNavigation } from "react-native-paper"
@@ -10,9 +10,9 @@ const adminTabs = ["(admin)"]
 export default function TabsLayout() {
   const { authenticated, loading, isAdmin } = useAuth()
 
-  if (loading) return <Loading />
+  if (loading) return <SplashScreen />
 
-  if (!authenticated) return <Redirect href="/(auth)/sign-in" />
+  if (!authenticated) return <Redirect href="/sign-in" />
 
   return (
     <Tabs

@@ -73,7 +73,7 @@ export const getBuses = async ({
       query = query.or(`name.ilike.%${search}%,license_plate.ilike.%${search}%`)
     }
 
-    if (typeof onRoute === "boolean") {
+    if (onRoute === true) {
       query = query.eq("on_route", onRoute)
     }
 

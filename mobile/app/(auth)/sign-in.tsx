@@ -1,5 +1,6 @@
 import { useAuth } from "@/auth/use-auth"
 import { SignIn } from "@/components/auth"
+import { SplashScreen } from "@/components/ui"
 import { getAuthErrorMessageKey } from "@/utils/supabase-utils"
 import { useMutation } from "@tanstack/react-query"
 import { Redirect, useRouter } from "expo-router"
@@ -10,12 +11,12 @@ import Toast from "react-native-toast-message"
 WebBrowser.maybeCompleteAuthSession()
 
 export default function SignInScreen() {
-  const { authenticated, signInWithGoogle } = useAuth()
+  const { authenticated, signInWithGoogle, loading } = useAuth()
   const { replace } = useRouter()
 
   const signInMutation = useMutation({
     mutationFn: signInWithGoogle,
-    onSuccess: () => replace("/(tabs)"),
+    onSuccess: () => replace("/"),
     onError: (error) => {
       const authErrorMessage = getAuthErrorMessageKey(error)
 
@@ -38,7 +39,9 @@ export default function SignInScreen() {
     }
   }, [])
 
-  if (authenticated) return <Redirect href="/(tabs)" />
+  if (loading) return <SplashScreen />
+
+  if (authenticated) return <Redirect href="/" />
 
   return <SignIn onSubmit={onSubmit} loading={signInMutation.isPending} />
 }

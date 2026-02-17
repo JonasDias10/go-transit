@@ -13,12 +13,12 @@ const items: ItemType[] = [
   {
     title: "Minha Conta",
     icon: "account-box",
-    onPress: () => router.push("/(tabs)/(settings)/account"),
+    onPress: () => router.push("/account"),
   },
   {
     title: "Favoritos",
     icon: "heart",
-    onPress: () => router.push("/(tabs)/(settings)/bookmarks"),
+    onPress: () => router.push("/bookmarks"),
   },
 ]
 

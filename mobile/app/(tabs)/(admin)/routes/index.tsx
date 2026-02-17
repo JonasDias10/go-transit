@@ -47,13 +47,13 @@ export default function RoutesScreen() {
 
   const handleEditRoute = useCallback(
     (routeId: string) => {
-      push({ pathname: "/(tabs)/(admin)/routes/[id]", params: { id: routeId } })
+      push({ pathname: "/routes/[id]", params: { id: routeId } })
     },
     [push],
   )
 
   const handleAddRoute = useCallback(() => {
-    push("/(tabs)/(admin)/routes/new")
+    push("/routes/new")
   }, [push])
 
   return (
