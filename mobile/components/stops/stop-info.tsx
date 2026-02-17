@@ -108,6 +108,11 @@ export function StopInfo({ open, stop, onDismiss }: Props) {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <BusCard bus={item} />}
             ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+            ListEmptyComponent={
+              <View style={{ marginTop: 20, alignItems: "center" }}>
+                <Text variant="bodyMedium">Nenhum ônibus previsto para este ponto de parada.</Text>
+              </View>
+            }
           />
         </View>
       </Modal>

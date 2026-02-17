@@ -17,18 +17,6 @@ type Props = {
 export function UsersList({ profiles, loadingProfiles, isFetchingNextPage, onEndReached, onEditProfile }: Props) {
   if (loadingProfiles) return <Loading />
 
-  if (profiles.length === 0) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Ionicons name="people-outline" size={64} color="#999" />
-
-        <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
-          Nenhum usuário encontrado.
-        </Text>
-      </View>
-    )
-  }
-
   return (
     <FlatList
       data={profiles}
@@ -37,6 +25,16 @@ export function UsersList({ profiles, loadingProfiles, isFetchingNextPage, onEnd
       onEndReached={onEndReached}
       ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
       onEndReachedThreshold={0.1}
+      contentContainerStyle={{ flexGrow: 1 }}
+      ListEmptyComponent={
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Ionicons name="people-outline" size={64} color="#999" />
+
+          <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
+            Nenhum usuário encontrado.
+          </Text>
+        </View>
+      }
     />
   )
 }

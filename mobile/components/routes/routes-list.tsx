@@ -15,18 +15,6 @@ type Props = {
 export function RoutesList({ routes, loadingRoutes, isFetchingNextPage, onEndReached, onEditRoute }: Props) {
   if (loadingRoutes) return <Loading />
 
-  if (routes.length === 0) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Ionicons name="bus" size={64} color="#999" />
-
-        <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
-          Nenhuma rota encontrada.
-        </Text>
-      </View>
-    )
-  }
-
   return (
     <FlatList
       data={routes}
@@ -35,6 +23,16 @@ export function RoutesList({ routes, loadingRoutes, isFetchingNextPage, onEndRea
       ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
       onEndReachedThreshold={0.1}
       onEndReached={onEndReached}
+      contentContainerStyle={{ flexGrow: 1 }}
+      ListEmptyComponent={
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Ionicons name="bus" size={64} color="#999" />
+
+          <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
+            Nenhuma rota encontrada.
+          </Text>
+        </View>
+      }
     />
   )
 }

@@ -7,7 +7,7 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { FlatList, View } from "react-native"
-import { ActivityIndicator, Checkbox, Text, TextInput } from "react-native-paper"
+import { ActivityIndicator, Checkbox, ProgressBar, Text, TextInput } from "react-native-paper"
 
 const BUSES_PER_PAGE = 10
 
@@ -72,16 +72,16 @@ export function TwoStep() {
 
   if (loadingBuses && buses.length === 0) {
     return (
-      <View>
+      <View style={{ marginBottom: 20 }}>
         <TextInput
           mode="outlined"
           label="Buscar ônibus"
           value={search}
           onChangeText={setSearch}
-          style={{ marginBottom: 15 }}
+          style={{ marginBottom: 30 }}
         />
 
-        <ActivityIndicator animating={true} />
+        <ProgressBar indeterminate />
       </View>
     )
   }
@@ -120,6 +120,11 @@ export function TwoStep() {
           </View>
         )}
         ListFooterComponent={isFetchingNextPage ? <ActivityIndicator animating={true} /> : null}
+        ListEmptyComponent={
+          <Text variant="bodyMedium" style={{ marginTop: 10, color: "#999" }}>
+            Nenhum ônibus encontrado.
+          </Text>
+        }
       />
 
       {!!errorMessage && (

@@ -15,18 +15,6 @@ type Props = {
 export function StopsList({ stops, loadingStops, onEditStop, isFetchingNextPage, onEndReached }: Props) {
   if (loadingStops) return <Loading />
 
-  if (stops.length === 0) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Ionicons name="bus-outline" size={64} color="#999" />
-
-        <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
-          Nenhuma parada encontrada.
-        </Text>
-      </View>
-    )
-  }
-
   return (
     <FlatList
       data={stops}
@@ -35,6 +23,16 @@ export function StopsList({ stops, loadingStops, onEditStop, isFetchingNextPage,
       ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
       onEndReachedThreshold={0.1}
       onEndReached={onEndReached}
+      contentContainerStyle={{ flexGrow: 1 }}
+      ListEmptyComponent={
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Ionicons name="bus-outline" size={64} color="#999" />
+
+          <Text variant="bodyMedium" style={{ marginTop: 16, color: "#999" }}>
+            Nenhuma parada encontrada.
+          </Text>
+        </View>
+      }
     />
   )
 }

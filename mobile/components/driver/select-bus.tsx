@@ -79,6 +79,11 @@ export function SelectBus({ onSelectBus }: Props) {
         ListFooterComponent={isFetchingNextPage ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
         onEndReachedThreshold={0.1}
         onEndReached={onEndReached}
+        ListEmptyComponent={
+          <Text variant="bodyMedium" style={{ marginTop: 10, color: "#999" }}>
+            Nenhum ônibus encontrado.
+          </Text>
+        }
       />
     </>
   )

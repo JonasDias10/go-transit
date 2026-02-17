@@ -122,6 +122,11 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
               />
             )}
             ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+            ListEmptyComponent={
+              <View style={{ marginTop: 20, alignItems: "center" }}>
+                <Text variant="bodyMedium">Nenhuma parada encontrada para este ônibus.</Text>
+              </View>
+            }
           />
 
           <RatingBus busId={bus?.id} userId={user?.id} />

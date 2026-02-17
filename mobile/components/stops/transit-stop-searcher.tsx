@@ -69,8 +69,6 @@ export function TransitStopSearcher({ stops, onFetchRoute, onClearRoute, userLoc
 
       {focused && query.length >= 2 && (
         <View style={styles.dropdown}>
-          {filteredStops.length === 0 && <Text style={styles.empty}>Nenhuma parada encontrada</Text>}
-
           <FlatList
             keyboardShouldPersistTaps="handled"
             data={filteredStops}
@@ -83,6 +81,11 @@ export function TransitStopSearcher({ stops, onFetchRoute, onClearRoute, userLoc
                 right={(props) => <List.Icon {...props} icon="chevron-right" />}
               />
             )}
+            ListEmptyComponent={
+              <View style={{ alignItems: "center", padding: 12 }}>
+                <Text variant="bodyMedium">Nenhuma parada encontrada para este termo.</Text>
+              </View>
+            }
           />
         </View>
       )}

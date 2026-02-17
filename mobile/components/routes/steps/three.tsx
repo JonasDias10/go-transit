@@ -6,9 +6,9 @@ import { FIVE_HUNDRED_MS } from "@/utils/times"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
-import { Dimensions, Pressable, ScrollView, View } from "react-native"
+import { Dimensions, FlatList, Pressable, View } from "react-native"
 import DraggableFlatList, { ScaleDecorator } from "react-native-draggable-flatlist"
-import { ActivityIndicator, Button, Checkbox, IconButton, Text, TextInput } from "react-native-paper"
+import { ActivityIndicator, Checkbox, IconButton, ProgressBar, Text, TextInput } from "react-native-paper"
 
 const { height } = Dimensions.get("window")
 
@@ -107,6 +107,22 @@ export function ThreeStep() {
 
   const draggableData = useMemo<Stop[]>(() => orderedStops.map((stop) => ({ ...stop })), [orderedStops])
 
+  if (loadingStops && stops.length === 0) {
+    return (
+      <View style={{ marginBottom: 20 }}>
+        <TextInput
+          mode="outlined"
+          label="Buscar paradas"
+          value={search}
+          onChangeText={setSearch}
+          style={{ marginBottom: 30 }}
+        />
+
+        <ProgressBar indeterminate />
+      </View>
+    )
+  }
+
   return (
     <View>
       <TextInput
@@ -158,12 +174,12 @@ export function ThreeStep() {
         Todas as Paradas
       </Text>
 
-      <ScrollView style={{ maxHeight: maxStopsHeight }}>
-        {loadingStops && stops.length === 0 && <ActivityIndicator animating={true} />}
-
-        {stops.map((stop) => (
+      <FlatList
+        style={{ maxHeight: maxStopsHeight }}
+        data={stops}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item: stop }) => (
           <View
-            key={stop.id}
             style={{
               flexDirection: "row",
               alignItems: "center",
@@ -172,24 +188,22 @@ export function ThreeStep() {
             }}
           >
             <Text style={{ flex: 1 }}>{stop.name}</Text>
+
             <Checkbox
               status={orderedStops.some((s) => s.id === stop.id) ? "checked" : "unchecked"}
               onPress={() => toggleStop(stop)}
             />
           </View>
-        ))}
-
-        {hasNextPage && (
-          <Button
-            mode="outlined"
-            onPress={handleFetchNextPage}
-            style={{ marginTop: 10, borderRadius: 6 }}
-            loading={isFetchingNextPage}
-          >
-            Carregar Mais
-          </Button>
         )}
-      </ScrollView>
+        onEndReached={handleFetchNextPage}
+        ListFooterComponent={isFetchingNextPage ? <ActivityIndicator animating={true} /> : null}
+        onEndReachedThreshold={0.4}
+        ListEmptyComponent={
+          <Text variant="bodyMedium" style={{ marginTop: 10, color: "#999" }}>
+            Nenhuma parada encontrada.
+          </Text>
+        }
+      />
 
       {!!errorMessage && <Text style={{ color: "red", marginTop: 10 }}>{errorMessage}</Text>}
     </View>

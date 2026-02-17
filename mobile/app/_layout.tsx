@@ -6,6 +6,7 @@ import { toastConfig } from "@/lib/toast-config"
 import { TEN_SECONDS_MS } from "@/utils/times"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Slot } from "expo-router"
+import { StatusBar } from "expo-status-bar"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { PaperProvider } from "react-native-paper"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -38,7 +39,7 @@ function RootLayoutNav() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PaperProvider theme={theme}>
-        <SafeAreaView style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.primary }}>
           <ErrorBoundary>
             <AuthProvider>
               <BusTrackingProvider>
@@ -52,6 +53,8 @@ function RootLayoutNav() {
                   }}
                   backdropColor={theme.colors.backdrop}
                 >
+                  <StatusBar style="light" />
+
                   <Slot />
                 </TourGuideProvider>
               </BusTrackingProvider>
