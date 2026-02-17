@@ -51,7 +51,7 @@ export function SelectBus({ onSelectBus }: Props) {
 
   return (
     <>
-      <Text variant="titleLarge">Escolha o ônibus</Text>
+      <Text variant="titleLarge">Escolha o Ônibus</Text>
 
       <TextInput
         mode="outlined"
