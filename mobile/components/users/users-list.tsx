@@ -1,7 +1,7 @@
 import { useTheme } from "@/hooks"
 import { Profile } from "@/types/profiles"
 import { rolesLabels } from "@/types/roles"
-import { Ionicons } from "@expo/vector-icons"
+import { FontAwesome5, Ionicons } from "@expo/vector-icons"
 import { FlatList, View } from "react-native"
 import { ActivityIndicator, IconButton, List, Text } from "react-native-paper"
 import { Loading } from "../ui"
@@ -116,7 +116,15 @@ const ProfileItem = ({ profile, onEditProfile }: ItemProps) => {
           color={isBlocked ? theme.colors.error : theme.colors.primary}
         />
       )}
-      right={() => <IconButton icon="pencil" size={20} onPress={onEditProfile} />}
+      right={() => (
+        <IconButton
+          icon={({ size, color }) => <FontAwesome5 name="edit" size={size} color={color} />}
+          size={20}
+          containerColor="#BBDEFB"
+          style={{ marginTop: 0, borderRadius: 4 }}
+          onPress={onEditProfile}
+        />
+      )}
     />
   )
 }

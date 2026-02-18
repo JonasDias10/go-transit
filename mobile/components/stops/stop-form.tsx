@@ -1,16 +1,14 @@
-import { useModal } from "@/hooks"
-import { deleteStop, saveStop } from "@/services/stop-service"
+import { saveStop } from "@/services/stop-service"
 import { Nullable } from "@/types/app"
 import { Stop } from "@/types/stops"
 import { yupResolver } from "@hookform/resolvers/yup"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { View } from "react-native"
-import { Button, IconButton, Text } from "react-native-paper"
+import { Button } from "react-native-paper"
 import Toast from "react-native-toast-message"
 import * as Yup from "yup"
 import { FormProvider, RHFField } from "../form"
-import { Dialog } from "../ui"
 
 const StopSchema = Yup.object().shape({
   name: Yup.string()
@@ -35,8 +33,6 @@ type Props = {
 }
 
 export function StopForm({ stop, onCloseForm }: Props) {
-  const modal = useModal<Stop>()
-
   const queryClient = useQueryClient()
 
   const saveMutation = useMutation({
@@ -54,28 +50,6 @@ export function StopForm({ stop, onCloseForm }: Props) {
       Toast.show({
         type: "error",
         text1: "Erro ao salvar a parada.",
-      })
-    },
-  })
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteStop,
-    onSuccess: () => {
-      modal.closeModal()
-
-      queryClient.invalidateQueries({ queryKey: ["stops"], exact: false })
-
-      Toast.show({
-        type: "success",
-        text1: "Parada excluída com sucesso!",
-      })
-
-      onCloseForm()
-    },
-    onError: () => {
-      Toast.show({
-        type: "error",
-        text1: "Erro ao excluir a parada.",
       })
     },
   })
@@ -101,12 +75,6 @@ export function StopForm({ stop, onCloseForm }: Props) {
     })
   })
 
-  const handleDeleteStop = () => {
-    if (!stop?.id) return
-
-    deleteMutation.mutate(stop.id)
-  }
-
   return (
     <FormProvider methods={methods}>
       <View style={{ marginTop: 10, gap: 10 }}>
@@ -117,8 +85,6 @@ export function StopForm({ stop, onCloseForm }: Props) {
         <RHFField name="longitude" type="numeric" label="Longitude" />
 
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 2, marginTop: 10 }}>
-          {stop?.id && <IconButton icon="delete" mode="contained" onPress={() => modal.openModal()} />}
-
           <Button
             onPress={onCloseForm}
             mode="outlined"
@@ -137,26 +103,6 @@ export function StopForm({ stop, onCloseForm }: Props) {
           </Button>
         </View>
       </View>
-
-      <Dialog
-        visible={modal.isModalOpen}
-        onDismiss={modal.closeModal}
-        title="Excluir Parada"
-        content={<Text>Tem certeza que deseja excluir essa parada?</Text>}
-        actions={[
-          {
-            label: "Cancelar",
-            onPress: modal.closeModal,
-            mode: "outlined",
-          },
-          {
-            label: "Excluir",
-            onPress: handleDeleteStop,
-            isLoading: deleteMutation.isPending,
-            mode: "contained",
-          },
-        ]}
-      />
     </FormProvider>
   )
 }

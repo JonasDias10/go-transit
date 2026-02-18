@@ -7,7 +7,7 @@ import { yupResolver } from "@hookform/resolvers/yup"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
-import { View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { Button, SegmentedButtons, Switch, Text } from "react-native-paper"
 import Toast from "react-native-toast-message"
 import * as Yup from "yup"
@@ -92,28 +92,35 @@ export function UserForm({ profile, onCloseForm }: Props) {
             control={control}
             name="roles"
             render={({ field: { onChange, value } }) => (
-              <SegmentedButtons
-                value={value}
-                onValueChange={onChange}
-                buttons={[
-                  {
-                    value: ROLES.ADMIN,
-                    label: rolesLabels[ROLES.ADMIN],
-                    style: { borderTopLeftRadius: 6, borderBottomLeftRadius: 6 },
-                  },
-                  {
-                    value: ROLES.USER,
-                    label: rolesLabels[ROLES.USER],
-                    style: { borderRadius: 0 },
-                  },
-                  {
-                    value: ROLES.DRIVER,
-                    label: rolesLabels[ROLES.DRIVER],
-                    style: { borderTopRightRadius: 6, borderBottomRightRadius: 6 },
-                  },
-                ]}
-                multiSelect
-              />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ minWidth: "100%" }}
+              >
+                <SegmentedButtons
+                  value={value}
+                  onValueChange={onChange}
+                  style={{ flex: 1 }}
+                  buttons={[
+                    {
+                      value: ROLES.ADMIN,
+                      label: rolesLabels[ROLES.ADMIN],
+                      style: { borderTopLeftRadius: 6, borderBottomLeftRadius: 6 },
+                    },
+                    {
+                      value: ROLES.USER,
+                      label: rolesLabels[ROLES.USER],
+                      style: { borderRadius: 0 },
+                    },
+                    {
+                      value: ROLES.DRIVER,
+                      label: rolesLabels[ROLES.DRIVER],
+                      style: { borderTopRightRadius: 6, borderBottomRightRadius: 6 },
+                    },
+                  ]}
+                  multiSelect
+                />
+              </ScrollView>
             )}
           />
 
