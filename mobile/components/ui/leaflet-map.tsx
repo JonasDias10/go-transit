@@ -45,7 +45,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
     buses = [],
     polygons = [],
     polylines = [],
-    tileLayerUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    tileLayerUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     zoomControlPosition = "bottomright",
     onLongPress,
     onMarkerClick,
@@ -99,7 +99,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
               .setView([lat, lng], 14);
 
             L.tileLayer('${tileLayerUrl}', {
-              attribution: '© OpenStreetMap Contributors'
+              attribution: '© OpenStreetMap contributors'
             }).addTo(map);
 
             markersLayer.addTo(map);
@@ -161,7 +161,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
 
           function zoomTo(lat, lng) {
             if (!map) return;
-            map.flyTo([lat, lng], map.getZoom(), { animate: true });
+            map.flyTo([lat, lng], 18, { animate: true });
           }
 
           function handleMessage(event) {
@@ -199,12 +199,11 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
           androidLayerType="hardware"
           onLoadEnd={() => setMapReady(true)}
           pointerEvents="auto"
+          userAgent="GoTransitApp/1.0 (contact: zdias1413@gmail.com)"
           allowsFullscreenVideo={false}
           keyboardDisplayRequiresUserAction={false}
           onShouldStartLoadWithRequest={(request) => {
-            // Prevent navigation to external links or any non-blank URLs
             if (request.url.startsWith("about:blank")) return true
-
             return false
           }}
           onMessage={(event) => {
