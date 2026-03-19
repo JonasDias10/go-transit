@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query"
 import { useCallback } from "react"
 import { View } from "react-native"
 import RNErrorBoundary from "react-native-error-boundary"
@@ -9,14 +8,6 @@ type Props = {
 }
 
 export function ErrorBoundary({ children }: Props) {
-  const logMutation = useMutation({
-    mutationFn: (data: { error: string; stackTrace: string }) => {
-      // Implement your logging service here
-      // For example, sending the error to a remote logging server
-      return Promise.resolve()
-    },
-  })
-
   const Fallback = () => (
     <View
       style={{
@@ -33,12 +24,9 @@ export function ErrorBoundary({ children }: Props) {
     </View>
   )
 
-  const errorHandler = useCallback(
-    (error: Error, stackTrace: string) => {
-      logMutation.mutate({ error: error.message, stackTrace })
-    },
-    [logMutation],
-  )
+  const errorHandler = useCallback((error: Error, stackTrace: string) => {
+    console.error(error, stackTrace)
+  }, [])
 
   return (
     <RNErrorBoundary FallbackComponent={Fallback} onError={errorHandler}>
