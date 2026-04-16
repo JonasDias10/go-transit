@@ -1,5 +1,19 @@
 import { LatLng } from "@/types/latLng"
 
+export const toRad = (deg: number) => (deg * Math.PI) / 180
+
+export const haversineDistanceKm = (a: LatLng, b: LatLng): number => {
+  const dLat = toRad(b.latitude - a.latitude)
+  const dLon = toRad(b.longitude - a.longitude)
+
+  const sinLat = Math.sin(dLat / 2)
+  const sinLon = Math.sin(dLon / 2)
+
+  const c = sinLat * sinLat + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * sinLon * sinLon
+
+  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(c), Math.sqrt(1 - c))
+}
+
 type Params = {
   loc1: LatLng
   loc2: LatLng
@@ -26,13 +40,11 @@ export const EARTH_RADIUS_KM = 6371
  * - Filtering entities based on proximity radius
  */
 export const getDistanceFromLatLonInKm = ({ loc1, loc2 }: Params): number => {
-  const degreesToRadians = (degrees: number) => (degrees * Math.PI) / 180
+  const deltaLatitude = toRad(loc2.latitude - loc1.latitude)
+  const deltaLongitude = toRad(loc2.longitude - loc1.longitude)
 
-  const deltaLatitude = degreesToRadians(loc2.latitude - loc1.latitude)
-  const deltaLongitude = degreesToRadians(loc2.longitude - loc1.longitude)
-
-  const lat1InRadians = degreesToRadians(loc1.latitude)
-  const lat2InRadians = degreesToRadians(loc2.latitude)
+  const lat1InRadians = toRad(loc1.latitude)
+  const lat2InRadians = toRad(loc2.latitude)
 
   const haversine =
     Math.sin(deltaLatitude / 2) ** 2 +

@@ -1,5 +1,5 @@
 import { useAuth } from "@/auth/use-auth"
-import { TRANSIT_ENTITY_TYPE, useBoolean, useModal, useTransitInfo } from "@/hooks"
+import { TRANSIT_ENTITY_TYPE, useBoolean, useBusTracking, useModal, useTransitInfo } from "@/hooks"
 import { updateMyProfile } from "@/services/profile-service"
 import { getNearbyStops } from "@/services/stop-service"
 import { Nullable } from "@/types/app"
@@ -7,7 +7,7 @@ import { LatLng } from "@/types/latLng"
 import { NearbyStop } from "@/types/nearby"
 import { Profile } from "@/types/profiles"
 import { Stop } from "@/types/stops"
-import { STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/map-icons"
+import { BUS_LOCATION_ICON, STOP_LOCATION_ICON, USER_LOCATION_ICON } from "@/utils/map-icons"
 import { THREE_SECONDS_MS } from "@/utils/times"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo } from "react"
@@ -24,6 +24,7 @@ export function AdminHome() {
 
   const { profile, location } = useAuth()
   const { canStart, start, eventEmitter } = useTourGuideController()
+  const { buses } = useBusTracking()
 
   const updateMutation = useMutation({
     mutationFn: updateMyProfile,
@@ -139,6 +140,14 @@ export function AdminHome() {
           title: stop.name,
           type: "stop",
           icon: STOP_LOCATION_ICON,
+        }))}
+        buses={buses.map((bus) => ({
+          id: String(bus.id),
+          latitude: bus.current_latitude || 0,
+          longitude: bus.current_longitude || 0,
+          title: bus.name,
+          type: "bus",
+          icon: BUS_LOCATION_ICON,
         }))}
         onLongPress={onMapPress}
         onMarkerClick={(marker) => {

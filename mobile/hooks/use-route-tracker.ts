@@ -1,6 +1,5 @@
-import { fetchOSRMRoute } from "@/services/osrm-service"
+import { fetchOSRMRoute, RouteResponseWithSource } from "@/services/osrm-service"
 import { LatLng } from "@/types/latLng"
-import { RouteResponse } from "@/types/osm"
 import { useMutation } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 
@@ -10,13 +9,15 @@ export type JourneyRoute = {
   profile?: "car" | "bike" | "foot"
 }
 
+const EMPTY_ROUTE: RouteResponseWithSource = { route: [], durationInSeconds: 0, source: "osrm" }
+
 export const useRouteTracker = () => {
-  const [trackRoute, setTrackRoute] = useState<RouteResponse>({ route: [], durationInSeconds: 0 })
+  const [trackRoute, setTrackRoute] = useState<RouteResponseWithSource>(EMPTY_ROUTE)
 
   const fetchRouteMutation = useMutation({
     mutationFn: fetchOSRMRoute,
     onSuccess: (data) => setTrackRoute(data),
-    onError: () => setTrackRoute({ route: [], durationInSeconds: 0 }),
+    onError: () => setTrackRoute(EMPTY_ROUTE),
   })
 
   const onFetchRoute = useCallback(
@@ -27,12 +28,13 @@ export const useRouteTracker = () => {
   )
 
   const onClearRoute = useCallback(() => {
-    setTrackRoute({ route: [], durationInSeconds: 0 })
+    setTrackRoute(EMPTY_ROUTE)
   }, [])
 
   return useMemo(
     () => ({
       trackRoute,
+      routeSource: trackRoute.source,
       onFetchRoute,
       onClearRoute,
     }),

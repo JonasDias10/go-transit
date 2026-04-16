@@ -1,3 +1,4 @@
+import "@/tasks/location-task"
 import { AuthProvider } from "@/auth/auth-provider"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { BusTrackingProvider, ThemeProvider } from "@/contexts"

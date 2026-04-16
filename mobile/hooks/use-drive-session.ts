@@ -1,13 +1,16 @@
 import { useAuth } from "@/auth/use-auth"
 import { moveBus, stopBus } from "@/services/bus-service"
 import { getRouteStops } from "@/services/route-service"
+import { BACKGROUND_LOCATION_TASK, BACKGROUND_SESSION_STORAGE_KEY, BackgroundSession } from "@/tasks/location-task"
 import { Nullable } from "@/types/app"
 import { Bus } from "@/types/buses"
 import { RouteWithStartEnd } from "@/types/routes"
 import { RouteStop } from "@/types/stops"
 import { getDistanceFromLatLonInKm, LOCATION_PROXIMITY_BOUNDARY_KM } from "@/utils/location-utils"
 import { TEN_SECONDS_MS } from "@/utils/times"
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useMutation, useQuery } from "@tanstack/react-query"
+import * as Location from "expo-location"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import Toast from "react-native-toast-message"
 import { useLocalStorage } from "./use-local-storage"
@@ -95,6 +98,62 @@ export const useDriveSession = () => {
     [currentStopIndex, routeStops],
   )
 
+  const startBackgroundLocation = useCallback(async (session: BackgroundSession) => {
+    try {
+      const { status: bgStatus } = await Location.requestBackgroundPermissionsAsync()
+
+      if (bgStatus !== "granted") {
+        Toast.show({
+          type: "error",
+          text1: "Permissão de localização em segundo plano negada.",
+          position: "top",
+        })
+        return
+      }
+
+      await AsyncStorage.setItem(BACKGROUND_SESSION_STORAGE_KEY, JSON.stringify(session))
+
+      const isRunning = await Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
+
+      if (!isRunning) {
+        await Location.startLocationUpdatesAsync(BACKGROUND_LOCATION_TASK, {
+          accuracy: Location.Accuracy.BestForNavigation,
+          timeInterval: TEN_SECONDS_MS,
+          distanceInterval: 10,
+          showsBackgroundLocationIndicator: true,
+          foregroundService: {
+            notificationTitle: "GoTransit",
+            notificationBody: "Transmitindo localização em tempo real.",
+            notificationColor: "#232141",
+          },
+        })
+      }
+    } catch {
+      Toast.show({
+        type: "error",
+        text1: "Erro ao iniciar localização em segundo plano.",
+        position: "top",
+      })
+    }
+  }, [])
+
+  const stopBackgroundLocation = useCallback(async () => {
+    try {
+      await AsyncStorage.removeItem(BACKGROUND_SESSION_STORAGE_KEY)
+
+      const isRunning = await Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
+      if (isRunning) {
+        await Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
+      }
+    } catch {
+      Toast.show({
+        type: "error",
+        text1: "Erro ao parar localização em segundo plano.",
+        position: "top",
+      })
+    }
+  }, [])
+
   const onStartDriving = useCallback(
     (route: RouteWithStartEnd, bus: Bus) => {
       if (!location?.coords) return
@@ -110,8 +169,23 @@ export const useDriveSession = () => {
         nextStopId: nextStop?.id ?? null,
         routeId: route.id,
       })
+
+      startBackgroundLocation({
+        busId: bus.id,
+        routeId: route.id,
+        nextStopId: nextStop?.id ?? null,
+        etaToNextStopInSeconds: trackRoute.durationInSeconds,
+      })
     },
-    [location?.coords, moveBusMutation, nextStop?.id, setSelectedData, startModal, trackRoute.durationInSeconds],
+    [
+      location?.coords,
+      moveBusMutation,
+      nextStop?.id,
+      setSelectedData,
+      startModal,
+      startBackgroundLocation,
+      trackRoute.durationInSeconds,
+    ],
   )
 
   const toggleDriveSession = useCallback(() => {
@@ -127,24 +201,22 @@ export const useDriveSession = () => {
     if (!selectedData?.bus?.id) return
 
     stopRouteMutation.mutate(selectedData.bus.id)
-  }, [selectedData?.bus?.id, stopRouteMutation])
+    stopBackgroundLocation()
+  }, [selectedData?.bus?.id, stopBackgroundLocation, stopRouteMutation])
 
   const markStopsAsVisited = useCallback(() => {
     if (!location?.coords || !routeStops.length || currentStopIndex >= routeStops.length || !isSessionInProgress) return
 
-    const upcomingStops = routeStops.slice(currentStopIndex)
+    const upcomingStop = routeStops[currentStopIndex]
 
-    const hasVisitedAnyStop = upcomingStops.some((stop) => {
-      const distanceKm = getDistanceFromLatLonInKm({
+    const hasVisitedAnyStop =
+      getDistanceFromLatLonInKm({
         loc1: location.coords,
         loc2: {
-          latitude: stop.latitude,
-          longitude: stop.longitude,
+          latitude: upcomingStop.latitude,
+          longitude: upcomingStop.longitude,
         },
-      })
-
-      return distanceKm <= LOCATION_PROXIMITY_BOUNDARY_KM
-    })
+      }) <= LOCATION_PROXIMITY_BOUNDARY_KM
 
     if (!hasVisitedAnyStop) return
 
@@ -204,6 +276,20 @@ export const useDriveSession = () => {
       })
     }
   }, [currentStopIndex, isSessionInProgress, routeStops.length])
+
+  useEffect(() => {
+    if (!isSessionInProgress || !selectedData.bus?.id || !selectedData.route?.id) return
+
+    AsyncStorage.setItem(
+      BACKGROUND_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        busId: selectedData.bus.id,
+        routeId: selectedData.route.id,
+        nextStopId: nextStop?.id ?? null,
+        etaToNextStopInSeconds: trackRoute.durationInSeconds,
+      } satisfies BackgroundSession),
+    )
+  }, [isSessionInProgress, nextStop?.id, selectedData.bus?.id, selectedData.route?.id, trackRoute.durationInSeconds])
 
   return useMemo(
     () => ({
