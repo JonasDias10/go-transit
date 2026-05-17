@@ -2,7 +2,7 @@
   "expo": {
     "name": "GoTransit",
     "slug": "go-transit",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
     "scheme": "com.gotransit",
@@ -17,8 +17,9 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Precisamos da sua localização para rastrear sua posição.",
         "NSLocationAlwaysUsageDescription": "Precisamos da sua localização mesmo em segundo plano.",
-        "UIBackgroundModes": ["location"]
-      }
+        "UIBackgroundModes": ["location", "location"]
+      },
+      "bundleIdentifier": "com.gotransit"
     },
     "android": {
       "adaptiveIcon": {
@@ -31,7 +32,10 @@
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_LOCATION"
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.WAKE_LOCK"
       ],
       "config": {},
       "package": "com.gotransit"
@@ -42,6 +46,7 @@
       "favicon": "./assets/icons/favicon.png"
     },
     "plugins": [
+      "./plugins/withBackgroundActions",
       "expo-router",
       [
         "expo-location",
@@ -51,7 +56,8 @@
           "locationWhenInUsePermission": "Permita $(PRODUCT_NAME) usar sua localização.",
           "locationAlwaysAndWhenInUsePermission": "Permita $(PRODUCT_NAME) usar sua localização."
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

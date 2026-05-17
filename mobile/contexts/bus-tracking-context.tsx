@@ -8,7 +8,7 @@ import { NearbyBus } from "@/types/nearby"
 import { getDistanceFromLatLonInKm } from "@/utils/location-utils"
 import { useQuery } from "@tanstack/react-query"
 import * as Location from "expo-location"
-import { createContext, useEffect, useMemo, useState } from "react"
+import { createContext, useEffect, useMemo, useRef, useState } from "react"
 
 type ContextType = {
   buses: NearbyBus[]
@@ -46,6 +46,7 @@ export const BusTrackingProvider: React.FC<ChildrenProps> = ({ children }) => {
   const { authenticated, location } = useAuth()
 
   const [buses, setBuses] = useState<NearbyBus[]>([])
+  const locationRef = useRef(location?.coords)
 
   const { data: initialBuses = [] } = useQuery({
     queryKey: ["buses"],
@@ -57,6 +58,10 @@ export const BusTrackingProvider: React.FC<ChildrenProps> = ({ children }) => {
       }),
     enabled: authenticated && !!location?.coords?.latitude && !!location?.coords?.longitude,
   })
+
+  useEffect(() => {
+    locationRef.current = location?.coords
+  }, [location?.coords])
 
   useEffect(() => {
     if (initialBuses.length) {
@@ -94,10 +99,12 @@ export const BusTrackingProvider: React.FC<ChildrenProps> = ({ children }) => {
             const exists = prev.find((bus) => bus.id === newBus.id)
 
             if (exists) {
-              return prev.map((bus) => (bus.id === newBus.id ? transformBusToNearbyBus(newBus, location?.coords) : bus))
+              return prev.map((bus) =>
+                bus.id === newBus.id ? transformBusToNearbyBus(newBus, locationRef.current) : bus,
+              )
             }
 
-            return [...prev, transformBusToNearbyBus(newBus, location?.coords)]
+            return [...prev, transformBusToNearbyBus(newBus, locationRef.current)]
           })
         },
       )
@@ -106,7 +113,7 @@ export const BusTrackingProvider: React.FC<ChildrenProps> = ({ children }) => {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [authenticated, location?.coords])
+  }, [authenticated])
 
   const memorizedValue = useMemo(() => ({ buses, location }), [buses, location])
 

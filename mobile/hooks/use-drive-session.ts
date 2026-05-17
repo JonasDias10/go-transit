@@ -1,7 +1,12 @@
 import { useAuth } from "@/auth/use-auth"
 import { moveBus, stopBus } from "@/services/bus-service"
 import { getRouteStops } from "@/services/route-service"
-import { BACKGROUND_LOCATION_TASK, BACKGROUND_SESSION_STORAGE_KEY, BackgroundSession } from "@/tasks/location-task"
+import {
+  BACKGROUND_SESSION_STORAGE_KEY,
+  backgroundServiceOptions,
+  BackgroundSession,
+  locationTrackingTask,
+} from "@/tasks/location-task"
 import { Nullable } from "@/types/app"
 import { Bus } from "@/types/buses"
 import { RouteWithStartEnd } from "@/types/routes"
@@ -12,6 +17,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import * as Location from "expo-location"
 import { useCallback, useEffect, useMemo, useRef } from "react"
+import { AppState } from "react-native"
+import BackgroundService from "react-native-background-actions"
 import Toast from "react-native-toast-message"
 import { useLocalStorage } from "./use-local-storage"
 import { useModal } from "./use-modal"
@@ -36,6 +43,7 @@ export const useDriveSession = () => {
   const { onClearRoute, onFetchRoute, trackRoute } = useRouteTracker()
 
   const lastSentRef = useRef<number>(0)
+  const sessionRef = useRef<BackgroundSession | null>(null)
   const startModal = useModal()
   const stopModal = useModal()
 
@@ -89,6 +97,13 @@ export const useDriveSession = () => {
 
   const moveBusMutation = useMutation({
     mutationFn: moveBus,
+    onError: () => {
+      Toast.show({
+        type: "error",
+        text1: "Erro ao atualizar a localização do ônibus.",
+        position: "top",
+      })
+    },
   })
 
   const isSessionInProgress = useMemo(() => !!selectedData.route && !!selectedData.bus, [selectedData])
@@ -100,7 +115,7 @@ export const useDriveSession = () => {
 
   const startBackgroundLocation = useCallback(async (session: BackgroundSession) => {
     try {
-      const { status: bgStatus } = await Location.requestBackgroundPermissionsAsync()
+      const { status: bgStatus } = await Location.getBackgroundPermissionsAsync()
 
       if (bgStatus !== "granted") {
         Toast.show({
@@ -113,21 +128,11 @@ export const useDriveSession = () => {
 
       await AsyncStorage.setItem(BACKGROUND_SESSION_STORAGE_KEY, JSON.stringify(session))
 
-      const isRunning = await Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
-
-      if (!isRunning) {
-        await Location.startLocationUpdatesAsync(BACKGROUND_LOCATION_TASK, {
-          accuracy: Location.Accuracy.BestForNavigation,
-          timeInterval: TEN_SECONDS_MS,
-          distanceInterval: 10,
-          showsBackgroundLocationIndicator: true,
-          foregroundService: {
-            notificationTitle: "GoTransit",
-            notificationBody: "Transmitindo localização em tempo real.",
-            notificationColor: "#232141",
-          },
-        })
+      if (BackgroundService.isRunning()) {
+        await BackgroundService.stop()
       }
+
+      await BackgroundService.start(locationTrackingTask, backgroundServiceOptions)
     } catch {
       Toast.show({
         type: "error",
@@ -139,12 +144,11 @@ export const useDriveSession = () => {
 
   const stopBackgroundLocation = useCallback(async () => {
     try {
-      await AsyncStorage.removeItem(BACKGROUND_SESSION_STORAGE_KEY)
-
-      const isRunning = await Location.hasStartedLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
-      if (isRunning) {
-        await Location.stopLocationUpdatesAsync(BACKGROUND_LOCATION_TASK)
+      if (BackgroundService.isRunning()) {
+        await BackgroundService.stop()
       }
+
+      await AsyncStorage.removeItem(BACKGROUND_SESSION_STORAGE_KEY)
     } catch {
       Toast.show({
         type: "error",
@@ -197,11 +201,12 @@ export const useDriveSession = () => {
     startModal.openModal()
   }, [isSessionInProgress, startModal, stopModal])
 
-  const onStopRoute = useCallback(() => {
+  const onStopRoute = useCallback(async () => {
     if (!selectedData?.bus?.id) return
 
+    await stopBackgroundLocation()
+
     stopRouteMutation.mutate(selectedData.bus.id)
-    stopBackgroundLocation()
   }, [selectedData?.bus?.id, stopBackgroundLocation, stopRouteMutation])
 
   const markStopsAsVisited = useCallback(() => {
@@ -280,16 +285,31 @@ export const useDriveSession = () => {
   useEffect(() => {
     if (!isSessionInProgress || !selectedData.bus?.id || !selectedData.route?.id) return
 
-    AsyncStorage.setItem(
-      BACKGROUND_SESSION_STORAGE_KEY,
-      JSON.stringify({
-        busId: selectedData.bus.id,
-        routeId: selectedData.route.id,
-        nextStopId: nextStop?.id ?? null,
-        etaToNextStopInSeconds: trackRoute.durationInSeconds,
-      } satisfies BackgroundSession),
-    )
+    const session = {
+      busId: selectedData.bus.id,
+      routeId: selectedData.route.id,
+      nextStopId: nextStop?.id ?? null,
+      etaToNextStopInSeconds: trackRoute.durationInSeconds,
+    } satisfies BackgroundSession
+
+    sessionRef.current = session
+
+    AsyncStorage.setItem(BACKGROUND_SESSION_STORAGE_KEY, JSON.stringify(session)).catch((error) => {
+      console.error("[DriveSession] Failed to update background session:", error)
+    })
   }, [isSessionInProgress, nextStop?.id, selectedData.bus?.id, selectedData.route?.id, trackRoute.durationInSeconds])
+
+  useEffect(() => {
+    if (!isSessionInProgress || !selectedData.bus?.id || !selectedData.route?.id) return
+
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      if (!BackgroundService.isRunning() && nextAppState === "background" && sessionRef.current) {
+        startBackgroundLocation(sessionRef.current)
+      }
+    })
+
+    return () => subscription.remove()
+  }, [isSessionInProgress, selectedData.bus?.id, selectedData.route?.id, startBackgroundLocation])
 
   return useMemo(
     () => ({

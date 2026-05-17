@@ -116,7 +116,7 @@ export const moveBus = async ({
       .update({
         current_latitude: currentPosition.latitude,
         current_longitude: currentPosition.longitude,
-        eta_to_next_stop_in_seconds: etaToNextStopInSeconds,
+        eta_to_next_stop_in_seconds: Math.round(etaToNextStopInSeconds),
         next_stop_id: nextStopId,
         on_route: true,
         operating_route_id: routeId,
@@ -140,6 +140,7 @@ export const stopBus = async (busId: string): Promise<void> => {
         next_stop_id: null,
         eta_to_next_stop_in_seconds: 0,
         operating_route_id: null,
+        taken_seats: 0,
       })
       .eq("id", busId)
 

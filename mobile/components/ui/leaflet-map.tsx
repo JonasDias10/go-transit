@@ -1,7 +1,7 @@
 import { LatLng } from "@/types/latLng"
 import { MaterialIcons } from "@expo/vector-icons"
 import { memo, useEffect, useMemo, useRef, useState } from "react"
-import { TouchableOpacity, View } from "react-native"
+import { AppState, TouchableOpacity, View } from "react-native"
 import { WebView } from "react-native-webview"
 
 type Marker = {
@@ -53,6 +53,15 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
   }) => {
     const webViewRef = useRef<WebView>(null)
     const [mapReady, setMapReady] = useState(false)
+
+    useEffect(() => {
+      const sub = AppState.addEventListener("change", (state) => {
+        if (state === "active" && mapReady) {
+          webViewRef.current?.postMessage(JSON.stringify({ type: "INVALIDATE_SIZE" }))
+        }
+      })
+      return () => sub.remove()
+    }, [mapReady])
 
     const markers = useMemo(() => [userLocation, ...stops, ...buses], [userLocation, stops, buses])
 
@@ -179,6 +188,10 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
 
             if (data.type === "ZOOM_TO") {
               zoomTo(data.latitude, data.longitude);
+            }
+
+            if (data.type === "INVALIDATE_SIZE") {
+              if (map) map.invalidateSize();
             }
           }
 

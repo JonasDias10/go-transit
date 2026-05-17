@@ -28,6 +28,14 @@ const straightLineEstimate = (begin: LatLng, end: LatLng, profile: string): Rout
   return { route: [begin, end], durationInSeconds }
 }
 
+const straightDurationInSeconds = (begin: LatLng, end: LatLng, profile: string): number => {
+  const distanceKm = haversineDistanceKm(begin, end)
+
+  const speedKmh = SPEEDS_KMH[profile] ?? SPEEDS_KMH.car
+
+  return Math.round((distanceKm / speedKmh) * 3600)
+}
+
 export const fetchOSRMRoute = async ({ begin, end, profile = "car" }: Params): Promise<RouteResponseWithSource> => {
   try {
     const res = await fetch(
@@ -38,7 +46,7 @@ export const fetchOSRMRoute = async ({ begin, end, profile = "car" }: Params): P
 
     const data = await res.json()
 
-    const durationInSeconds = data.routes?.[0]?.duration ?? 0
+    const durationInSeconds = data.routes?.[0]?.duration || straightDurationInSeconds(begin, end, profile)
     const coordinates: number[][] = data.routes?.[0]?.geometry?.coordinates ?? []
 
     const route: LatLng[] = coordinates.map((item) => ({

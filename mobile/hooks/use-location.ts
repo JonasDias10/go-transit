@@ -1,7 +1,9 @@
 import { Nullable } from "@/types/app"
 import { TEN_SECONDS_MS } from "@/utils/times"
+import * as IntentLauncher from "expo-intent-launcher"
 import * as Location from "expo-location"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { Platform } from "react-native"
 import Toast from "react-native-toast-message"
 
 type UserLocationOptions = {
@@ -56,13 +58,29 @@ export const useLocation = (
 
   const startLocationTracking = useCallback(async () => {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync()
+      const { status: foregroundPermissionStatus } = await Location.requestForegroundPermissionsAsync()
 
-      if (status !== "granted") {
+      if (foregroundPermissionStatus !== "granted") {
         return Toast.show({
           type: "error",
           text1: "Permissão para acessar a localização foi negada.",
           position: "top",
+        })
+      }
+
+      const { status: backgroundPermissionStatus } = await Location.requestBackgroundPermissionsAsync()
+
+      if (backgroundPermissionStatus !== "granted") {
+        Toast.show({
+          type: "error",
+          text1: "Permissão para acessar a localização em segundo plano foi negada.",
+          position: "top",
+        })
+      }
+
+      if (Platform.OS === "android") {
+        await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, {
+          data: "package:com.gotransit",
         })
       }
 
