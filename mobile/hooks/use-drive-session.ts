@@ -273,7 +273,7 @@ export const useDriveSession = () => {
   }, [location?.coords, nextStop?.id])
 
   useEffect(() => {
-    if (isSessionInProgress && currentStopIndex >= routeStops.length) {
+    if (isSessionInProgress && routeStops.length > 0 && currentStopIndex >= routeStops.length) {
       Toast.show({
         type: "success",
         text1: "Parada final alcançada! Finalize a rota.",

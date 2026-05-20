@@ -67,6 +67,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
 
     useEffect(() => {
       if (!mapReady) return
+      if (userLocation.latitude === 0 && userLocation.longitude === 0) return
 
       webViewRef.current?.postMessage(
         JSON.stringify({
@@ -74,7 +75,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = memo(
           payload: { markers, polygons, polylines },
         }),
       )
-    }, [mapReady, markers, polygons, polylines])
+    }, [mapReady, markers, polygons, polylines, userLocation.latitude, userLocation.longitude])
 
     const html = `
       <!DOCTYPE html>
