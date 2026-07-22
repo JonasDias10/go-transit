@@ -1,4 +1,6 @@
-import { supabase } from "@/lib/supabase"
+import { reportBusLocationConfirmed, reportBusLocationError } from "@/services/bus-location-status"
+import { moveBus } from "@/services/bus-service"
+import { FOUR_SECONDS_MS } from "@/utils/times"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Location from "expo-location"
 import BackgroundService from "react-native-background-actions"
@@ -12,7 +14,7 @@ export type BackgroundSession = {
   etaToNextStopInSeconds: number
 }
 
-const POLL_INTERVAL_MS = 10_000
+const POLL_INTERVAL_MS = FOUR_SECONDS_MS
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -32,24 +34,22 @@ export const locationTrackingTask = async (_taskData: unknown): Promise<void> =>
         accuracy: Location.Accuracy.Balanced,
       })
 
-      const { error: updateError } = await supabase
-        .from("buses")
-        .update({
-          current_latitude: coords.latitude,
-          current_longitude: coords.longitude,
-          eta_to_next_stop_in_seconds: Math.round(session.etaToNextStopInSeconds),
-          next_stop_id: session.nextStopId,
-          on_route: true,
-          operating_route_id: session.routeId,
-        })
-        .eq("id", session.busId)
+      const updatedAt = await moveBus({
+        busId: session.busId,
+        currentPosition: coords,
+        etaToNextStopInSeconds: session.etaToNextStopInSeconds,
+        nextStopId: session.nextStopId,
+        routeId: session.routeId,
+      })
 
-      if (updateError) throw updateError
+      reportBusLocationConfirmed(updatedAt)
 
       console.log("[BG] Location updated")
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error"
       console.error("[BG] Error:", message)
+
+      reportBusLocationError()
     }
 
     await sleep(POLL_INTERVAL_MS)

@@ -90,6 +90,7 @@ const BusItem = ({ bus, onEditBus }: ItemProps) => {
           justifyContent: "space-between",
         }}
         title={bus?.name}
+        contentStyle={{ minWidth: 0 }}
         description={
           <View style={{ marginTop: 4, gap: 4 }}>
             <Text>Placa: {bus.license_plate}</Text>

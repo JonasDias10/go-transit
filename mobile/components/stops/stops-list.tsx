@@ -89,6 +89,7 @@ const StopItem = ({ stop, onEditBus }: ItemProps) => {
           justifyContent: "space-between",
         }}
         title={stop?.name}
+        contentStyle={{ minWidth: 0 }}
         description={`Criada em ${new Date(stop.created_at).toLocaleDateString("pt-BR")}`}
         left={(props) => <List.Icon {...props} icon="bus" />}
         right={() => (

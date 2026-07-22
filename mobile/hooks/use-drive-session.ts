@@ -1,4 +1,5 @@
 import { useAuth } from "@/auth/use-auth"
+import { reportBusLocationConfirmed, reportBusLocationError } from "@/services/bus-location-status"
 import { moveBus, stopBus } from "@/services/bus-service"
 import { getRouteStops } from "@/services/route-service"
 import {
@@ -12,7 +13,7 @@ import { Bus } from "@/types/buses"
 import { RouteWithStartEnd } from "@/types/routes"
 import { RouteStop } from "@/types/stops"
 import { getDistanceFromLatLonInKm, LOCATION_PROXIMITY_BOUNDARY_KM } from "@/utils/location-utils"
-import { TEN_SECONDS_MS } from "@/utils/times"
+import { FOUR_SECONDS_MS } from "@/utils/times"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import * as Location from "expo-location"
@@ -97,7 +98,12 @@ export const useDriveSession = () => {
 
   const moveBusMutation = useMutation({
     mutationFn: moveBus,
+    onSuccess: (updatedAt) => {
+      reportBusLocationConfirmed(updatedAt)
+    },
     onError: () => {
+      reportBusLocationError()
+
       Toast.show({
         type: "error",
         text1: "Erro ao atualizar a localização do ônibus.",
@@ -233,7 +239,7 @@ export const useDriveSession = () => {
 
     const now = new Date().getTime()
 
-    if (now - lastSentRef.current < TEN_SECONDS_MS) return
+    if (now - lastSentRef.current < FOUR_SECONDS_MS) return
 
     if (!selectedData.bus?.id || !location?.coords || !selectedData.route?.id) return
 

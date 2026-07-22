@@ -4,20 +4,12 @@
       "android": {
         "buildType": "apk",
         "autoIncrement": "versionCode"
-      },
-      "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": ""
       }
     },
     "production": {
       "android": {
         "buildType": "app-bundle",
         "autoIncrement": "versionCode"
-      },
-      "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": ""
       }
     }
   },

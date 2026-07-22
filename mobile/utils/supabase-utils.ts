@@ -1,35 +1,3 @@
-import { Nullable } from "@/types/app"
-
-type UrlResponse = {
-  access_token: Nullable<string>
-  refresh_token: Nullable<string>
-  type: Nullable<string>
-  error: Nullable<string>
-}
-
-export const parseUrlFragment = (url: string): UrlResponse => {
-  const hashIndex = url.indexOf("#")
-
-  if (hashIndex === -1) {
-    return {
-      access_token: null,
-      refresh_token: null,
-      type: null,
-      error: "No URL fragment found",
-    }
-  }
-
-  const hash = url.substring(hashIndex + 1)
-
-  const params = new URLSearchParams(hash)
-  const access_token = params.get("access_token")
-  const refresh_token = params.get("refresh_token")
-  const type = params.get("type")
-  const error = params.get("error")
-
-  return { access_token, refresh_token, type, error }
-}
-
 const authMessages: Record<string, string> = {
   anonymous_provider_disabled: "Login anônimo está desativado.",
   bad_json: "Formato da requisição inválido.",

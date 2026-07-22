@@ -1,9 +1,9 @@
 import { useLocation } from "@/hooks"
-import { isDevelopment } from "@/lib/config"
 import { supabase } from "@/lib/supabase"
 import * as AuthService from "@/services/auth-service"
 import { getUserBookmarkTargets } from "@/services/bookmark-service"
 import { myProfile } from "@/services/profile-service"
+import { registerForPushNotifications } from "@/services/push-notification-service"
 import { ChildrenProps, Nullable } from "@/types/app"
 import { ROLES } from "@/types/roles"
 import { THREE_HUNDRED_MS } from "@/utils/times"
@@ -35,17 +35,12 @@ export const AuthProvider: React.FC<ChildrenProps> = ({ children }) => {
 
   const signInWithGoogle = useCallback(async (): Promise<void> => {
     try {
-      if (isDevelopment) {
-        const { user: devUser, session: devSession } = await AuthService.signInWithPassword()
-        setUser(devUser)
-        setSession(devSession)
-        return
-      }
+      const result = await AuthService.signInWithGoogle()
 
-      const { session: currentSession, user: currentUser } = await AuthService.signInWithGoogle()
+      if (!result) return
 
-      setUser(currentUser)
-      setSession(currentSession)
+      setUser(result.user)
+      setSession(result.session)
 
       await new Promise((resolve) => setTimeout(resolve, THREE_HUNDRED_MS))
     } catch (error) {
@@ -69,6 +64,14 @@ export const AuthProvider: React.FC<ChildrenProps> = ({ children }) => {
   useEffect(() => {
     if (profile?.blocked) signOut()
   }, [profile?.blocked, signOut])
+
+  useEffect(() => {
+    if (!user?.id) return
+
+    registerForPushNotifications(user.id).catch((error) => {
+      console.error("[Push] Failed to register for push notifications:", error)
+    })
+  }, [user?.id])
 
   const checkUserSession = useCallback(async () => {
     if (user) return

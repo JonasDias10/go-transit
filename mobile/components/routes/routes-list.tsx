@@ -90,6 +90,7 @@ const RouteItem = ({ route, onEditBus }: ItemProps) => {
           justifyContent: "space-between",
         }}
         title={route?.name}
+        contentStyle={{ minWidth: 0 }}
         left={(props) => <List.Icon {...props} icon="bus" />}
         right={() => (
           <View style={{ alignItems: "center", gap: 0 }}>

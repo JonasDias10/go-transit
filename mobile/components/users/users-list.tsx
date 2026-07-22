@@ -59,9 +59,10 @@ const ProfileItem = ({ profile, onEditProfile }: ItemProps) => {
         backgroundColor: theme.colors.surface,
         paddingLeft: 12,
       }}
+      contentStyle={{ minWidth: 0 }}
       title={() => (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text variant="titleMedium" style={{ fontWeight: "600" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <Text variant="titleMedium" numberOfLines={1} style={{ fontWeight: "600", flexShrink: 1 }}>
             {profile.name || "N/A"}
           </Text>
 
@@ -71,6 +72,7 @@ const ProfileItem = ({ profile, onEditProfile }: ItemProps) => {
               paddingHorizontal: 8,
               paddingVertical: 2,
               borderRadius: 6,
+              flexShrink: 0,
             }}
           >
             <Text

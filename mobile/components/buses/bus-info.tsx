@@ -1,10 +1,11 @@
 import { useAuth } from "@/auth/use-auth"
-import { useTheme } from "@/hooks"
+import { useElapsedSeconds, useTheme } from "@/hooks"
 import { saveBookmark } from "@/services/bookmark-service"
 import { getStopsByBusId } from "@/services/bus-service"
 import { Nullable } from "@/types/app"
 import { BookmarkTargets } from "@/types/bookmark"
 import { NearbyBus } from "@/types/nearby"
+import { formatSeconds } from "@/utils/format-time"
 import { Ionicons } from "@expo/vector-icons"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useMemo } from "react"
@@ -27,6 +28,8 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
   const { user, bookmarks } = useAuth()
 
   const queryClient = useQueryClient()
+
+  const elapsedSeconds = useElapsedSeconds(bus?.on_route ? bus.updated_at : null)
 
   const { data: stopsData, isLoading: loadingStops } = useQuery({
     queryKey: ["bus-stops", bus?.id],
@@ -112,6 +115,15 @@ export function BusInfo({ open, bus, onDismiss }: Props) {
             </View>
           </View>
 
+          {elapsedSeconds !== null && (
+            <View style={styles.locationStatus}>
+              <Ionicons name="radio-outline" size={14} color="#2ecc71" />
+              <Text variant="bodySmall" style={{ color: "#666" }}>
+                Localização enviada há {formatSeconds(elapsedSeconds)}
+              </Text>
+            </View>
+          )}
+
           <FlatList
             data={stops}
             keyExtractor={(item) => item.id}
@@ -167,5 +179,11 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: "center",
     alignItems: "center",
+  },
+  locationStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
   },
 })

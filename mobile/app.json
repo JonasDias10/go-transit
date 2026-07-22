@@ -2,7 +2,7 @@
   "expo": {
     "name": "GoTransit",
     "slug": "go-transit",
-    "version": "2.2.2",
+    "version": "2.2.3",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
     "scheme": "com.gotransit",
@@ -38,7 +38,8 @@
         "android.permission.WAKE_LOCK"
       ],
       "config": {},
-      "package": "com.gotransit"
+      "package": "com.gotransit",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -57,7 +58,8 @@
           "locationAlwaysAndWhenInUsePermission": "Permita $(PRODUCT_NAME) usar sua localização."
         }
       ],
-      "expo-web-browser"
+      "expo-font",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

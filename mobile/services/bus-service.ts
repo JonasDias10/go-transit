@@ -109,9 +109,9 @@ export const moveBus = async ({
   etaToNextStopInSeconds,
   nextStopId,
   routeId,
-}: MoveBusInput): Promise<void> => {
+}: MoveBusInput): Promise<string> => {
   try {
-    const { error: busError } = await supabase
+    const { data: busData, error: busError } = await supabase
       .from("buses")
       .update({
         current_latitude: currentPosition.latitude,
@@ -122,8 +122,12 @@ export const moveBus = async ({
         operating_route_id: routeId,
       })
       .eq("id", busId)
+      .select("updated_at")
+      .single()
 
     if (busError) throw busError
+
+    return busData.updated_at
   } catch (error) {
     throw error
   }

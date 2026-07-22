@@ -1,5 +1,5 @@
 import { Nullable } from "@/types/app"
-import { TEN_SECONDS_MS } from "@/utils/times"
+import { FOUR_SECONDS_MS } from "@/utils/times"
 import * as IntentLauncher from "expo-intent-launcher"
 import * as Location from "expo-location"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -32,7 +32,7 @@ export const useLocation = (
     accuracy: Location.Accuracy.BestForNavigation,
     distanceIntervalInMeters: 10,
     enableHighAccuracy: false,
-    timeInterval: TEN_SECONDS_MS,
+    timeInterval: FOUR_SECONDS_MS,
   },
 ) => {
   const { accuracy, distanceIntervalInMeters, enableHighAccuracy, timeInterval } = options

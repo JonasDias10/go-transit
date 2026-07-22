@@ -9,6 +9,7 @@ export type NearbyBus = {
   next_stop_id: Nullable<string>
   eta_to_next_stop_in_seconds: Nullable<number>
   on_route: boolean
+  updated_at: Date
   distance_km: number
 }
 

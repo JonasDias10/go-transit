@@ -31,6 +31,7 @@ export type Bus = {
   on_route: boolean
   operating_route_id: Nullable<string>
   created_at: Date
+  updated_at: Date
 }
 
 export type BusInput = {

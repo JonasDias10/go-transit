@@ -3,7 +3,7 @@
   "author": "Jonas Dias",
   "description": "Go Transit Mobile",
   "main": "expo-router/entry",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "license": "MIT",
   "scripts": {
     "start": "expo start",
@@ -24,7 +24,8 @@
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [
-          "react-native-background-actions"
+          "react-native-background-actions",
+          "react-native-nitro-google-signin"
         ]
       }
     }
@@ -36,17 +37,18 @@
     "@react-navigation/native": "^7.1.8",
     "@supabase/supabase-js": "^2.93.3",
     "@tanstack/react-query": "^5.83.0",
-    "expo": "~54.0.34",
+    "expo": "~54.0.36",
     "expo-constants": "~18.0.13",
-    "expo-font": "~14.0.11",
+    "expo-device": "~8.0.10",
+    "expo-font": "~14.0.12",
     "expo-intent-launcher": "~13.0.8",
     "expo-linking": "~8.0.12",
     "expo-location": "~19.0.8",
-    "expo-router": "~6.0.23",
+    "expo-notifications": "~0.32.17",
+    "expo-router": "~6.0.24",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
     "expo-system-ui": "~6.0.9",
-    "expo-web-browser": "~15.0.11",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.53.0",
@@ -55,6 +57,8 @@
     "react-native-draggable-flatlist": "^4.0.3",
     "react-native-error-boundary": "^1.2.4",
     "react-native-gesture-handler": "~2.28.0",
+    "react-native-nitro-google-signin": "^1.0.2",
+    "react-native-nitro-modules": "^0.36.1",
     "react-native-paper": "^5.14.5",
     "react-native-reanimated": "~4.1.1",
     "react-native-safe-area-context": "~5.6.0",

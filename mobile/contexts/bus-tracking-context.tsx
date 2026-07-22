@@ -37,6 +37,7 @@ const transformBusToNearbyBus = (bus: Bus, userLocation?: LatLng): NearbyBus => 
     current_latitude: bus.current_latitude || 0,
     current_longitude: bus.current_longitude || 0,
     on_route: bus.on_route,
+    updated_at: bus.updated_at,
   }
 }
 

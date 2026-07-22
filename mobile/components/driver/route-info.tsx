@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useCallback, useState } from "react"
 import { StyleSheet, View } from "react-native"
 import { ActivityIndicator, IconButton, Text } from "react-native-paper"
+import { BusLocationStatusBadge } from "./bus-location-status"
 import { RouteActionButton } from "./route-action-button"
 
 type Props = {
@@ -85,7 +86,7 @@ export function RouteInfo({
         style={{
           ...styles.container,
           backgroundColor: theme.colors.background,
-          height: isSessionInProgress ? 260 : 80,
+          height: isSessionInProgress ? 284 : 80,
         }}
       >
         <RouteActionButton
@@ -128,6 +129,8 @@ export function RouteInfo({
                 {selectedData.route?.end_stop?.name || "Desconhecido"}
               </Text>
             </View>
+
+            <BusLocationStatusBadge />
 
             <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6 }}>
               {updateSeatsMutation.isPending ? (
