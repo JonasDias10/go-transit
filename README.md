@@ -1,8 +1,8 @@
 # 🚌 GoTransit
 
-O **GoTransit** é um aplicativo mobile de rastreamento de ônibus desenvolvido com **React Native (Expo)** como Trabalho de Conclusão de Curso (TCC) do curso de **Análise e Desenvolvimento de Sistemas**.
+O **GoTransit** é um aplicativo mobile de rastreamento de ônibus desenvolvido com **React Native (Expo)** como Trabalho de Conclusão de Curso (TCC) do curso de **Análise e Desenvolvimento de Sistemas** do IFBA, Campus Irecê.
 
-O projeto tem como objetivo oferecer uma solução eficiente para acompanhamento **em tempo real** do transporte público em cidades de médio porte, facilitando o acesso a informações como localização dos ônibus, rotas e pontos de parada.
+O projeto oferece acompanhamento **em tempo real** do transporte público em cidades de pequeno porte, facilitando o acesso a informações como localização dos ônibus, rotas, horários e pontos de parada.
 
 ---
 
@@ -23,17 +23,21 @@ A aplicação é dividida em três perfis principais:
 ### 👤 Passageiros
 
 - 📍 **Rastreamento em tempo real** dos ônibus em mapa interativo
-- 📌 **Filtragem automática de pontos próximos** com base na latitude e longitude do usuário
-- 🗺 Visualização de **pontos, ônibus e horários**
+- 📌 **Pontos próximos** filtrados pela localização do usuário
+- 🗺 Visualização de **pontos, ônibus, rotas e horários**
+- 🧭 **Rota a pé até a parada** escolhida
+- ⭐ **Paradas e ônibus favoritos**
+- 🔔 **Notificações push** quando um ônibus se aproxima de uma parada favorita, mesmo com o app fechado
+- ⭐ Avaliação dos ônibus
 
 ---
 
 ### 🚌 Motoristas
 
 - ▶️ **Início e finalização de rotas**
-- 📍 **Visualização de pontos atribuídos**
-- 🔄 **Ordenação inteligente das paradas**
-- 📱 Atualizações em tempo real relacionadas à demanda de passageiros
+- 📍 **Transmissão da localização** do veículo, inclusive em segundo plano
+- 🔄 **Avanço automático das paradas** do itinerário
+- ⏱ **Tempo estimado de chegada** à próxima parada
 
 ---
 
@@ -52,16 +56,16 @@ A aplicação é dividida em três perfis principais:
 
 - React Native (Expo)
 - TypeScript
-- Context API (Gerenciamento de estado)
 
 ### 🗄 Backend & Infraestrutura
 
-- Supabase (Banco de dados e backend)
-- Supabase Auth (Autenticação com Google)
+- Supabase (PostgreSQL, Auth com Google, Realtime e Edge Functions)
+- Expo Notifications + Firebase Cloud Messaging (notificações push)
 
-### 🗺 Mapas
+### 🗺 Mapas e Rotas
 
-- Leaflet
+- Leaflet com mapas do OpenStreetMap
+- OSRM (cálculo de rotas e tempo estimado de chegada)
 
 ### 📦 Gerenciamento de Pacotes
 
@@ -69,10 +73,32 @@ A aplicação é dividida em três perfis principais:
 
 ---
 
-## 📧 Contato
+## ▶️ Como Executar
 
-**Autor:** Jonas Dias
-📩 **Email:** [zdias1413@gmail.com](mailto:zdias1413@gmail.com)
+Pré-requisitos: Node.js, Yarn, [Supabase CLI](https://supabase.com/docs/guides/cli) e um dispositivo ou emulador Android.
+
+```bash
+cd mobile
+yarn install
+
+# Copie o arquivo de exemplo e preencha com os dados do seu projeto Supabase e do Google OAuth
+cp .env.example .env
+
+# Banco de dados local com as migrações do projeto
+supabase start
+supabase db reset
+
+# Inicie o app
+yarn start
+```
+
+Para gerar um build Android, use `yarn preview:android` (requer conta no EAS).
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
 
 ---
 
