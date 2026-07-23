@@ -1,14 +1,19 @@
 import { useAuth } from "@/auth/use-auth"
 import { ThemedView } from "@/components/ui/themed-view"
 import { useTheme } from "@/hooks"
+import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "expo-router"
-import { Avatar, Card, List } from "react-native-paper"
+import { ActivityIndicator, Avatar, Card, List } from "react-native-paper"
 
 export default function AccountScreen() {
   const { theme } = useTheme()
   const { signOut, profile, user } = useAuth()
 
   const { push } = useRouter()
+
+  const signOutMutation = useMutation({
+    mutationFn: signOut,
+  })
 
   return (
     <ThemedView>
@@ -36,8 +41,15 @@ export default function AccountScreen() {
         <List.Item
           title="Sair"
           left={(props) => <List.Icon {...props} icon="logout" />}
-          right={(props) => <List.Icon {...props} icon="chevron-right" />}
-          onPress={signOut}
+          right={(props) =>
+            signOutMutation.isPending ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <List.Icon {...props} icon="chevron-right" />
+            )
+          }
+          onPress={() => signOutMutation.mutate()}
+          disabled={signOutMutation.isPending}
         />
       </List.Section>
     </ThemedView>

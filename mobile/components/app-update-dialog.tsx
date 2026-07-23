@@ -12,7 +12,7 @@ export function AppUpdateDialog() {
       title="Nova versão disponível"
       content="Uma nova versão do GoTransit está disponível, com correções importantes. Atualize para continuar recebendo notificações e melhorias."
       actions={[
-        { label: "Depois", onPress: dismiss },
+        { label: "Depois", onPress: dismiss, mode: "outlined" },
         {
           label: "Atualizar agora",
           mode: "contained",

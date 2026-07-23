@@ -1,4 +1,4 @@
-import { Button, DialogProps, Portal, Dialog as RPDialog } from "react-native-paper"
+import { Button, DialogProps, Portal, Text, Dialog as RPDialog } from "react-native-paper"
 
 type Action = {
   label: string
@@ -22,7 +22,11 @@ export function Dialog({ visible, onDismiss, title = "Title", content = "Content
       <RPDialog visible={visible} onDismiss={onDismiss} style={style}>
         {title && <RPDialog.Title>{title}</RPDialog.Title>}
 
-        {content && <RPDialog.Content>{content}</RPDialog.Content>}
+        {content && (
+          <RPDialog.Content>
+            {typeof content === "string" ? <Text variant="bodyMedium">{content}</Text> : content}
+          </RPDialog.Content>
+        )}
 
         <RPDialog.Actions>
           {actions.map((action, index) => (

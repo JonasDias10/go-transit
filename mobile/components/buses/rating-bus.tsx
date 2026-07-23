@@ -79,13 +79,7 @@ export function RatingBus({ busId, userId }: Props) {
       }}
     >
       <View style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <StarRating
-          maxStars={5}
-          starSize={30}
-          enableHalfStar={false}
-          rating={myReviewData?.rating || 0}
-          onChange={handleRating}
-        />
+        <StarRating maxStars={5} starSize={30} step="full" rating={myReviewData?.rating || 0} onChange={handleRating} />
 
         {loadingAvg ? (
           <ActivityIndicator size="small" color={theme.colors.primary} style={{ marginTop: 5 }} />
