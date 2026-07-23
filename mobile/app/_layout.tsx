@@ -1,5 +1,6 @@
 import "@/tasks/location-task"
 import { AuthProvider } from "@/auth/auth-provider"
+import { AppUpdateDialog } from "@/components/app-update-dialog"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { BusTrackingProvider, ThemeProvider } from "@/contexts"
 import { useTheme } from "@/hooks"
@@ -55,6 +56,8 @@ function RootLayoutNav() {
                   backdropColor={theme.colors.backdrop}
                 >
                   <StatusBar style="light" />
+
+                  <AppUpdateDialog />
 
                   <Slot />
                 </TourGuideProvider>

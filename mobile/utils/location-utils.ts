@@ -55,8 +55,11 @@ export const getDistanceFromLatLonInKm = ({ loc1, loc2 }: Params): number => {
   return EARTH_RADIUS_KM * centralAngle
 }
 
-// Defines the maximum distance (in kilometers) to consider a bus "close" to a stop (0.2 km = 200 meters)
-export const LOCATION_PROXIMITY_BOUNDARY_KM = 0.2
+// Defines the maximum distance (in kilometers) to consider a bus "close" to a stop (0.1 km = 100 meters).
+// Must stay <= the notify_stop_arrival() threshold in supabase/migrations, since sendBusPositionUpdate()
+// runs before markStopsAsVisited() on each location update (see use-drive-session.ts) — if this radius were
+// larger, the app would advance next_stop_id before the server-side notification threshold could ever match it.
+export const LOCATION_PROXIMITY_BOUNDARY_KM = 0.1
 
 // Defines the default radius (in kilometers) for searching nearby buses or stops when the user opens the app (50 km is a reasonable default for urban areas)
 export const DEFAULT_RADIUS_KM = 50
