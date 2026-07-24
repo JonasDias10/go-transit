@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       to: token,
       sound: "default",
       title: "Ônibus chegando!",
-      body: `${bus_name ?? "O ônibus"} está a 150m de ${stop?.name ?? "sua parada"}.`,
+      body: `${bus_name ?? "O ônibus"} está a 100 m de ${stop?.name ?? "sua parada"}.`,
       data: { bus_id, stop_id },
     }))
 
