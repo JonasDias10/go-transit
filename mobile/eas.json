@@ -2,6 +2,7 @@
   "build": {
     "preview": {
       "node": "22.14.0",
+      "environment": "preview",
       "android": {
         "buildType": "apk",
         "autoIncrement": "versionCode"
@@ -9,11 +10,15 @@
     },
     "production": {
       "node": "22.14.0",
+      "environment": "production",
       "android": {
         "buildType": "app-bundle",
         "autoIncrement": "versionCode"
       }
     }
+  },
+  "submit": {
+    "production": {}
   },
   "cli": {
     "appVersionSource": "remote"
